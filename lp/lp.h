@@ -42,12 +42,19 @@ lpirfs.
 
 typedef enum { LP_SHOCK_STANDARD_DEVIATION = 0, LP_SHOCK_UNIT = 1 } LpShockType;
 
+/* Which rows each horizon's regression uses. LP_ROWS_PER_HORIZON, lpirfs'
+   convention: horizon h on every t whose target y_{t+h-1} exists. LP_ROWS_COMMON:
+   every horizon on the rows of the last one, t up to T - hor, and the VAR
+   behind d on those same rows, so every horizon and d come from one sample. */
+typedef enum { LP_ROWS_PER_HORIZON = 0, LP_ROWS_COMMON = 1 } LpRows;
+
 typedef struct {
     int K;
     int lags_endog_lin;                 /* lags in every regression, and in the VAR d comes from */
     int hor;                            /* last horizon */
     LpShockType shock_type;             /* lpirfs' shock_type: 0 one standard deviation, 1 unit */
     VarSigmaEstimator sigma_estimator;  /* the VAR's Sigma_u, read only by shock_type 0 */
+    LpRows rows; /* the rows of every horizon; 0, the default, is lpirfs' */
 } LpSpec;
 
 /* Bands around the responses, as lpirfs computes them; see
@@ -118,6 +125,7 @@ static inline void _lp_check_spec(const LpSpec *spec) {
     assert(spec->K >= 1 && spec->lags_endog_lin >= 1 && spec->hor >= 1 && "LpSpec: K, lags_endog_lin and hor must be at least 1");
     assert((spec->shock_type == LP_SHOCK_UNIT || spec->shock_type == LP_SHOCK_STANDARD_DEVIATION)
            && "LpSpec: unknown shock_type");
+    assert((spec->rows == LP_ROWS_PER_HORIZON || spec->rows == LP_ROWS_COMMON) && "LpSpec: unknown rows");
 }
 
 static inline void _lp_check_bands(const LpBands *bands) {
@@ -158,9 +166,16 @@ static inline Mat _lp_shock_matrix(const Var *model, LpShockType shock_type) {
    analysis of the method of seminormal equations for linear least squares
    problems", Linear Algebra and its Applications 88/89, 1987, 31-48). The
    rank rule is mat_lstsq's, read off the same R; a horizon it flags, or
-   whose solution is not finite, goes through ols instead. */
+   whose solution is not finite, goes through ols instead.
+
+   With common set every horizon uses the first rows - hor + 1 rows, the
+   last horizon's, so the factor is never appended to. When beta is not
+   NULL it receives every coefficient of horizon h at (h - 1) n K, n x K
+   row-major, NaN where the horizon computed nothing; when H_T is not NULL it
+   receives x'x / m of horizon h at (h - 1) n n, from R' R. */
 static inline void _lp_horizons(Mat design, Mat response, int hor, const int *blocks, int count, LpNotes *notes,
-                                mreal *first_lag, OlsFit *horizon_one, const LpBands *bands, mreal *first_lag_se) {
+                                mreal *first_lag, OlsFit *horizon_one, const LpBands *bands, mreal *first_lag_se,
+                                int common, mreal *beta, mreal *H_T) {
     int K = response.c, rows = design.r, n = design.c, width = hor * K;
     /* the rows of the first-lag blocks, whose standard errors the bands need */
     int *selected = NULL;
@@ -177,9 +192,10 @@ static inline void _lp_horizons(Mat design, Mat response, int hor, const int *bl
     for (int t = 0; t < rows; t++)
         for (int h = 1; h <= hor && t + h - 1 < rows; h++)
             for (int k = 0; k < K; k++) AT(shifted, t, (h - 1) * K + k) = AT(response, t + h - 1, k);
-    mat_gemm(1, 0, n, width, rows, 1, design.d, design.stride, shifted.d, shifted.stride, 0, cross.d, cross.stride);
-
     int smallest = rows - hor + 1;
+    mat_gemm(1, 0, n, width, common ? smallest : rows, 1, design.d, design.stride, shifted.d, shifted.stride, 0, cross.d,
+             cross.stride);
+
     Mat factored = _mat_alloc(smallest, n), r = mat_new(n, n);
     for (int i = 0; i < smallest; i++)
         for (int c = 0; c < n; c++) AT(factored, i, c) = AT(design, i, c);
@@ -193,13 +209,13 @@ static inline void _lp_horizons(Mat design, Mat response, int hor, const int *bl
     Mat coefficients = _mat_alloc(n, K), correction = _mat_alloc(n, K), residuals = _mat_alloc(rows, K);
 
     for (int h = hor; h >= 1; h--) {
-        int m = rows - h + 1;
-        if (h < hor) {
+        int m = common ? smallest : rows - h + 1;
+        if (h < hor && !common) {
             for (int c = 0; c < n; c++) appended[c] = AT(design, m - 1, c);
             _qr_append_row(r.d, n, r.stride, appended);
         }
         Mat x = mat_slice(design, 0, m, 0, n);
-        Mat target = mat_slice(response, h - 1, rows, 0, K);
+        Mat target = mat_slice(response, h - 1, h - 1 + m, 0, K);
         Mat residual = mat_slice(residuals, 0, m, 0, K);
         int solved = _lstsq_first_dependent_column(r.d, n, r.stride, m) == 0;
         if (solved) {
@@ -241,6 +257,25 @@ static inline void _lp_horizons(Mat design, Mat response, int hor, const int *bl
                 for (int l = 0; l < K; l++)
                     for (int k = 0; k < K; k++)
                         first_lag[((size_t)(c * hor + h - 1) * K + l) * K + k] = AT(regression.coefficients, blocks[c] + l, k);
+        }
+        if (beta) {
+            mreal *out = beta + (size_t)(h - 1) * n * K, nan = (mreal)NAN;
+            for (int i = 0; i < n; i++)
+                for (int k = 0; k < K; k++) {
+                    if (regression.status >= 0) out[i * K + k] = AT(regression.coefficients, i, k);
+                    else out[i * K + k] = nan;
+                }
+        }
+        if (H_T) {
+            /* R is upper triangular with R' R = x'x, whichever way the
+               horizon was solved */
+            mreal *out = H_T + (size_t)(h - 1) * n * n;
+            for (int a = 0; a < n; a++)
+                for (int c = a; c < n; c++) {
+                    double sum = 0;
+                    for (int i = 0; i <= a; i++) sum += (double)AT(r, i, a) * (double)AT(r, i, c);
+                    out[a * n + c] = out[c * n + a] = (mreal)(sum / m);
+                }
         }
         if (first_lag_se) {
             /* confint standard errors of the first-lag coefficients, as
@@ -330,7 +365,9 @@ lpirfs' lp_lin on y, K x T, one row per variable and one column per period,
 the first lags_endog_lin columns being the presample of the first regression.
 y may be a strided view. The result owns its memory; free with
 lp_lin_fit_free. Too short a sample for the last horizon's regression is a
-contract violation and asserts.
+contract violation and asserts. With spec.rows LP_ROWS_COMMON every horizon,
+and the VAR behind d, which is the horizon-1 regression, use the
+T - p - hor + 1 rows of the last horizon.
 
 With bands.confint above 0 the fit also holds irf_lin_low and irf_lin_up,
 built as R/lp_lin.R and R/get_std_err.R build them: at horizon h every
@@ -377,7 +414,8 @@ static inline LpLinFit lp_lin_with_bands(Mat y, LpSpec spec, LpBands bands) {
     }
     int blocks[1] = { 1 };
     OlsFit horizon_one = {0};
-    _lp_horizons(design, response, spec.hor, blocks, 1, &fit.notes, first_lag, &horizon_one, &bands, first_lag_se);
+    _lp_horizons(design, response, spec.hor, blocks, 1, &fit.notes, first_lag, &horizon_one, &bands, first_lag_se,
+                 spec.rows == LP_ROWS_COMMON, NULL, NULL);
     fit.notes.var_ols_status = horizon_one.status;
     if (horizon_one.status >= 0) {
         int *flags = (int*)malloc((size_t)K * sizeof(int));
@@ -407,6 +445,102 @@ static inline LpLinFit lp_lin_with_bands(Mat y, LpSpec spec, LpBands bands) {
 
 /* lp_lin_with_bands without bands. */
 static inline LpLinFit lp_lin(Mat y, LpSpec spec) { return lp_lin_with_bands(y, spec, (LpBands){0}); }
+
+/*
+The regressions of every horizon in full, which a fit keeps only through the
+first-lag blocks of its responses: every coefficient of every equation, and
+H_T = x'x / T_h, the Jacobian of the least squares estimating equation
+s_T(beta) = (1/T_h) sum_t x_t (x_t' beta - y_t) on that horizon's T_h rows.
+The second-order bias of lp/lp_bias.h is computed from them. They come from
+the same computation as the fit's responses, _lp_horizons, so a fit's
+first-lag blocks are rows of beta.
+
+beta is hor x n x K, [h - 1][regressor][equation], NaN at a horizon whose
+regression computed nothing; H_T is hor x n x n. lp_regressions_beta and
+lp_regressions_H_T give horizon h as a Mat view. d is the fit's shock matrix,
+from the same VAR, empty when that VAR's Sigma_u has no Cholesky factor.
+status is 0, or -1 when the data held a NaN or an infinity, with nothing
+computed. Free with lp_regressions_free.
+*/
+typedef struct {
+    int status;
+    Tensor beta;
+    Tensor H_T;
+    Mat d;
+    int *ols_status; /* hor entries, ols's status at each horizon, as LpNotes' */
+} LpRegressions;
+
+static inline void lp_regressions_free(LpRegressions *regressions) {
+    tensor_free(regressions->beta);
+    tensor_free(regressions->H_T);
+    mat_free(regressions->d);
+    free(regressions->ols_status);
+    *regressions = (LpRegressions){0};
+}
+
+static inline Mat lp_regressions_beta(const LpRegressions *regressions, int h) {
+    const Tensor *b = &regressions->beta;
+    assert(h >= 1 && h <= b->shape[0] && "lp_regressions_beta: horizon outside 1..hor");
+    return (Mat){ b->shape[1], b->shape[2], b->shape[2], b->d + (size_t)(h - 1) * b->shape[1] * b->shape[2] };
+}
+
+static inline Mat lp_regressions_H_T(const LpRegressions *regressions, int h) {
+    const Tensor *H = &regressions->H_T;
+    assert(h >= 1 && h <= H->shape[0] && "lp_regressions_H_T: horizon outside 1..hor");
+    return (Mat){ H->shape[1], H->shape[2], H->shape[2], H->d + (size_t)(h - 1) * H->shape[1] * H->shape[2] };
+}
+
+/* The regressions of a design whose blocks of first lags start at blocks[c],
+   as lp_lin and lp_nl fit them, into notes, created by the caller; d is left
+   empty. horizon_one, when not NULL, receives horizon 1's regression as
+   _lp_horizons gives it. */
+static inline LpRegressions _lp_regressions(Mat design, Mat response, int hor, const int *blocks, int count, LpRows rows,
+                                            LpNotes *notes, OlsFit *horizon_one) {
+    int K = response.c, n = design.c;
+    LpRegressions out = {0};
+    out.ols_status = (int*)calloc((size_t)hor, sizeof(int));
+    out.beta = tensor_zeros(hor, n, K);
+    out.H_T = tensor_zeros(hor, n, n);
+    mreal *first_lag = (mreal*)malloc((size_t)count * hor * K * K * sizeof(mreal));
+    assert(out.ols_status && first_lag);
+    LpBands none = {0};
+    _lp_horizons(design, response, hor, blocks, count, notes, first_lag, horizon_one, &none, NULL, rows == LP_ROWS_COMMON,
+                 out.beta.d, out.H_T.d);
+    memcpy(out.ols_status, notes->ols_status, (size_t)hor * sizeof(int));
+    free(first_lag);
+    return out;
+}
+
+/* The regressions lp_lin(y, spec) fits, on the same rows, and its d, from
+   the horizon-1 regression as lp_lin takes it. */
+static inline LpRegressions lp_lin_regressions(Mat y, LpSpec spec) {
+    _lp_check_spec(&spec);
+    int K = spec.K, p = spec.lags_endog_lin;
+    assert(y.r == K && "lp_lin_regressions: y must be K x T");
+    assert(_lp_check_length(y.c, p, 1 + K * p, spec.hor) && "lp_lin_regressions: too few periods for the last horizon");
+    if (!mat_all_finite(y)) {
+        LpRegressions out = {0};
+        out.status = -1;
+        return out;
+    }
+    Mat design = _var_design(y, p), response = _var_response(y, p);
+    int blocks[1] = { 1 };
+    LpNotes notes = _lp_notes_new(K, spec.hor);
+    OlsFit horizon_one = {0};
+    LpRegressions out = _lp_regressions(design, response, spec.hor, blocks, 1, spec.rows, &notes, &horizon_one);
+    if (horizon_one.status >= 0) {
+        int *flags = (int*)malloc((size_t)K * sizeof(int));
+        assert(flags);
+        memcpy(flags, notes.residuals_are_zero, (size_t)K * sizeof(int));
+        VarFit var = _var_fit_from_regression((VarSpec){ K, p, spec.sigma_estimator }, &horizon_one, flags);
+        if (var.model.chol_status == 0) out.d = _lp_shock_matrix(&var.model, spec.shock_type);
+        var_fit_free(&var);
+    }
+    ols_free(&horizon_one);
+    _lp_notes_free(&notes);
+    mat_free(design); mat_free(response);
+    return out;
+}
 
 /* The fingerprint a cached fit is checked against: linalg/mat.h's
    mat_fingerprint of y, and for lp_nl also of the switching series. */
@@ -463,15 +597,20 @@ static inline void _lp_save_spec(JsonValue *root, const LpSpec *spec) {
     json_object_set(root, "hor", json_number(spec->hor));
     json_object_set(root, "shock_type", json_number(spec->shock_type));
     json_object_set(root, "sigma_estimator", json_number(spec->sigma_estimator));
+    json_object_set(root, "rows", json_number(spec->rows));
 }
 
+/* A file without "rows" was written before the field existed, when every
+   fit used LP_ROWS_PER_HORIZON, so that is what it holds. */
 static inline int _lp_spec_matches(const JsonValue *root, const LpSpec *spec) {
-    double K, lags, hor, shock_type, estimator;
+    double K, lags, hor, shock_type, estimator, rows = LP_ROWS_PER_HORIZON;
+    int rows_match = !json_object_get(root, "rows") || _var_json_number(root, "rows", &rows);
     return _var_json_number(root, "K", &K) && K == spec->K
         && _var_json_number(root, "lags_endog_lin", &lags) && lags == spec->lags_endog_lin
         && _var_json_number(root, "hor", &hor) && hor == spec->hor
         && _var_json_number(root, "shock_type", &shock_type) && shock_type == spec->shock_type
-        && _var_json_number(root, "sigma_estimator", &estimator) && estimator == spec->sigma_estimator;
+        && _var_json_number(root, "sigma_estimator", &estimator) && estimator == spec->sigma_estimator
+        && rows_match && rows == spec->rows;
 }
 
 static inline void _lp_save_bands(JsonValue *root, const LpBands *bands) {

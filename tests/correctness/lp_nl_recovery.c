@@ -106,7 +106,7 @@ int main(void) {
             Rng rng = rng_new(2007, (uint64_t)r), other = rng_new(3007, (uint64_t)r);
             Mat y = var_simulate(&rng, &var_spec, &truth, T, 200);
             Mat switching = exogenous_ar1(&other, T);
-            LpNlSpec spec = { { K, 2, nl_hor, LP_SHOCK_UNIT, VAR_SIGMA_ML }, 2, 1, 1, 1600, 2, 1 };
+            LpNlSpec spec = { { K, 2, nl_hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, 2, 1, 1, 1600, 2, 1 };
             LpNlFit fit = lp_nl(y, switching, spec);
             int usable = fit.notes.var_chol_status == 0 && fit.notes.var_ols_status == 0;
             for (int h = 0; h < nl_hor && usable; h++) usable = fit.notes.ols_status[h] == 0;
@@ -164,7 +164,7 @@ int main(void) {
                 }
                 weight_before = weight;
             }
-            LpNlSpec spec = { { K, 1, 1, LP_SHOCK_UNIT, VAR_SIGMA_ML }, 1, 0, 0, 0, 1, 1 };
+            LpNlSpec spec = { { K, 1, 1, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, 1, 0, 0, 0, 1, 1 };
             LpNlFit fit = lp_nl(y, w, spec);
             int usable = fit.notes.var_chol_status == 0 && fit.notes.var_ols_status == 0 && fit.notes.ols_status[0] == 0;
             if (!usable) { unusable++; lp_nl_fit_free(&fit); mat_free(y); mat_free(w); mat_free(z); continue; }

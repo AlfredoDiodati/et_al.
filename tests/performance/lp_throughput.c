@@ -28,7 +28,7 @@ static double microseconds_per_draw(int T) {
             AT(switching[d], t, 0) = (mreal)((double)AT(switching[d], t - 1, 0) + rng_normal(&rng));
         }
     }
-    LpSpec lin = { K, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec lin = { K, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl = { lin, 4, 1, 1, 1600, 2, 1 };
     double best = 1e30, sink = 0;
     for (int round = 0; round < 5; round++) {

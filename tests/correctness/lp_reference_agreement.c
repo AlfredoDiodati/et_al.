@@ -18,7 +18,7 @@ static void copy_tensor(mreal *out, Tensor t) { memcpy(out, t.d, tensor_size(t) 
    unless it is 0. */
 int c_lp_lin(int K, int T, int lags, int hor, int shock_type, mreal *y, mreal *out) {
     Mat data = { K, T, T, y };
-    LpSpec spec = { K, lags, hor, (LpShockType)shock_type, VAR_SIGMA_ML };
+    LpSpec spec = { K, lags, hor, (LpShockType)shock_type, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit fit = lp_lin_with_bands(data, spec, lpirfs_bands);
     int status = fit.notes.var_ols_status < 0 ? -1 : fit.notes.var_chol_status;
     if (status == 0) {

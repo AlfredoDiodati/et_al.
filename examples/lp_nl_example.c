@@ -37,7 +37,7 @@ int main(void) {
     }
 
     /* 1. Both models, the calibration's settings. */
-    LpSpec lin = { K, 4, HOR, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec lin = { K, 4, HOR, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl = { lin, 4, 1, 1, 1600, 2, 1 };
     LpLinNlFit fit = lp_lin_and_nl(y, switching, nl, (LpBands){0});
 

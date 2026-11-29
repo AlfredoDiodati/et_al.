@@ -183,8 +183,38 @@ static inline LpNlFit _lp_nl_start(Mat y, Mat switching, LpNlSpec spec, LpBands 
         memcpy(fit.notes.var_residuals_are_zero, linear->notes.var_residuals_are_zero, (size_t)K_lin * sizeof(int));
         if (!linear->d.d) return fit;
         fit.d = mat_copy(linear->d);
-    } else _lp_shocks(y, &spec.lin, &fit.notes, &fit.d);
+    } else {
+        /* on common rows the VAR's last target is y at T - hor, as the last
+           horizon's is */
+        Mat sample = spec.lin.rows == LP_ROWS_COMMON ? mat_slice(y, 0, K, 0, T - spec.lin.hor + 1) : y;
+        _lp_shocks(sample, &spec.lin, &fit.notes, &fit.d);
+    }
     return fit;
+}
+
+/* The sample t = first..T-1, first = max(lags_endog_nl, lag_switching), of
+   the state-dependent regressions on the weight fz (T x 1, possibly a view):
+   response holds y_t' and design the regressors [1, lags (1 - F_t),
+   lags F_t]. Both are allocated here. */
+static inline void _lp_nl_design(Mat y, Mat fz, const LpNlSpec *spec, Mat *design, Mat *response) {
+    int K = spec->lin.K, p = spec->lags_endog_nl, T = y.c;
+    int first = p > spec->lag_switching ? p : spec->lag_switching;
+    int rows = T - first;
+    Mat lags = lag_matrix(y, p);
+    *response = _mat_alloc(rows, K);
+    *design = _mat_alloc(rows, 1 + 2 * K * p);
+    for (int r = 0; r < rows; r++) {
+        int t = first + r;
+        mreal weight = AT(fz, t, 0);
+        for (int k = 0; k < K; k++) AT(*response, r, k) = AT(y, k, t);
+        AT(*design, r, 0) = 1;
+        for (int j = 0; j < K * p; j++) {
+            mreal lagged = AT(lags, t - p, j);
+            AT(*design, r, 1 + j) = lagged * (1 - weight);
+            AT(*design, r, 1 + K * p + j) = lagged * weight;
+        }
+    }
+    mat_free(lags);
 }
 
 /* The part of lp_nl_with_bands after the weight: the regressions of every
@@ -192,25 +222,9 @@ static inline LpNlFit _lp_nl_start(Mat y, Mat switching, LpNlSpec spec, LpBands 
 static inline void _lp_nl_estimate(LpNlFit *fit, Mat y) {
     LpNlSpec spec = fit->spec;
     LpBands bands = fit->bands;
-    int K = spec.lin.K, p = spec.lags_endog_nl, T = y.c;
-    int first = p > spec.lag_switching ? p : spec.lag_switching;
-
-    /* the sample t = first..T-1: responses, and the regressors
-       [1, lags (1 - F_t), lags F_t] */
-    int rows = T - first;
-    Mat lags = lag_matrix(y, p);
-    Mat response = _mat_alloc(rows, K), design = _mat_alloc(rows, 1 + 2 * K * p);
-    for (int r = 0; r < rows; r++) {
-        int t = first + r;
-        mreal weight = fit->fz.d[t];
-        for (int k = 0; k < K; k++) AT(response, r, k) = AT(y, k, t);
-        AT(design, r, 0) = 1;
-        for (int j = 0; j < K * p; j++) {
-            mreal lagged = AT(lags, t - p, j);
-            AT(design, r, 1 + j) = lagged * (1 - weight);
-            AT(design, r, 1 + K * p + j) = lagged * weight;
-        }
-    }
+    int K = spec.lin.K, p = spec.lags_endog_nl;
+    Mat design, response;
+    _lp_nl_design(y, fit->fz, &spec, &design, &response);
     fit->irf_s1_mean = tensor_zeros(K, spec.lin.hor + 1, K);
     fit->irf_s2_mean = tensor_zeros(K, spec.lin.hor + 1, K);
     Tensor responses[2] = { fit->irf_s1_mean, fit->irf_s2_mean };
@@ -227,10 +241,11 @@ static inline void _lp_nl_estimate(LpNlFit *fit, Mat y) {
     int blocks[2] = { 1, 1 + K * p };
     mreal *first_lag = (mreal*)malloc((size_t)2 * spec.lin.hor * K * K * sizeof(mreal));
     assert(first_lag);
-    _lp_horizons(design, response, spec.lin.hor, blocks, 2, &fit->notes, first_lag, NULL, &bands, first_lag_se);
+    _lp_horizons(design, response, spec.lin.hor, blocks, 2, &fit->notes, first_lag, NULL, &bands, first_lag_se,
+                 spec.lin.rows == LP_ROWS_COMMON, NULL, NULL);
     _lp_apply_shocks(first_lag, first_lag_se, fit->d, spec.lin.hor, 2, responses, lows, ups, &fit->notes);
     free(first_lag); free(first_lag_se);
-    mat_free(lags); mat_free(response); mat_free(design);
+    mat_free(response); mat_free(design);
 }
 
 /* lp_nl_with_bands, with d and the VAR's notes from linear when it is not
@@ -266,6 +281,37 @@ typedef struct {
     LpLinFit lin;
     LpNlFit nl;
 } LpLinNlFit;
+
+/* The regressions a state-dependent fit with weight fz computes
+   (lp/lp.h's LpRegressions), on the same rows: fz is the fit's own, T x 1,
+   from lp_nl or lp_nl_causal, so the same function serves both weights. d is
+   lp_nl's, from a VAR(lags_endog_lin) on y, on y up to T - hor with common
+   rows. status -1 when y, or fz on the sample's periods, holds a NaN or an
+   infinity. */
+static inline LpRegressions lp_nl_regressions(Mat y, Mat fz, LpNlSpec spec) {
+    _lp_check_spec(&spec.lin);
+    int K = spec.lin.K, p = spec.lags_endog_nl, T = y.c;
+    int first = p > spec.lag_switching ? p : spec.lag_switching;
+    assert(p >= 1 && y.r == K && fz.r == T && fz.c == 1 && "lp_nl_regressions: y is K x T and fz T x 1");
+    assert(_lp_check_length(T, first, 1 + 2 * K * p, spec.lin.hor) && "lp_nl_regressions: too few periods for the last horizon");
+    int finite = mat_all_finite(y);
+    for (int t = first; t < T && finite; t++) finite = !MISNAN(AT(fz, t, 0)) && !MISINF(AT(fz, t, 0));
+    if (!finite) {
+        LpRegressions out = {0};
+        out.status = -1;
+        return out;
+    }
+    Mat design, response;
+    _lp_nl_design(y, fz, &spec, &design, &response);
+    int blocks[2] = { 1, 1 + K * p };
+    LpNotes notes = _lp_notes_new(K, spec.lin.hor);
+    LpRegressions out = _lp_regressions(design, response, spec.lin.hor, blocks, 2, spec.lin.rows, &notes, NULL);
+    Mat sample = spec.lin.rows == LP_ROWS_COMMON ? mat_slice(y, 0, K, 0, T - spec.lin.hor + 1) : y;
+    _lp_shocks(sample, &spec.lin, &notes, &out.d);
+    _lp_notes_free(&notes);
+    mat_free(design); mat_free(response);
+    return out;
+}
 
 /*
 lp_lin_with_bands(y, spec.lin, bands) and lp_nl_with_bands(y, switching,

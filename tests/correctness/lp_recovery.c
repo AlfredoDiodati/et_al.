@@ -84,7 +84,7 @@ int main(void) {
         for (int r = 0; r < R; r++) {
             Rng rng = rng_new(2005 + (uint64_t)size, (uint64_t)r);
             Mat y = var_simulate(&rng, &var_spec, &truth, T, 200);
-            LpLinFit fit = lp_lin(y, (LpSpec){ K, 2, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML });
+            LpLinFit fit = lp_lin(y, (LpSpec){ K, 2, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON });
             int usable = fit.notes.var_chol_status == 0 && fit.notes.var_ols_status == 0;
             for (int h = 0; h < hor && usable; h++) usable = fit.notes.ols_status[h] == 0;
             if (!usable) { unusable++; lp_lin_fit_free(&fit); mat_free(y); continue; }

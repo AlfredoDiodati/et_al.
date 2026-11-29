@@ -372,3 +372,474 @@ static inline Mat lag_matrix(Mat y, int p) {
     }
     return lags;
 }
+
+/* Least squares on resampled rows, and the second-order bias of least squares
+   from independent replications. See docs/REGRESSION_DOCUMENTATION.md,
+   "Resampled rows and replication bias".
+
+   A bootstrap draw that takes row i of the data counts[i] times has the
+   normal equations x' W x beta = x' W y, W = diag(counts), so it is solved
+   from x and the counts without gathering the drawn rows. The functions
+   below accumulate those sums in double whatever mreal is. */
+
+/* x' W x into the upper triangle of gram (n x n, row-major) and, when q > 0,
+   x' W y into cross (n x q), over the rows with a positive count. Four drawn
+   rows are taken per pass over the upper triangle, each copied first into
+   scratch as it is and times its count, which reads and writes every
+   accumulator a quarter as often; a missing fourth row is zero. Each pass
+   updates two rows of the triangle at once, so every loaded scratch row
+   serves both. plain and counted hold the four rows at stride sx, targets
+   their y at stride sy.
+
+   The function is forced inline so that each call site compiles it for its
+   own strides: called with the constants of _ols_frequency_accumulate's stack
+   path, a whole bias bootstrap of lp/lp_bias.h took 0.86 to 0.94 of the time
+   on each horizon's own rows; left to the compiler, which did not specialize
+   it, 0.98 to 1.00 (docs/REGRESSION_DOCUMENTATION.md). */
+static inline __attribute__((always_inline)) void _ols_frequency_accumulate_rows(Mat x, Mat y, int q, const int *counts,
+    double *restrict gram, double *restrict cross, double *restrict plain, double *restrict counted, double *restrict targets,
+    const int sx, const int sy) {
+    const int m = x.r, n = x.c;
+    for (int i = 0; i < n * n; i++) gram[i] = 0;
+    for (int i = 0; i < n * q; i++) cross[i] = 0;
+    int drawn = 0;
+    for (int i = 0; i <= m; i++) {
+        if (i < m && counts[i] > 0) {
+            const double c = counts[i];
+            const mreal *xi = &AT(x, i, 0);
+            for (int e = 0; e < n; e++) {
+                plain[drawn * sx + e] = (double)xi[e];
+                counted[drawn * sx + e] = c * (double)xi[e];
+            }
+            if (q) {
+                const mreal *yi = &AT(y, i, 0);
+                for (int j = 0; j < q; j++) targets[drawn * sy + j] = (double)yi[j];
+            }
+            drawn++;
+        }
+        if (drawn < 4 && !(i == m && drawn)) continue;
+        for (int r = drawn; r < 4; r++) {
+            for (int e = 0; e < n; e++) plain[r * sx + e] = counted[r * sx + e] = 0;
+            for (int j = 0; j < q; j++) targets[r * sy + j] = 0;
+        }
+        const double *restrict x0 = plain, *restrict x1 = x0 + sx, *restrict x2 = x1 + sx, *restrict x3 = x2 + sx;
+        const double *restrict y0 = targets, *restrict y1 = y0 + sy, *restrict y2 = y1 + sy, *restrict y3 = y2 + sy;
+        int a = 0;
+        for (; a + 1 < n; a += 2) {
+            const double s0 = counted[a], s1 = counted[sx + a], s2 = counted[2 * sx + a], s3 = counted[3 * sx + a];
+            const double p0 = counted[a + 1], p1 = counted[sx + a + 1], p2 = counted[2 * sx + a + 1], p3 = counted[3 * sx + a + 1];
+            double *restrict g = gram + (size_t)a * n, *restrict h = g + n;
+            double *restrict t = cross + (size_t)a * q, *restrict w = t + q;
+            g[a] += s0 * x0[a] + s1 * x1[a] + s2 * x2[a] + s3 * x3[a];
+            for (int e = a + 1; e < n; e++) {
+                const double e0 = x0[e], e1 = x1[e], e2 = x2[e], e3 = x3[e];
+                g[e] += s0 * e0 + s1 * e1 + s2 * e2 + s3 * e3;
+                h[e] += p0 * e0 + p1 * e1 + p2 * e2 + p3 * e3;
+            }
+            for (int j = 0; j < q; j++) {
+                const double j0 = y0[j], j1 = y1[j], j2 = y2[j], j3 = y3[j];
+                t[j] += s0 * j0 + s1 * j1 + s2 * j2 + s3 * j3;
+                w[j] += p0 * j0 + p1 * j1 + p2 * j2 + p3 * j3;
+            }
+        }
+        for (; a < n; a++) {
+            const double s0 = counted[a], s1 = counted[sx + a], s2 = counted[2 * sx + a], s3 = counted[3 * sx + a];
+            double *restrict g = gram + (size_t)a * n, *restrict t = cross + (size_t)a * q;
+            for (int e = a; e < n; e++) g[e] += s0 * x0[e] + s1 * x1[e] + s2 * x2[e] + s3 * x3[e];
+            for (int j = 0; j < q; j++) t[j] += s0 * y0[j] + s1 * y1[j] + s2 * y2[j] + s3 * y3[j];
+        }
+        drawn = 0;
+    }
+}
+
+/* The largest number of regressors and of right-hand sides whose four-row
+   scratch _ols_frequency_accumulate keeps on the stack, at these fixed
+   strides; larger ones use rows, the caller's scratch of 4 (2 n + q) doubles,
+   at strides n and q. */
+#define OLS_FREQUENCY_STACK_N 64
+#define OLS_FREQUENCY_STACK_Q 16
+
+static inline void _ols_frequency_accumulate(Mat x, Mat y, int q, const int *counts, double *restrict gram,
+                                             double *restrict cross, double *restrict rows) {
+    const int n = x.c;
+    if (n <= OLS_FREQUENCY_STACK_N && q <= OLS_FREQUENCY_STACK_Q) {
+        double plain[4 * OLS_FREQUENCY_STACK_N], counted[4 * OLS_FREQUENCY_STACK_N], targets[4 * OLS_FREQUENCY_STACK_Q];
+        _ols_frequency_accumulate_rows(x, y, q, counts, gram, cross, plain, counted, targets, OLS_FREQUENCY_STACK_N, OLS_FREQUENCY_STACK_Q);
+    } else
+        _ols_frequency_accumulate_rows(x, y, q, counts, gram, cross, rows, rows + 4 * n, rows + 8 * n, n, q);
+}
+
+/* The matrix G whose upper triangle gram holds (n x n), scaled to a unit
+   diagonal with scale[a] = 1 / sqrt(G[a][a]) (1 for a diagonal that is not
+   positive), and its lower Cholesky factor written into the lower triangle in
+   place. A pivot is rejected by mat_chol's rule, L[k][k]^2 <=
+   mat_rank_tolerance(n) times the scaled diagonal entry. Returns 0, or the
+   1-based index of the first rejected pivot. Scaling first makes the rule a
+   test on 1 - R^2 of each regressor on the ones before it, whatever the
+   regressors' units. */
+static inline int _ols_scaled_cholesky(double *restrict gram, double *restrict scale, int n) {
+    for (int a = 0; a < n; a++) scale[a] = gram[(size_t)a * n + a] > 0 ? 1 / sqrt(gram[(size_t)a * n + a]) : 1;
+    for (int a = 0; a < n; a++)
+        for (int e = a; e < n; e++) {
+            gram[(size_t)a * n + e] *= scale[a] * scale[e];
+            gram[(size_t)e * n + a] = gram[(size_t)a * n + e];
+        }
+    const double tolerance = mat_rank_tolerance(n);
+    for (int k = 0; k < n; k++) {
+        double *restrict rk = gram + (size_t)k * n;
+        double diagonal = rk[k], pivot = diagonal;
+        for (int l = 0; l < k; l++) pivot -= rk[l] * rk[l];
+        if (!(pivot > 0 && pivot > tolerance * diagonal)) return k + 1;
+        pivot = sqrt(pivot);
+        rk[k] = pivot;
+        for (int i = k + 1; i < n; i++) {
+            double *restrict ri = gram + (size_t)i * n;
+            double s = ri[k];
+            for (int l = 0; l < k; l++) s -= ri[l] * rk[l];
+            ri[k] = s / pivot;
+        }
+    }
+    return 0;
+}
+
+/* Overwrites rhs (n x q, row-major) with the solution of G z = rhs, from the
+   factor and scale _ols_scaled_cholesky left. */
+static inline void _ols_scaled_cholesky_solve(const double *restrict factor, const double *restrict scale, int n,
+                                              double *restrict rhs, int q) {
+    for (int a = 0; a < n; a++)
+        for (int j = 0; j < q; j++) rhs[(size_t)a * q + j] *= scale[a];
+    for (int a = 0; a < n; a++) {
+        double *restrict r = rhs + (size_t)a * q;
+        for (int l = 0; l < a; l++) {
+            const double f = factor[(size_t)a * n + l];
+            const double *restrict s = rhs + (size_t)l * q;
+            for (int j = 0; j < q; j++) r[j] -= f * s[j];
+        }
+        const double inverse = 1 / factor[(size_t)a * n + a];
+        for (int j = 0; j < q; j++) r[j] *= inverse;
+    }
+    for (int a = n - 1; a >= 0; a--) {
+        double *restrict r = rhs + (size_t)a * q;
+        for (int l = a + 1; l < n; l++) {
+            const double f = factor[(size_t)l * n + a];
+            const double *restrict s = rhs + (size_t)l * q;
+            for (int j = 0; j < q; j++) r[j] -= f * s[j];
+        }
+        const double inverse = 1 / factor[(size_t)a * n + a];
+        for (int j = 0; j < q; j++) r[j] *= inverse;
+    }
+    for (int a = 0; a < n; a++)
+        for (int j = 0; j < q; j++) rhs[(size_t)a * q + j] *= scale[a];
+}
+
+/* Least squares of every column of y (m x q) on x (m x n) with row i counted
+   counts[i] times, a frequency weight: the solution of x' W x beta = x' W y,
+   W = diag(counts). counts has m entries, none negative; x and y may be
+   strided views. Returns beta, n x q, owned by the caller.
+
+   x' W x is solved scaled to a unit diagonal, by a Cholesky factor whose
+   pivots are tested with mat_chol's rule. status NULL: a rejected pivot
+   asserts. Otherwise *status is 0, or the 1-based index of the first rejected
+   pivot (a regressor numerically dependent on the ones before it on the
+   weighted rows), and the returned Mat is empty. */
+static inline Mat ols_frequency_weighted(Mat x, Mat y, const int *counts, int *status) {
+    const int m = x.r, n = x.c, q = y.c;
+    assert(y.r == m && n >= 1 && q >= 1 && "ols_frequency_weighted: x is m x n and y m x q");
+    for (int i = 0; i < m; i++) assert(counts[i] >= 0 && "ols_frequency_weighted: a negative count");
+    double *buffer = (double*)malloc(((size_t)n * n + (size_t)n * q + n + 4 * (2 * (size_t)n + q)) * sizeof(double));
+    assert(buffer);
+    double *gram = buffer, *cross = gram + (size_t)n * n, *scale = cross + (size_t)n * q, *rows = scale + n;
+    _ols_frequency_accumulate(x, y, q, counts, gram, cross, rows);
+    int info = _ols_scaled_cholesky(gram, scale, n);
+    if (status) *status = info;
+    else assert(info == 0 && "ols_frequency_weighted: x' W x is not numerically positive definite");
+    Mat beta = {0};
+    if (info == 0) {
+        _ols_scaled_cholesky_solve(gram, scale, n, cross, q);
+        beta = mat_new(n, q);
+        for (int a = 0; a < n; a++)
+            for (int j = 0; j < q; j++) AT(beta, a, j) = (mreal)cross[(size_t)a * q + j];
+    }
+    free(buffer);
+    return beta;
+}
+
+/*
+The draws of a bootstrap that resamples the rows of one least squares fit,
+together with each draw's first-order term, eqs. (6.1) and (6.2) of the
+procedure docs/REGRESSION_DOCUMENTATION.md cites.
+
+ols_bootstrap_new fits y (m x q) on x (m x n) by ols and keeps the
+coefficients beta_hat, the residuals u = y - x beta_hat, the Cholesky factor
+of x'x, and the rows of (x'x)^-1 of the f coefficients listed in columns. A
+draw that takes row i counts[i] times, W = diag(counts), has least squares
+coefficients beta* and first-order term L*, with
+
+    beta* - beta_hat = (x' W x)^-1 x' W u
+    L* - beta_hat    = (x'x)^-1 x' W u
+
+since x' W y = x' W x beta_hat + x' W u. With E* the expectation over draws
+given the data, E*[L*] = beta_hat when E*[W] = I, which holds for the
+circular and the stationary block bootstrap and not for the moving block
+bootstrap, and when x'u = 0, which holds because beta_hat is fitted on
+exactly the rows resampled. A function of beta* minus its linear
+approximation at L* then has the bootstrap mean of the function alone and a
+smaller variance across draws.
+
+The object holds every buffer the draws use, so a draw allocates nothing. It
+holds a view of x, not a copy, so that several objects fitted on leading rows
+of one design share it: x must stay allocated and unchanged until
+ols_bootstrap_free, which does not free it.
+
+status is 0, -1 when x or y holds a NaN or an infinity, and otherwise the
+1-based index of the first column of x found numerically dependent on the
+ones before it, by ols or by the Cholesky factor of x'x. With a status other
+than 0 nothing is allocated and the object must not be drawn from.
+*/
+typedef struct {
+    int status;
+    int m, n, q, f;
+    Mat x; /* m x n, a view of the caller's data rows, not owned */
+    Mat beta_hat; /* n x q, ols on the data rows */
+    Mat u; /* m x q, y - x beta_hat */
+    int *columns; /* the f listed coefficients */
+    double *first_rows; /* f x n, their rows of (x'x)^-1 */
+    double *first_x; /* m x f, first_rows x_t for every row */
+    double *gram, *cross, *scale, *rows, *solved, *delta_rows, *linear_rows; /* draw buffers */
+} OlsBootstrap;
+
+static inline void ols_bootstrap_free(OlsBootstrap *b) {
+    mat_free(b->beta_hat);
+    mat_free(b->u);
+    free(b->columns);
+    free(b->first_rows);
+    free(b->gram);
+    *b = (OlsBootstrap){0};
+}
+
+static inline OlsBootstrap ols_bootstrap_new(Mat x, Mat y, const int *columns, int f) {
+    const int m = x.r, n = x.c, q = y.c;
+    assert(y.r == m && m >= n && n >= 1 && q >= 1 && f >= 1 && f <= n && "ols_bootstrap_new: shapes");
+    for (int r = 0; r < f; r++) assert(columns[r] >= 0 && columns[r] < n && "ols_bootstrap_new: a listed column outside x");
+    OlsBootstrap b = {0};
+    OlsFit fit = ols(x, y);
+    b.status = fit.status;
+    if (fit.status != 0) {
+        ols_free(&fit);
+        return b;
+    }
+    b.m = m; b.n = n; b.q = q; b.f = f;
+    b.beta_hat = fit.coefficients;
+    b.u = fit.residuals;
+    b.x = x;
+    b.columns = (int*)malloc((size_t)f * sizeof(int));
+    b.first_rows = (double*)malloc(((size_t)f * n + (size_t)m * f) * sizeof(double));
+    size_t solved = (size_t)n * (f > q ? f : q);
+    size_t draw_size = (size_t)n * n + (size_t)n * q + n + 4 * (2 * (size_t)n + q) + solved + 2 * (size_t)f * q;
+    b.gram = (double*)malloc(draw_size * sizeof(double));
+    int *ones = (int*)malloc((size_t)m * sizeof(int));
+    assert(b.columns && b.first_rows && b.gram && ones);
+    memcpy(b.columns, columns, (size_t)f * sizeof(int));
+    b.first_x = b.first_rows + (size_t)f * n;
+    b.cross = b.gram + (size_t)n * n;
+    b.scale = b.cross + (size_t)n * q;
+    b.rows = b.scale + n;
+    b.solved = b.rows + 4 * (2 * (size_t)n + q);
+    b.delta_rows = b.solved + solved;
+    b.linear_rows = b.delta_rows + (size_t)f * q;
+
+    for (int i = 0; i < m; i++) ones[i] = 1;
+    _ols_frequency_accumulate(b.x, b.u, 0, ones, b.gram, NULL, b.rows);
+    free(ones);
+    int info = _ols_scaled_cholesky(b.gram, b.scale, n);
+    if (info) {
+        ols_bootstrap_free(&b);
+        b.status = info;
+        return b;
+    }
+    /* (x'x)^-1 is symmetric, so the rows of the listed coefficients are its
+       columns, the solutions of x'x z = e_c. */
+    for (size_t i = 0; i < (size_t)n * f; i++) b.solved[i] = 0;
+    for (int r = 0; r < f; r++) b.solved[(size_t)columns[r] * f + r] = 1;
+    _ols_scaled_cholesky_solve(b.gram, b.scale, n, b.solved, f);
+    for (int r = 0; r < f; r++)
+        for (int e = 0; e < n; e++) b.first_rows[(size_t)r * n + e] = b.solved[(size_t)e * f + r];
+    for (int t = 0; t < m; t++)
+        for (int r = 0; r < f; r++) {
+            double s = 0;
+            for (int e = 0; e < n; e++) s += b.first_rows[(size_t)r * n + e] * (double)AT(b.x, t, e);
+            b.first_x[(size_t)t * f + r] = s;
+        }
+    return b;
+}
+
+/* One draw: delta (n x q) receives beta* - beta_hat and linear (f x q) the
+   listed rows of L* - beta_hat, row r for columns[r]. counts has m entries,
+   none negative. Returns 0, or the 1-based index of a rejected pivot of
+   x' W x, a draw on which some regressor is numerically dependent on the
+   others, with delta not written. */
+static inline int ols_bootstrap_draw(OlsBootstrap *b, const int *counts, Mat delta, Mat linear) {
+    const int n = b->n, q = b->q, f = b->f;
+    assert(b->status == 0 && delta.r == n && delta.c == q && linear.r == f && linear.c == q && "ols_bootstrap_draw: shapes");
+    _ols_frequency_accumulate(b->x, b->u, q, counts, b->gram, b->cross, b->rows);
+    for (int r = 0; r < f; r++) {
+        double *restrict out = b->linear_rows + (size_t)r * q;
+        for (int j = 0; j < q; j++) out[j] = 0;
+        for (int e = 0; e < n; e++) {
+            const double a = b->first_rows[(size_t)r * n + e];
+            const double *restrict s = b->cross + (size_t)e * q;
+            for (int j = 0; j < q; j++) out[j] += a * s[j];
+        }
+        for (int j = 0; j < q; j++) AT(linear, r, j) = (mreal)out[j];
+    }
+    int info = _ols_scaled_cholesky(b->gram, b->scale, n);
+    if (info) return info;
+    _ols_scaled_cholesky_solve(b->gram, b->scale, n, b->cross, q);
+    for (int a = 0; a < n; a++)
+        for (int j = 0; j < q; j++) AT(delta, a, j) = (mreal)b->cross[(size_t)a * q + j];
+    return 0;
+}
+
+/* ols_bootstrap_draw restricted to the listed coefficients: delta_rows and
+   linear_rows (f x q) receive row r of beta* - beta_hat and of L* - beta_hat
+   for columns[r]. With Z = (x' W x)^-1 E, E the f unit columns of the listed
+   coefficients, and v_t = Z' x_t,
+
+       rows of beta* - beta_hat = sum_t W_tt v_t u_t'
+       rows of L* - beta_hat    = sum_t W_tt a_t u_t',  a_t = first_rows x_t,
+
+   so x' W u (n x q) is never formed, which is cheaper when q is large
+   relative to f.
+   Returns 0, or the 1-based index of a rejected pivot of x' W x, with
+   nothing written. */
+static inline int ols_bootstrap_draw_rows(OlsBootstrap *b, const int *counts, Mat delta_rows, Mat linear_rows) {
+    const int m = b->m, n = b->n, q = b->q, f = b->f;
+    assert(b->status == 0 && delta_rows.r == f && delta_rows.c == q && linear_rows.r == f && linear_rows.c == q
+           && "ols_bootstrap_draw_rows: shapes");
+    _ols_frequency_accumulate(b->x, b->u, 0, counts, b->gram, NULL, b->rows);
+    int info = _ols_scaled_cholesky(b->gram, b->scale, n);
+    if (info) return info;
+    double *restrict z = b->solved, *restrict dr = b->delta_rows, *restrict lr = b->linear_rows;
+    for (size_t i = 0; i < (size_t)n * f; i++) z[i] = 0;
+    for (int r = 0; r < f; r++) z[(size_t)b->columns[r] * f + r] = 1;
+    _ols_scaled_cholesky_solve(b->gram, b->scale, n, z, f);
+    for (size_t i = 0; i < (size_t)f * q; i++) dr[i] = lr[i] = 0;
+    /* Four drawn rows per pass over the f x q sums, as in
+       _ols_frequency_accumulate: each row's W_tt v_t and W_tt a_t are computed
+       first and its row of u is read in place, and every sum is read and written
+       once per four rows. A missing fourth row has zero weights. */
+    double *restrict v = b->rows, *restrict a = v + 4 * f;
+    const mreal *urow[4] = { NULL, NULL, NULL, NULL };
+    int drawn = 0;
+    for (int t = 0; t <= m; t++) {
+        if (t < m && counts[t] > 0) {
+            const double c = counts[t];
+            const mreal *restrict xt = &AT(b->x, t, 0);
+            double *restrict vt = v + drawn * f;
+            for (int r = 0; r < f; r++) vt[r] = 0;
+            for (int e = 0; e < n; e++) {
+                const double xe = c * (double)xt[e];
+                const double *restrict ze = z + (size_t)e * f;
+                for (int r = 0; r < f; r++) vt[r] += ze[r] * xe;
+            }
+            for (int r = 0; r < f; r++) a[drawn * f + r] = c * b->first_x[(size_t)t * f + r];
+            urow[drawn] = &AT(b->u, t, 0);
+            drawn++;
+        }
+        if (drawn < 4 && !(t == m && drawn)) continue;
+        /* any finite row of u serves a missing row, whose weights are zero */
+        for (int k = drawn; k < 4; k++) {
+            for (int r = 0; r < f; r++) v[k * f + r] = a[k * f + r] = 0;
+            urow[k] = urow[0];
+        }
+        const mreal *restrict u0 = urow[0], *restrict u1 = urow[1], *restrict u2 = urow[2], *restrict u3 = urow[3];
+        for (int r = 0; r < f; r++) {
+            const double v0 = v[r], v1 = v[f + r], v2 = v[2 * f + r], v3 = v[3 * f + r];
+            const double a0 = a[r], a1 = a[f + r], a2 = a[2 * f + r], a3 = a[3 * f + r];
+            double *restrict d = dr + (size_t)r * q, *restrict l = lr + (size_t)r * q;
+            for (int j = 0; j < q; j++) {
+                d[j] += v0 * (double)u0[j] + v1 * (double)u1[j] + v2 * (double)u2[j] + v3 * (double)u3[j];
+                l[j] += a0 * (double)u0[j] + a1 * (double)u1[j] + a2 * (double)u2[j] + a3 * (double)u3[j];
+            }
+        }
+        drawn = 0;
+    }
+    for (int r = 0; r < f; r++)
+        for (int j = 0; j < q; j++) {
+            AT(delta_rows, r, j) = (mreal)dr[(size_t)r * q + j];
+            AT(linear_rows, r, j) = (mreal)lr[(size_t)r * q + j];
+        }
+    return 0;
+}
+
+/*
+The second-order bias of least squares coefficients from M independent
+replications of the same regression: the least squares case of eq. (5.10) of
+the procedure docs/REGRESSION_DOCUMENTATION.md cites, after Rilstone,
+Srivastava and Ullah (1996) and Bao and Ullah (2007). The estimating equation
+is s_T(beta) = (1/T) sum_t x_t (x_t' beta - y_t), so its Jacobian
+H_T = x'x / T does not depend on beta and its second derivative is zero, and
+the bias of the coefficients to order 1/T is
+
+    b_beta = -H^-1 C,    C_a = sum_c Cov(H_T,ac, beta_hat_c),
+
+estimated by H_hat, the mean of the M replications' H_T, and
+
+    C_hat = (1 / (M - 1)) sum_r (H_T,r - H_bar)(beta_hat_r - beta_bar).
+
+H_T[r] (n x n) and beta[r] (n x q) are replication r's x'x / T and
+coefficients, and any of them may be a view; the q columns of beta are
+equations with the same regressors, which share H and are one solve. Returns
+b_beta, n x q, owned by the caller. H_hat is solved scaled to a unit diagonal
+through mat_chol, and status is mat_chol's: NULL asserts on a rejected pivot,
+otherwise the returned Mat is empty when *status is not 0. M is at least 2.
+*/
+static inline Mat ols_replication_bias(const Mat *H_T, const Mat *beta, int M, int *status) {
+    assert(M >= 2 && "ols_replication_bias: a covariance needs at least two replications");
+    const int n = H_T[0].r, q = beta[0].c;
+    for (int r = 0; r < M; r++)
+        assert(H_T[r].r == n && H_T[r].c == n && beta[r].r == n && beta[r].c == q && "ols_replication_bias: shapes");
+    double *buffer = (double*)calloc((size_t)n * n + 2 * (size_t)n * q + n, sizeof(double));
+    assert(buffer);
+    double *H_hat = buffer, *beta_bar = H_hat + (size_t)n * n, *C_hat = beta_bar + (size_t)n * q;
+    double *scale = C_hat + (size_t)n * q;
+    for (int r = 0; r < M; r++)
+        for (int a = 0; a < n; a++) {
+            for (int c = 0; c < n; c++) H_hat[(size_t)a * n + c] += (double)AT(H_T[r], a, c);
+            for (int j = 0; j < q; j++) beta_bar[(size_t)a * q + j] += (double)AT(beta[r], a, j);
+        }
+    for (size_t i = 0; i < (size_t)n * n; i++) H_hat[i] /= M;
+    for (size_t i = 0; i < (size_t)n * q; i++) beta_bar[i] /= M;
+    for (int r = 0; r < M; r++)
+        for (int a = 0; a < n; a++)
+            for (int c = 0; c < n; c++) {
+                double centred = (double)AT(H_T[r], a, c) - H_hat[(size_t)a * n + c];
+                const double *mean = beta_bar + (size_t)c * q;
+                double *out = C_hat + (size_t)a * q;
+                for (int j = 0; j < q; j++) out[j] += centred * ((double)AT(beta[r], c, j) - mean[j]);
+            }
+    for (int a = 0; a < n; a++) scale[a] = H_hat[(size_t)a * n + a] > 0 ? 1 / sqrt(H_hat[(size_t)a * n + a]) : 1;
+    Mat scaled = mat_new(n, n);
+    for (int a = 0; a < n; a++)
+        for (int c = 0; c < n; c++) AT(scaled, a, c) = (mreal)(H_hat[(size_t)a * n + c] * scale[a] * scale[c]);
+    int info = 0;
+    Mat factor = mat_chol(scaled, &info);
+    if (status) *status = info;
+    else assert(info == 0 && "ols_replication_bias: H_hat is not numerically positive definite");
+    Mat bias = {0};
+    if (info == 0) {
+        Mat right = mat_new(n, q);
+        for (int a = 0; a < n; a++)
+            for (int j = 0; j < q; j++) AT(right, a, j) = (mreal)(C_hat[(size_t)a * q + j] / (M - 1) * scale[a]);
+        Mat half = mat_triangular_solve(factor, right, 'L', 'N', 'N');
+        bias = mat_triangular_solve(factor, half, 'L', 'T', 'N');
+        for (int a = 0; a < n; a++)
+            for (int j = 0; j < q; j++) AT(bias, a, j) = -AT(bias, a, j) * (mreal)scale[a];
+        mat_free(half);
+        mat_free(right);
+    }
+    mat_free(factor);
+    mat_free(scaled);
+    free(buffer);
+    return bias;
+}

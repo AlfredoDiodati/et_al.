@@ -34,7 +34,7 @@ The sample starts at `max(lags_endog_nl, lag_switching)`, where every lag and th
 
 ### Types
 
-- `LpNlSpec`: an `LpSpec` for `K`, the VAR behind `d`, `hor` and `shock_type`, plus `lags_endog_nl`, `use_logistic`, `use_hp`, `lambda`, `gamma` and `lag_switching`.
+- `LpNlSpec`: an `LpSpec` for `K`, the VAR behind `d`, `hor`, `shock_type` and the rows of every horizon (with `LP_ROWS_COMMON` the state-dependent regressions use the last horizon's rows and the VAR behind `d` is fitted on `y` up to period `T - hor`), plus `lags_endog_nl`, `use_logistic`, `use_hp`, `lambda`, `gamma` and `lag_switching`.
 - `LpNlFit`: the spec, the bands' settings, `irf_s1_mean`, `irf_s2_mean` and the bands of each, `d`, `fz`, `switching_is_constant`, `causal_hp` (0 here, 1 for a fit of `lp/lp_nl_causal.h`) and the fit notes, `lp/lp.h`'s `LpNotes`.
 
 The responses have `lp_lin`'s layout, `[response][horizon][shock]`, and the same order against R.
@@ -93,6 +93,7 @@ void     lp_nl_fit_free(LpNlFit *fit);
 typedef struct { LpLinFit lin; LpNlFit nl; } LpLinNlFit;
 LpLinNlFit lp_lin_and_nl(Mat y, Mat switching, LpNlSpec spec, LpBands bands);   /* both, the VAR fitted once */
 void     lp_lin_nl_fit_free(LpLinNlFit *fit);
+LpRegressions lp_nl_regressions(Mat y, Mat fz, LpNlSpec spec); /* every coefficient and x'x / T_h; fz is the fit's, so it serves lp_nl_causal too */
 
 void     lp_nl_save_fit(const LpNlFit *fit, Mat y, Mat switching, const char *path);
 int      lp_nl_load_fit(LpNlFit *fit, Mat y, Mat switching, LpNlSpec spec, LpBands bands, const char *path);
@@ -102,7 +103,7 @@ LpNlFit  lp_nl_fit_cached(Mat y, Mat switching, LpNlSpec spec, LpBands bands, co
 - `y` is `K x T` and may be a strided view. The switching series is `T x 1`. Neither is modified.
 - The last horizon's regression needs at least as many rows as regressors, for the VAR as in `lp_lin`, `T - lags_endog_lin - hor + 1 >= 1 + K lags_endog_lin`, and for the state-dependent design `T - first - hor + 1 >= 1 + 2 K lags_endog_nl`, with `first = max(lags_endog_nl, lag_switching)`. Fewer is a contract violation and asserts, as are `lags_endog_nl` below 1, `gamma <= 0` with `use_logistic`, and `lambda < 0` with `use_hp`.
 
-The calibration's settings are `LpNlSpec { lin, 4, 1, 1, 1600, 2, 1 }` with `lin` the `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML }` of `docs/LP_DOCUMENTATION.md`, and the 4-period moving average of GDP as the switching series.
+The calibration's settings are `LpNlSpec { lin, 4, 1, 1, 1600, 2, 1 }` with `lin` the `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }` of `docs/LP_DOCUMENTATION.md`, and the 4-period moving average of GDP as the switching series.
 
 ## Discrepancies with the reference R code
 

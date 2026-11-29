@@ -32,7 +32,7 @@ int main(void) {
         for (int k = 0; k < K; k++) AT(y, k, t) = (mreal)((t > 0 ? 0.5 * (double)AT(y, k, t - 1) : 0) + rng_normal(&rng));
 
     /* 1. The calibration's settings. */
-    LpSpec lin = { K, 4, HOR, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec lin = { K, 4, HOR, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit fit = lp_lin(y, lin);
 
     /* 2. A draw is usable when it has d and no horizon failed. */

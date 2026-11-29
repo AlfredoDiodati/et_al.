@@ -287,7 +287,7 @@ static int touch_every_module(void) {
 
     Mat lp_data = mat_new(2, 16);
     for (int t = 0; t < 16; t++) { AT(lp_data, 0, t) = (mreal)sin(0.7 * t); AT(lp_data, 1, t) = (mreal)cos(1.3 * t); }
-    LpSpec lp_spec = { 2, 1, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec lp_spec = { 2, 1, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit lp_fit = lp_lin(lp_data, lp_spec);
     if (lp_fit.irf_lin_mean.shape[1] != 4) problems++;
     Mat lp_weight = mat_new(16, 1);

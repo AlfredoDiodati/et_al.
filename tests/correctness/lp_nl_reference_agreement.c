@@ -19,7 +19,7 @@ static void copy_tensor(mreal *out, Tensor t) { memcpy(out, t.d, tensor_size(t) 
 int c_lp_nl(int K, int T, int lags_lin, int lags_nl, int hor, int shock_type, int use_logistic, int use_hp,
             double lambda, double gamma, int lag_switching, mreal *y, mreal *switching, mreal *s1, mreal *s2, mreal *fz) {
     Mat data = { K, T, T, y }, weight_source = { T, 1, 1, switching };
-    LpNlSpec spec = { { K, lags_lin, hor, (LpShockType)shock_type, VAR_SIGMA_ML }, lags_nl, use_logistic, use_hp, lambda,
+    LpNlSpec spec = { { K, lags_lin, hor, (LpShockType)shock_type, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, lags_nl, use_logistic, use_hp, lambda,
                       gamma, lag_switching };
     LpNlFit fit = lp_nl_with_bands(data, weight_source, spec, lpirfs_bands);
     int status = fit.notes.var_ols_status < 0 ? -1 : fit.notes.var_chol_status;

@@ -1,19 +1,19 @@
-test run: Sat Nov 28 10:39:29 AM CET 2026
+test run: zo 29 nov 2026 11:02:22 CET
 
 === tracked_build_output: PASS ===
 no build output is tracked
 
 === same_suites_as_make_test: PASS ===
-make test and check.sh run the same 110 suites
+make test and check.sh run the same 114 suites
 
 === paths_outside_repo: PASS ===
 no tracked source names a path outside the repository
 
 === build ===
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/poly_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/poly_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/spline_design_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/spline_design_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/spline_basis_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/spline_basis_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/spline_objects_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/spline_objects_correctness
+make: 'tests/correctness/poly_correctness' is up to date.
+make: 'tests/correctness/spline_design_correctness' is up to date.
+make: 'tests/correctness/spline_basis_correctness' is up to date.
+make: 'tests/correctness/spline_objects_correctness' is up to date.
 make: 'tests/correctness/test_mat' is up to date.
 make: 'tests/correctness/test_tensor' is up to date.
 make: 'tests/correctness/test_tensor_serial' is up to date.
@@ -32,106 +32,34 @@ make: 'tests/correctness/band_chol_correctness' is up to date.
 make: 'tests/correctness/lstsq_rank_deficiency' is up to date.
 make: 'tests/correctness/chol_singularity' is up to date.
 make: 'tests/correctness/singularity_rule_comparison' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/ols_pseudo_inverse_fallback.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/ols_pseudo_inverse_fallback
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/hac_covariance_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/hac_covariance_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/ols_covariance_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/ols_covariance_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/ols_covariance_recovery.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/ols_covariance_recovery
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/lag_matrix_layout.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/lag_matrix_layout
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp  tests/correctness/ols_pseudo_inverse_fallback.c -lm -lopenblas -o tests/correctness/ols_pseudo_inverse_fallback
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp  tests/correctness/ols_resampled_rows_correctness.c -lm -lopenblas -o tests/correctness/ols_resampled_rows_correctness
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp  tests/correctness/ols_replication_bias_correctness.c -lm -lopenblas -o tests/correctness/ols_replication_bias_correctness
+make: 'tests/correctness/hac_covariance_correctness' is up to date.
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp  tests/correctness/ols_covariance_correctness.c -lm -lopenblas -o tests/correctness/ols_covariance_correctness
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/ols_covariance_recovery.c -lm -lopenblas -o tests/correctness/ols_covariance_recovery
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp  tests/correctness/lag_matrix_layout.c -lm -lopenblas -o tests/correctness/lag_matrix_layout
 make: 'tests/correctness/rank_rule_consistency' is up to date.
 make: 'tests/correctness/test_special' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_stats.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_stats
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_random.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_random
+make: 'tests/correctness/test_stats' is up to date.
+make: 'tests/correctness/test_random' is up to date.
 make: 'tests/correctness/test_lhs' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_mcs.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_mcs
-In file included from tests/correctness/test_mcs.c:11:
-tests/correctness/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/correctness/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/correctness/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_mcs_variance.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_mcs_variance
-In file included from tests/correctness/test_mcs_variance.c:11:
-tests/correctness/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/correctness/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/correctness/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/mcs_primitives.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/mcs_primitives
-In file included from tests/correctness/mcs_primitives.c:12:
-tests/correctness/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/correctness/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/correctness/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/mcs_size_and_power.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/mcs_size_and_power
-In file included from tests/correctness/mcs_size_and_power.c:4:
-tests/correctness/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/correctness/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/correctness/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/fast_mcs_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/fast_mcs_correctness
-In file included from tests/correctness/../../inference/fast_mcs.h:2,
-                 from tests/correctness/fast_mcs_correctness.c:45:
-tests/correctness/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/correctness/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/correctness/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/fast_mcs_size_and_power.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/fast_mcs_size_and_power
-In file included from tests/correctness/../../inference/fast_mcs.h:2,
-                 from tests/correctness/fast_mcs_size_and_power.c:4:
-tests/correctness/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/correctness/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/correctness/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/seri_mcs_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/seri_mcs_correctness
-In file included from tests/correctness/../../inference/seri_mcs.h:3,
-                 from tests/correctness/seri_mcs_correctness.c:45:
-tests/correctness/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/correctness/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/correctness/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp  tests/correctness/block_bootstrap_correctness.c -lm -lopenblas -o tests/correctness/block_bootstrap_correctness
+make: 'tests/correctness/test_mcs' is up to date.
+make: 'tests/correctness/test_mcs_variance' is up to date.
+make: 'tests/correctness/mcs_primitives' is up to date.
+make: 'tests/correctness/mcs_size_and_power' is up to date.
+make: 'tests/correctness/fast_mcs_correctness' is up to date.
+make: 'tests/correctness/fast_mcs_size_and_power' is up to date.
+make: 'tests/correctness/seri_mcs_correctness' is up to date.
 make: 'tests/correctness/test_broadcast' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_gauss.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_gauss
-tests/correctness/test_gauss.c: In function ‘expect_abort’:
-tests/correctness/test_gauss.c:526:9: warning: ignoring return value of ‘freopen’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
-  526 |         freopen("/dev/null", "w", stderr);
-      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+make: 'tests/correctness/test_gauss' is up to date.
 make: 'tests/correctness/chi_squared_tail_correctness' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_student.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_student
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_mvgauss.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_mvgauss
-tests/correctness/test_mvgauss.c: In function ‘expect_abort’:
-tests/correctness/test_mvgauss.c:365:9: warning: ignoring return value of ‘freopen’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
-  365 |         freopen("/dev/null", "w", stderr); /* silence the expected assert() message */
-      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_mvstudent.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_mvstudent
-tests/correctness/test_mvstudent.c: In function ‘expect_abort’:
-tests/correctness/test_mvstudent.c:360:9: warning: ignoring return value of ‘freopen’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
-  360 |         freopen("/dev/null", "w", stderr);
-      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+make: 'tests/correctness/test_student' is up to date.
+make: 'tests/correctness/test_mvgauss' is up to date.
+make: 'tests/correctness/test_mvstudent' is up to date.
 make: 'tests/correctness/mvstudent_traced_agreement' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   tests/correctness/test_matgauss.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/test_matgauss
-tests/correctness/test_matgauss.c: In function ‘expect_abort’:
-tests/correctness/test_matgauss.c:611:9: warning: ignoring return value of ‘freopen’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
-  611 |         freopen("/dev/null", "w", stderr); /* silence the expected assert() message */
-      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+make: 'tests/correctness/test_matgauss' is up to date.
 make: 'tests/correctness/test_matgauss_recovery' is up to date.
 make: 'tests/correctness/mv_density_dispatch' is up to date.
 make: 'tests/correctness/test_ad' is up to date.
@@ -154,227 +82,54 @@ make: 'tests/correctness/test_join' is up to date.
 make: 'tests/correctness/gzip_inflate' is up to date.
 make: 'tests/correctness/gzip_deflate' is up to date.
 make: 'tests/correctness/rdata_array_read' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/adf_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/adf_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/kpss_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/kpss_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/dfgls_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/dfgls_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/otto_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/otto_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/hlt_union_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/hlt_union_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/hlt_break_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/hlt_break_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/hhlt_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/hhlt_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/zivot_andrews_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/zivot_andrews_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/johansen_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/johansen_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/engle_granger_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/engle_granger_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/maki_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/maki_correctness
-In file included from tests/correctness/../../inference/../linalg/decomp.h:3,
-                 from tests/correctness/../../inference/../linalg/solver.h:2,
-                 from tests/correctness/../../inference/unit_root.h:2,
-                 from tests/correctness/../../inference/cointegration.h:2,
-                 from tests/correctness/maki_correctness.c:17:
-In function ‘_sy_sub_dot’,
-    inlined from ‘_sytrs’ at tests/correctness/../../inference/../linalg/factor.h:1921:13,
-    inlined from ‘_sysv’ at tests/correctness/../../inference/../linalg/factor.h:1943:20,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1855:47: warning: array subscript -1 is outside array bounds of ‘mreal[4]’ {aka ‘double[4]’} [-Warray-bounds=]
- 1855 |             for (int i = 0; i < m; i++) s += x[i] * col[i];
-      |                                              ~^~~
-In function ‘_sysv’,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1936:25: note: at offset -8 into object of size 32 allocated by ‘malloc’
- 1936 |     mreal *av = (mreal*)malloc((size_t)n * n * sizeof(mreal));
-      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In function ‘_sy_sub_dot’,
-    inlined from ‘_sytrs’ at tests/correctness/../../inference/../linalg/factor.h:1921:13,
-    inlined from ‘_sysv’ at tests/correctness/../../inference/../linalg/factor.h:1943:20,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1856:14: warning: array subscript -1 is outside array bounds of ‘mreal[2]’ {aka ‘double[2]’} [-Warray-bounds=]
- 1856 |             b[row + (size_t)q * ldb] -= s;
-      |             ~^~~~~~~~~~~~~~~~~~~~~~~
-In function ‘_sysv’,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1937:25: note: at offset -8 into object of size 16 allocated by ‘malloc’
- 1937 |     mreal *bv = (mreal*)malloc((size_t)n * nrhs * sizeof(mreal));
-      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In function ‘_sy_sub_dot’,
-    inlined from ‘_sytrs’ at tests/correctness/../../inference/../linalg/factor.h:1921:13,
-    inlined from ‘_sysv’ at tests/correctness/../../inference/../linalg/factor.h:1943:20,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1856:38: warning: array subscript -1 is outside array bounds of ‘mreal[2]’ {aka ‘double[2]’} [-Warray-bounds=]
- 1856 |             b[row + (size_t)q * ldb] -= s;
-      |             ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~
-In function ‘_sysv’,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1937:25: note: at offset -8 into object of size 16 allocated by ‘malloc’
- 1937 |     mreal *bv = (mreal*)malloc((size_t)n * nrhs * sizeof(mreal));
-      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In function ‘_sy_sub_outer’,
-    inlined from ‘_sytrs’ at tests/correctness/../../inference/../linalg/factor.h:1881:13,
-    inlined from ‘_sysv’ at tests/correctness/../../inference/../linalg/factor.h:1943:20,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1837:19: warning: array subscript [-2147483645, -1] is outside array bounds of ‘mreal[2]’ {aka ‘double[2]’} [-Warray-bounds=]
- 1837 |             mreal f = b[row + (size_t)q * ldb];
-      |                   ^
-In function ‘_sysv’,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1937:25: note: at offset [-17179869160, -8] into object of size 16 allocated by ‘malloc’
- 1937 |     mreal *bv = (mreal*)malloc((size_t)n * nrhs * sizeof(mreal));
-      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In function ‘_sytf2’,
-    inlined from ‘_sysv’ at tests/correctness/../../inference/../linalg/factor.h:1942:16,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1776:42: warning: array subscript [-6442450936, -1] is outside array bounds of ‘mreal[4]’ {aka ‘double[4]’} [-Warray-bounds=]
- 1776 |                 mreal wk = d21 * (d11 * a[(size_t)k * lda + j]
-      |                                         ~^~~~~~~~~~~~~~~~~~~~~
-In function ‘_sysv’,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1936:25: note: at offset [-51539607488, -8] into object of size 32 allocated by ‘malloc’
- 1936 |     mreal *av = (mreal*)malloc((size_t)n * n * sizeof(mreal));
-      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In function ‘_sytf2’,
-    inlined from ‘_sysv’ at tests/correctness/../../inference/../linalg/factor.h:1942:16,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1783:40: warning: array subscript [-6442450936, -1] is outside array bounds of ‘mreal[4]’ {aka ‘double[4]’} [-Warray-bounds=]
- 1783 |                 a[(size_t)k * lda + j] = wk;
-      |                 ~~~~~~~~~~~~~~~~~~~~~~~^~~~
-In function ‘_sysv’,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1936:25: note: at offset [-51539607488, -8] into object of size 32 allocated by ‘malloc’
- 1936 |     mreal *av = (mreal*)malloc((size_t)n * n * sizeof(mreal));
-      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In function ‘_sytf2’,
-    inlined from ‘_sysv’ at tests/correctness/../../inference/../linalg/factor.h:1942:16,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1781:48: warning: array subscript [-6442450936, -1] is outside array bounds of ‘mreal[4]’ {aka ‘double[4]’} [-Warray-bounds=]
- 1781 |                     a[(size_t)j * lda + i] -= a[(size_t)k * lda + i] * wk
-      |                                               ~^~~~~~~~~~~~~~~~~~~~~
-In function ‘_sysv’,
-    inlined from ‘vec_solve_sym’ at tests/correctness/../../inference/../linalg/solver.h:165:16,
-    inlined from ‘ols_unscaled_variance’ at tests/correctness/../../inference/../regression.h:202:18,
-    inlined from ‘adf_with_deterministic.constprop.isra’ at tests/correctness/../../inference/unit_root.h:181:52:
-tests/correctness/../../inference/../linalg/factor.h:1936:25: note: at offset [-51539607488, -8] into object of size 32 allocated by ‘malloc’
- 1936 |     mreal *av = (mreal*)malloc((size_t)n * n * sizeof(mreal));
-      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+make: 'tests/correctness/adf_correctness' is up to date.
+make: 'tests/correctness/kpss_correctness' is up to date.
+make: 'tests/correctness/dfgls_correctness' is up to date.
+make: 'tests/correctness/otto_correctness' is up to date.
+make: 'tests/correctness/hlt_union_correctness' is up to date.
+make: 'tests/correctness/hlt_break_correctness' is up to date.
+make: 'tests/correctness/hhlt_correctness' is up to date.
+make: 'tests/correctness/zivot_andrews_correctness' is up to date.
+make: 'tests/correctness/johansen_correctness' is up to date.
+make: 'tests/correctness/engle_granger_correctness' is up to date.
+make: 'tests/correctness/maki_correctness' is up to date.
 make: 'tests/correctness/qlr_test_correctness' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/kolmogorov_smirnov_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/kolmogorov_smirnov_correctness
+make: 'tests/correctness/kolmogorov_smirnov_correctness' is up to date.
 make: 'tests/correctness/sign_restrictions_correctness' is up to date.
 make: 'tests/correctness/lbfgs_correctness' is up to date.
 make: 'tests/correctness/brent_correctness' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/score_driven_location_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/score_driven_location_correctness
+make: 'tests/correctness/score_driven_location_correctness' is up to date.
 make: 'tests/correctness/score_driven_location_impulse_responses' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/qvarma_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/qvarma_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/qvarma_analytic_agreement.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/qvarma_analytic_agreement
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/qvarma_gaussian_limit.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/qvarma_gaussian_limit
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  tests/correctness/qvarma_identification.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/qvarma_identification
-tests/correctness/qvarma_identification.c: In function ‘curvature_at’:
-tests/correctness/qvarma_identification.c:57:5: warning: missing initializer for field ‘workspace’ of ‘QvarmaFitContext’ [-Wmissing-field-initializers]
-   57 |     QvarmaFitContext context = { y, shape };
-      |     ^~~~~~~~~~~~~~~~
-In file included from tests/correctness/qvarma_identification.c:38:
-tests/correctness/../../sd/qvarma.h:1585:21: note: ‘workspace’ declared here
- 1585 |     QvarmaAnalytic *workspace;
-      |                     ^~~~~~~~~
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/qvarma_fixed_parameter_fit.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/qvarma_fixed_parameter_fit
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -c tests/correctness/qvarma_float32_accuracy_float64.c -o tests/correctness/qvarma_float32_accuracy_float64.o
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  tests/correctness/qvarma_float32_accuracy.c tests/correctness/qvarma_float32_accuracy_float64.o -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/qvarma_float32_accuracy
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/var_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/var_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/var_recovery.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/var_recovery
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/lp_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/lp_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/lp_recovery.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/lp_recovery
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/lp_nl_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/lp_nl_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/lp_nl_recovery.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/lp_nl_recovery
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE tests/correctness/lp_nl_causal_correctness.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/correctness/lp_nl_causal_correctness
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. tests/integration/basis_to_regression.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/integration/basis_to_regression
-In file included from tests/integration/basis_to_regression.c:45:
-tests/integration/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/integration/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/integration/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. tests/integration/frame_to_model.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/integration/frame_to_model
-In file included from tests/integration/frame_to_model.c:32:
-tests/integration/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/integration/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/integration/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
+make: 'tests/correctness/qvarma_correctness' is up to date.
+make: 'tests/correctness/qvarma_analytic_agreement' is up to date.
+make: 'tests/correctness/qvarma_gaussian_limit' is up to date.
+make: 'tests/correctness/qvarma_identification' is up to date.
+make: 'tests/correctness/qvarma_fixed_parameter_fit' is up to date.
+make: 'tests/correctness/qvarma_float32_accuracy' is up to date.
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/var_correctness.c -lm -lopenblas -o tests/correctness/var_correctness
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/var_recovery.c -lm -lopenblas -o tests/correctness/var_recovery
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/lp_correctness.c -lm -lopenblas -o tests/correctness/lp_correctness
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/lp_recovery.c -lm -lopenblas -o tests/correctness/lp_recovery
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/lp_nl_correctness.c -lm -lopenblas -o tests/correctness/lp_nl_correctness
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/lp_nl_recovery.c -lm -lopenblas -o tests/correctness/lp_nl_recovery
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/lp_nl_causal_correctness.c -lm -lopenblas -o tests/correctness/lp_nl_causal_correctness
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE tests/correctness/lp_bias_correctness.c -lm -lopenblas -o tests/correctness/lp_bias_correctness
+make: 'tests/integration/basis_to_regression' is up to date.
+make: 'tests/integration/frame_to_model' is up to date.
 make: 'tests/integration/frame_to_tensor' is up to date.
 make: 'tests/integration/tensor_to_optimizer' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. tests/integration/join_missing_values.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/integration/join_missing_values
-In file included from tests/integration/join_missing_values.c:57:
-tests/integration/../../inference/mcs.h: In function ‘_mcs_shared_tables’:
-tests/integration/../../inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-tests/integration/../../inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-tests/integration/join_missing_values.c: In function ‘expect_abort’:
-tests/integration/join_missing_values.c:81:9: warning: ignoring return value of ‘freopen’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
-   81 |         freopen("/dev/null", "w", stderr);
-      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. tests/integration/distributed_simulation.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/integration/distributed_simulation
+make: 'tests/integration/join_missing_values' is up to date.
+make: 'tests/integration/distributed_simulation' is up to date.
 make: 'tests/integration/optimizer_swap' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. tests/integration/pipeline_ownership.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/integration/pipeline_ownership
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. tests/integration/npz_to_statistics.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o tests/integration/npz_to_statistics
-make: 'tests/integration/header_composition' is up to date.
-make: 'tests/integration/header_composition_f32' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/basis_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/basis_example
-In file included from examples/basis_example.c:4:
-./basis/spline.h: In function ‘_periodic_spline.constprop’:
-./basis/spline.h:1143:16: warning: ‘sites’ may be used uninitialized [-Wmaybe-uninitialized]
- 1143 |     Mat full = _spline_design_raw(knots, nk, sites, n, ord, &none, 1, 0);
-      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-./basis/spline.h:271:19: note: by argument 3 of type ‘const mreal *’ {aka ‘const double *’} to ‘_spline_design_raw.constprop’ declared here
-  271 | static inline Mat _spline_design_raw(const mreal *knots, int nk, const mreal *x, int nx,
-      |                   ^~~~~~~~~~~~~~~~~~
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   -I. examples/encoder.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/encoder
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   -I. examples/lhs_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/lhs_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/lp_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/lp_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/lp_nl_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/lp_nl_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   -I. examples/mcs_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/mcs_example
-In file included from examples/mcs_example.c:3:
-./inference/mcs.h: In function ‘_mcs_shared_tables’:
-./inference/mcs.h:1074: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1074 | #pragma GCC novector
-      | 
-./inference/mcs.h:1086: warning: ignoring ‘#pragma GCC novector’ [-Wunknown-pragmas]
- 1086 | #pragma GCC novector
-      | 
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/ols_covariance_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/ols_covariance_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/qvarma_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/qvarma_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/qvarma_fixed_parameters_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/qvarma_fixed_parameters_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/   -I. examples/rdata_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/rdata_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/unit_root_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/unit_root_example
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/x86_64-linux-gnu/openblas-pthread/  -DMAT_DOUBLE -I. examples/var_example.c -lm -L/usr/lib/x86_64-linux-gnu/openblas-pthread/ -lopenblas  -o examples/var_example
+make: 'tests/integration/pipeline_ownership' is up to date.
+make: 'tests/integration/npz_to_statistics' is up to date.
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE -I. tests/integration/header_composition.c tests/integration/header_composition_reverse.c -lm -lopenblas -o tests/integration/header_composition
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -I. tests/integration/header_composition.c tests/integration/header_composition_reverse.c -lm -lopenblas -o tests/integration/header_composition_f32
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE -I. examples/lp_bias_example.c -lm -lopenblas -o examples/lp_bias_example
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE -I. examples/lp_example.c -lm -lopenblas -o examples/lp_example
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE -I. examples/lp_nl_example.c -lm -lopenblas -o examples/lp_nl_example
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE -I. examples/ols_covariance_example.c -lm -lopenblas -o examples/ols_covariance_example
+cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp -DMAT_DOUBLE -I. examples/var_example.c -lm -lopenblas -o examples/var_example
 
 === poly_correctness: PASS ===
 basis/poly.h correctness, float32 build
@@ -651,7 +406,7 @@ the tolerance rule against the exact-zero rule, float32 build
 
 exactly singular designs
   exact-zero rule missed 1499 of 1500 exactly singular designs
-  smallest largest |x| it let through: 16.1
+  smallest largest |x| it let through: 18.8
 independence shrinking like 2^-k, true coefficients known
   worst error * sine / MEPS: 2.09
 trying to break either rule
@@ -694,6 +449,44 @@ responses fitted exactly
   3600 exact fits, 0 not reported
 ols_all_residuals_are_zero against ols_residuals_are_zero column by column
 NaN and infinite entries
+
+PASSED, 0 failures
+
+=== ols_resampled_rows_correctness: PASS ===
+regression.h, least squares on resampled rows, float32 build
+
+ols_frequency_weighted against ols, on every row and on gathered draws
+  every count 1 against ols 5.31e-07, a draw against the gathered rows 4.21e-07, strided views 0.00e+00
+ols_frequency_weighted on adversarial weights
+  a column in units 1e8 larger, against the gathered rows: 4.49e-07
+OlsBootstrap draws against their definitions
+  rows of (x'x)^-1 times x'x against the unit rows: 1.55e-15
+  every count 1: largest entry of either output 7.92e-08
+  beta* - beta_hat against the weighted fit 4.27e-07, L* - beta_hat against long double 4.49e-08,
+  draw_rows against draw 0.00e+00, built from a strided view 0.00e+00
+  mean of L* - beta_hat over 4000 draws: largest |mean| / standard error 2.17
+OlsBootstrap status
+both sides of the accumulation's stack sizes
+  64 regressors, 16 targets: weighted fit against the gathered rows 7.62e-07, the draw against it 2.03e-07
+  65 regressors, 16 targets: weighted fit against the gathered rows 6.59e-07, the draw against it 2.31e-07
+  64 regressors, 17 targets: weighted fit against the gathered rows 6.44e-07, the draw against it 2.07e-07
+
+PASSED, 0 failures
+
+=== ols_replication_bias_correctness: PASS ===
+regression.h, ols_replication_bias, float32 build
+
+AR(1) local projection, c 0.5, rho 0.6, T 100: the formula against the empirical bias
+  Kendall's approximation to the horizon-1 slope bias: -0.02800
+  intercept, horizon 1: empirical 0.03540 (se 0.00024), formula 0.03538 (se 0.00019)
+  intercept, horizon 2: empirical 0.04984 (se 0.00035), formula 0.04949 (se 0.00020)
+  slope, horizon 1: empirical -0.02817 (se 0.00013), formula -0.02812 (se 0.00014)
+  slope, horizon 2: empirical -0.03958 (se 0.00018), formula -0.03943 (se 0.00017)
+strictly exogenous regressor: the formula is zero within its standard error
+  intercept: 0.000102 (se 0.000062)
+  slope: -0.000079 (se 0.000055)
+known outputs and invariants
+  slope bias at horizon 1: -0.029033, from the rescaled regressor -0.029033, through views -0.029033
 
 PASSED, 0 failures
 
@@ -757,11 +550,11 @@ large-x asymptotics
   log1p sum, moderate terms: worst relative error 5.22e-16 accumulated, 2.16e-15 per term
   log1p sum, heavy terms: worst relative error 6.34e-16 accumulated, 2.39e-15 per term
   log1p sum, mixed terms: worst relative error 1.09e-15 accumulated, 1.89e-15 per term
-  lgamma_diff vs the exact integer-shift identity: worst relative 1.78e-15
-  at x = 5e14 the subtraction gives 36.0000000000, log(x) is 33.8456292144
-  two half-steps against the exact whole step: worst relative 3.33e-16
-  lgamma_diff vs the subtraction it replaces: worst relative 3.16e-12, which is the subtraction's own cancellation
-  lgamma_diff composition split against whole: worst relative 2.33e-15
+  lgamma_diff vs the exact integer-shift identity: worst relative 2.55e-15
+  at x = 5e14 the subtraction gives 34.0000000000, log(x) is 33.8456292144
+  two half-steps against the exact whole step: worst relative 4.44e-16
+  lgamma_diff vs the subtraction it replaces: worst relative 2.63e-13, which is the subtraction's own cancellation
+  lgamma_diff composition split against whole: worst relative 2.11e-15
   digamma_diff is the x-derivative of lgamma_diff to 1e-05
 test_special: all passed
 
@@ -830,6 +623,24 @@ permutation uniformity over all 4! orderings
 column independence at n = 2
   40000 designs, pairing uniformity p = 0.37
 lhs_scale: affine map onto per-dimension bounds
+
+PASSED, 0 failures
+
+=== block_bootstrap_correctness: PASS ===
+random/block_bootstrap.h, float32 build
+
+block length against a reference computing every autocovariance
+  500 series, lengths 1 to 74, 0 disagreements
+block length against its population value, AR(1) rho 0.5, N 100000
+  estimate 65, population value 64.4
+block length: exact rescaling, strided column and row orientation
+block length: adversarial series
+  8 points: length 1
+  alternating series: length 379
+  one spike in zeros: length 1
+circular block draw
+  l 6: largest gap of the mean count from 1, 0.0196, bound 0.0356
+  l 1: largest gap of the mean count from 1, 0.0262, bound 0.0354
 
 PASSED, 0 failures
 
@@ -924,7 +735,7 @@ two models by hand
 the matrix form of the paper against the weighted form
   ok, seri_mcs_statistic against the long double weighted form: largest relative error 3.7e-16
 every round against its set recomputed from scratch
-  ok, 60 panels; largest relative error of W against the long double weighted form: 8.3e-16 with means a few units apart, 4.1e-15 with equal means at 0, 1.4e-15 with means close together at 1000
+  ok, 60 panels; largest relative error of W against the long double weighted form: 1e-15 with means a few units apart, 4.1e-15 with equal means at 0, 1.4e-15 with means close together at 1000
 W unchanged by a shift, a scale and a permutation of the columns
   ok
 ties broken by the larger column index, identical models
@@ -969,9 +780,9 @@ even degrees of freedom against the finite sum
   df      4: worst relative gap 1.53e-15
   df     10: worst relative gap 1.64e-15
   df     30: worst relative gap 6.73e-15
-  df    200: worst relative gap 1.07e-13
+  df    200: worst relative gap 5.35e-14
   df   2000: worst relative gap 9.18e-13
-  df  20000: worst relative gap 2.23e-11
+  df  20000: worst relative gap 1.11e-11
   df 200000: worst relative gap 1.04e-10
   ok
 one degree of freedom against the standard normal
@@ -1031,7 +842,7 @@ test_mvstudent: all passed
 dist/mv/student_traced.h, float64 build
 
 the traced split against the analytic one
-  worst relative gap: value 2.59e-15, adjoint 4.47e-15
+  worst relative gap: value 1.31e-15, adjoint 4.47e-15
   ok
 lognorm's node against the ad_lgamma_diff composition
   worst relative gap: value 2.58e-15, adjoint 1.11e-16
@@ -1071,14 +882,14 @@ dist/mv densities on both sides of the triangular-solve dispatch, float32 build
 
 mvgauss_logpdf, mvstudent_logpdf, mvstudent_dlogpdf_nu
   d = 12, n =   64: worst relative errors 1.2e-07, 9.3e-08, 1.4e-07
-  d = 12, n = 4096: worst relative errors 1.6e-07, 1.3e-07, 2.5e-07
+  d = 12, n = 4096: worst relative errors 1.7e-07, 1.4e-07, 2.5e-07
   d = 12, n = 4097: worst relative errors 1.7e-07, 1.5e-07, 2.6e-07
   d = 13, n =   64: worst relative errors 1.2e-07, 8.7e-08, 2.9e-07
-  d = 13, n = 4096: worst relative errors 1.7e-07, 1.4e-07, 2.6e-07
-  d = 13, n = 4097: worst relative errors 1.6e-07, 1.4e-07, 2.9e-07
-  d = 32, n =  100: worst relative errors 9.5e-08, 1.1e-07, 6.1e-07
+  d = 13, n = 4096: worst relative errors 1.5e-07, 1.4e-07, 2.6e-07
+  d = 13, n = 4097: worst relative errors 1.6e-07, 1.4e-07, 2.7e-07
+  d = 32, n =  100: worst relative errors 9.5e-08, 9.3e-08, 6.1e-07
 matgauss_logpdf and its three gradients
-  n = 12, p = 6: worst relative errors 4.2e-08, 4.1e-07, 1.1e-06, 7.2e-07
+  n = 12, p = 6: worst relative errors 7.1e-08, 4.1e-07, 1.1e-06, 7.2e-07
   n = 13, p = 6: worst relative errors 2.3e-08, 2.9e-07, 5.3e-07, 5.8e-07
   n = 24, p = 6: worst relative errors 2.3e-08, 4.1e-07, 9.2e-07, 1.6e-06
 
@@ -1726,7 +1537,7 @@ bands scale with the responses, repeat with the seed, and carry the restrictions
   ok
 blocked and threaded draws against one rotation at a time
   8209 draws over 3 blocks: 2100 kept, worst gap to one rotation at a time 0.00e+00
-  one thread and 4 threads: the same bands
+  one thread and 16 threads: the same bands
   ok
 
 PASSED, 0 failures
@@ -1837,7 +1648,7 @@ the analytic gradient against central differences
   K=2 p=1 diagonal checked, 10 parameters, worst relative error 2.08e-08 at Omega_inv[1,1]
   K=2 p=1 full checked, 12 parameters, worst relative error 5.01e-08 at A_1[1,1]
   K=2 p=2 diagonal checked, 12 parameters, worst relative error 7.57e-08 at A_2[0,0]
-  K=2 p=2 full checked, 16 parameters, worst relative error 2.20e-08 at Omega_inv[1,0]
+  K=2 p=2 full checked, 16 parameters, worst relative error 2.21e-08 at Omega_inv[1,0]
   K=2 p=3 diagonal checked, 14 parameters, worst relative error 6.19e-08 at A_1[0,0]
   K=2 p=3 full checked, 20 parameters, worst relative error 9.59e-08 at Omega_inv[1,1]
   K=3 p=1 diagonal imposed, 16 parameters, worst relative error 2.87e-07 at Omega_inv[2,2]
@@ -1854,27 +1665,27 @@ the analytic gradient against central differences
   K=3 p=3 full checked, 40 parameters, worst relative error 7.73e-08 at A_1[2,2]
   ok
 the analytic filter against the traced one
-  2160 cases, worst relative error: value 4.02e-14, gradient 1.66e-11
+  2160 cases, worst relative error: value 3.24e-14, gradient 3.04e-11
   ok
 the nu gradient at a light tail, against a long double reference
   K=1 p=1 diagonal imposed nu=  1e+06: worst gap to the reference, analytic 3.21e-12, traced 3.40e-12; between the two 1.88e-13
   K=1 p=1 diagonal imposed nu=  1e+10: worst gap to the reference, analytic 1.92e-12, traced 1.99e-12; between the two 7.51e-14
-  K=1 p=1 diagonal imposed nu=  1e+14: worst gap to the reference, analytic 1.94e-12, traced 1.94e-12; between the two 1.44e-13
-  K=2 p=1 diagonal imposed nu=  1e+06: worst gap to the reference, analytic 9.89e-11, traced 9.92e-11; between the two 5.02e-13
-  K=2 p=1 diagonal imposed nu=  1e+10: worst gap to the reference, analytic 6.46e-12, traced 2.44e-11; between the two 1.80e-11
-  K=2 p=1 diagonal imposed nu=  1e+14: worst gap to the reference, analytic 2.66e-13, traced 2.11e-13; between the two 2.65e-13
-  K=1 p=2 full imposed nu=  1e+06: worst gap to the reference, analytic 2.06e-11, traced 1.93e-11; between the two 1.26e-12
-  K=1 p=2 full imposed nu=  1e+10: worst gap to the reference, analytic 2.17e-12, traced 2.26e-12; between the two 8.95e-14
-  K=1 p=2 full imposed nu=  1e+14: worst gap to the reference, analytic 2.21e-12, traced 2.11e-12; between the two 2.70e-13
-  K=2 p=2 full imposed nu=  1e+06: worst gap to the reference, analytic 4.54e-12, traced 4.64e-12; between the two 3.65e-13
-  K=2 p=2 full imposed nu=  1e+10: worst gap to the reference, analytic 4.82e-13, traced 1.16e-12; between the two 9.65e-13
-  K=2 p=2 full imposed nu=  1e+14: worst gap to the reference, analytic 2.41e-12, traced 8.76e-12; between the two 6.35e-12
-  K=4 p=2 diagonal checked nu=  1e+06: worst gap to the reference, analytic 1.59e-09, traced 1.59e-09; between the two 6.77e-13
-  K=4 p=2 diagonal checked nu=  1e+10: worst gap to the reference, analytic 1.61e-09, traced 1.61e-09; between the two 7.41e-13
-  K=4 p=2 diagonal checked nu=  1e+14: worst gap to the reference, analytic 1.68e-09, traced 1.68e-09; between the two 4.84e-13
-  K=2 p=2 full checked nu=  1e+06: worst gap to the reference, analytic 1.61e-09, traced 1.61e-09; between the two 8.34e-14
-  K=2 p=2 full checked nu=  1e+10: worst gap to the reference, analytic 1.57e-09, traced 1.57e-09; between the two 5.49e-13
-  K=2 p=2 full checked nu=  1e+14: worst gap to the reference, analytic 1.84e-10, traced 8.41e-10; between the two 1.03e-09
+  K=1 p=1 diagonal imposed nu=  1e+14: worst gap to the reference, analytic 5.88e-13, traced 5.54e-13; between the two 1.44e-13
+  K=2 p=1 diagonal imposed nu=  1e+06: worst gap to the reference, analytic 9.87e-11, traced 9.89e-11; between the two 4.25e-13
+  K=2 p=1 diagonal imposed nu=  1e+10: worst gap to the reference, analytic 7.00e-12, traced 2.50e-11; between the two 1.80e-11
+  K=2 p=1 diagonal imposed nu=  1e+14: worst gap to the reference, analytic 9.28e-13, traced 8.94e-13; between the two 2.28e-13
+  K=1 p=2 full imposed nu=  1e+06: worst gap to the reference, analytic 2.07e-11, traced 1.94e-11; between the two 1.26e-12
+  K=1 p=2 full imposed nu=  1e+10: worst gap to the reference, analytic 2.21e-12, traced 2.31e-12; between the two 9.65e-14
+  K=1 p=2 full imposed nu=  1e+14: worst gap to the reference, analytic 7.15e-13, traced 9.85e-13; between the two 2.70e-13
+  K=2 p=2 full imposed nu=  1e+06: worst gap to the reference, analytic 4.54e-12, traced 4.59e-12; between the two 3.65e-13
+  K=2 p=2 full imposed nu=  1e+10: worst gap to the reference, analytic 4.82e-13, traced 1.29e-12; between the two 1.13e-12
+  K=2 p=2 full imposed nu=  1e+14: worst gap to the reference, analytic 2.42e-12, traced 7.47e-12; between the two 5.05e-12
+  K=4 p=2 diagonal checked nu=  1e+06: worst gap to the reference, analytic 1.59e-09, traced 1.59e-09; between the two 7.36e-13
+  K=4 p=2 diagonal checked nu=  1e+10: worst gap to the reference, analytic 1.61e-09, traced 1.61e-09; between the two 3.61e-13
+  K=4 p=2 diagonal checked nu=  1e+14: worst gap to the reference, analytic 1.68e-09, traced 1.68e-09; between the two 1.11e-12
+  K=2 p=2 full checked nu=  1e+06: worst gap to the reference, analytic 1.61e-09, traced 1.61e-09; between the two 1.22e-13
+  K=2 p=2 full checked nu=  1e+10: worst gap to the reference, analytic 1.57e-09, traced 1.57e-09; between the two 1.16e-12
+  K=2 p=2 full checked nu=  1e+14: worst gap to the reference, analytic 3.63e-10, traced 1.39e-09; between the two 1.02e-09
   ok
 the simulator and the filter agree on the recursion
   K=2 p=1 diagonal imposed: largest disagreement between the two residual paths 4.441e-16 over 200 periods
@@ -1883,11 +1694,11 @@ the simulator and the filter agree on the recursion
   K=2 p=2 full imposed: largest disagreement between the two residual paths 4.441e-16 over 200 periods
   K=2 p=3 diagonal imposed: largest disagreement between the two residual paths 4.441e-16 over 200 periods
   K=2 p=3 full imposed: largest disagreement between the two residual paths 4.441e-16 over 200 periods
-  K=2 p=1 diagonal checked: largest disagreement between the two residual paths 4.441e-16 over 200 periods
+  K=2 p=1 diagonal checked: largest disagreement between the two residual paths 2.220e-16 over 200 periods
   K=2 p=1 full checked: largest disagreement between the two residual paths 2.220e-16 over 200 periods
   K=2 p=2 diagonal checked: largest disagreement between the two residual paths 2.220e-16 over 200 periods
-  K=2 p=2 full checked: largest disagreement between the two residual paths 4.441e-16 over 200 periods
-  K=2 p=3 diagonal checked: largest disagreement between the two residual paths 4.441e-16 over 200 periods
+  K=2 p=2 full checked: largest disagreement between the two residual paths 2.220e-16 over 200 periods
+  K=2 p=3 diagonal checked: largest disagreement between the two residual paths 2.220e-16 over 200 periods
   K=2 p=3 full checked: largest disagreement between the two residual paths 8.882e-16 over 200 periods
   ok
 two runs of the filter from different starts contract at the derivation's rate
@@ -1897,11 +1708,11 @@ two runs of the filter from different starts contract at the derivation's rate
 the invertibility diagnostics against the reference
   ok
 a fit whose maximum is on the edge of the invertible set
-  307 iterations, function decrease below tolerance, log-likelihood -1973.834202, gradient norm 0.00365, C 0.949999999785
+  314 iterations, function decrease below tolerance, log-likelihood -1973.834202, gradient norm 0.000762, C 0.949999998598
   checked: 72 iterations, function decrease below tolerance, log-likelihood -1973.274177, gradient norm 0.000399, C 1.141933
   ok
 an imposed fit trapped on the edge is restarted from inside the set
-  without restarts: log-likelihood -2023.214157, C 0.950000; with: -2023.128357, C 0.799819, 1 restarts; checked -2023.128357, C 0.799797
+  without restarts: log-likelihood -2023.214157, C 0.950000; with: -2023.128357, C 0.799808, 1 restarts; checked -2023.128357, C 0.799797
   ok
 an unusable scale returns infinity rather than aborting
   K=2 p=1 diagonal imposed, diagonal theta -400, the density overflows: objective inf
@@ -1938,13 +1749,13 @@ a cache in the original format still loads, and is not refitted
   ok
 standard errors at a fit, and the curvature they rest on
   K=2 p=1 diagonal imposed: is_maximum 1, 0 flat directions, condition 180, 10 of 10 errors usable
-  K=2 p=1 diagonal imposed: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 7.43e-11
-  K=2 p=2 full imposed: is_maximum 1, 0 flat directions, condition 2.17e+12, 16 of 16 errors usable
-  K=2 p=2 full imposed: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 7.33e-06
+  K=2 p=1 diagonal imposed: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 1.39e-10
+  K=2 p=2 full imposed: is_maximum 1, 0 flat directions, condition 8.36e+10, 16 of 16 errors usable
+  K=2 p=2 full imposed: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 2.72e-08
   K=2 p=1 diagonal checked: is_maximum 1, 0 flat directions, condition 123, 10 of 10 errors usable
-  K=2 p=1 diagonal checked: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 1.03e-10
+  K=2 p=1 diagonal checked: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 5.71e-11
   K=2 p=2 full checked: is_maximum 1, 0 flat directions, condition 1.09e+03, 16 of 16 errors usable
-  K=2 p=2 full checked: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 1.64e-10
+  K=2 p=2 full checked: constrained errors against J H^-1 J' from a finite-difference Jacobian, worst relative gap 9.54e-11
   ok
 slow checks skipped, run make test-stress
 
@@ -1954,7 +1765,7 @@ PASSED, 0 failures
 score-driven location model impulse responses, float64 build
 
 the responses against central differences of the model in its structural shocks
-  162 cases; worst gap 2.26e-11 of the responses' largest entry; D_t against the shock the path was built from 3.38e-16 of 1 / (nu - 2); the control at the next period's D misses by at least 3.39e-04
+  162 cases; worst gap 2.26e-11 of the responses' largest entry; D_t against the shock the path was built from 3.31e-16 of 1 / (nu - 2); the control at the next period's D misses by at least 3.39e-04
   ok
 a t-QVARMA without a co-integrated block against the same model written here
   K=2 q=1 bands, 3000 rotations, 725 kept: worst gap 2.05e-16
@@ -2028,10 +1839,10 @@ an unusable scale returns the sentinel, not a number that is not one
 reported likelihood and gradient against the returned parameters
   ok
 convergence flag against the gradient it claims to have reached
-  converged 1 after 120 iterations, gradient norm 284
+  converged 1 after 376 iterations, gradient norm 790.3
   ok
 the reason a fit stopped, against the verdict it reports
-  function decrease below tolerance after 217 iterations, converged 1
+  function decrease below tolerance after 237 iterations, converged 1
   ok
 the link moves one parameter per coordinate, by the stated derivative
   55 coordinates, at most 1 parameter moved by any one of them
@@ -2054,21 +1865,21 @@ PASSED, 0 failures
 analytic against traced t-QVARMA filter, float64 build
 
 analytic filter against the traced one, over shapes and draws
-  the ABM pipeline's shape                   n =  42, T = 120: value 4.43e-16, paths 1.58e-15, gradient 5.02e-13
-  no co-integrated block                     n =  20, T =  90: value 2.18e-16, paths 8.88e-16, gradient 6.54e-15
-  no co-integrated block, p = 3              n =  17, T =  80: value 0.00e+00, paths 1.25e-15, gradient 4.71e-15
-  rank two co-integration                    n =  59, T = 100: value 2.66e-16, paths 3.22e-15, gradient 2.41e-14
-  one beta per lag                           n =  47, T =  70: value 1.34e-16, paths 1.19e-14, gradient 1.10e-13
-  longer warm-up convention                  n =  40, T =  60: value 1.33e-16, paths 2.22e-15, gradient 3.11e-14
-  q longer than p                            n =  41, T =  50: value 1.72e-16, paths 3.77e-15, gradient 1.30e-14
-  restricted Psi_star                        n =  51, T =  65: value 4.10e-16, paths 1.49e-15, gradient 4.22e-14
-  sample barely past the warm-up             n =  75, T =   6: value 2.29e-16, paths 7.77e-16, gradient 2.67e-15
-  single I(0) series with a large I(1) block n =  71, T =  55: value 1.86e-16, paths 3.44e-15, gradient 4.75e-14
+  the ABM pipeline's shape                   n =  42, T = 120: value 4.43e-16, paths 1.19e-15, gradient 7.29e-13
+  no co-integrated block                     n =  20, T =  90: value 2.18e-16, paths 9.99e-16, gradient 6.20e-15
+  no co-integrated block, p = 3              n =  17, T =  80: value 1.93e-16, paths 8.26e-16, gradient 9.02e-15
+  rank two co-integration                    n =  59, T = 100: value 2.66e-16, paths 2.22e-15, gradient 1.46e-14
+  one beta per lag                           n =  47, T =  70: value 4.30e-16, paths 2.12e-14, gradient 2.45e-13
+  longer warm-up convention                  n =  40, T =  60: value 1.33e-16, paths 1.29e-15, gradient 2.48e-14
+  q longer than p                            n =  41, T =  50: value 1.72e-16, paths 1.89e-15, gradient 3.04e-14
+  restricted Psi_star                        n =  51, T =  65: value 4.10e-16, paths 1.17e-15, gradient 2.36e-14
+  sample barely past the warm-up             n =  75, T =   6: value 2.29e-16, paths 3.33e-16, gradient 1.26e-15
+  single I(0) series with a large I(1) block n =  71, T =  55: value 1.64e-16, paths 8.05e-16, gradient 3.70e-14
 
 both gradients against a central difference of the likelihood
   the ABM pipeline's shape                   analytic 1.87e-08, taped 1.87e-08
-  no co-integrated block                     analytic 1.10e-09, taped 1.10e-09
-  one beta per lag                           analytic 4.82e-09, taped 4.82e-09
+  no co-integrated block                     analytic 8.77e-10, taped 8.77e-10
+  one beta per lag                           analytic 6.96e-09, taped 6.96e-09
   restricted Psi_star                        analytic 1.14e-08, taped 1.14e-08
 
 a reused workspace gives the same answer as a fresh one
@@ -2109,7 +1920,7 @@ five-variable shape, does the value settle as nu grows
   nu     1e+11   value    -858.2159215383   step     6.15e-09
   nu     1e+12   value    -858.2159215390   step     6.16e-10
   nu     1e+13   value    -858.2159215390   step     6.05e-11
-  nu     1e+14   value    -858.2159215390   step     7.96e-12
+  nu     1e+14   value    -858.2159215390   step     8.07e-12
 
 does d(log-likelihood)/d(theta_nu) go to zero
   nu     3e+00   |d/d theta_nu|        13.1336
@@ -2118,24 +1929,24 @@ does d(log-likelihood)/d(theta_nu) go to zero
   nu     3e+04   |d/d theta_nu|    0.000444407
   nu     3e+06   |d/d theta_nu|    4.40326e-06
   nu     3e+08   |d/d theta_nu|    4.40285e-08
-  nu     1e+10   |d/d theta_nu|    1.32108e-09
+  nu     1e+10   |d/d theta_nu|    1.32102e-09
   nu     1e+11   |d/d theta_nu|    1.32222e-10
   nu     1e+12   |d/d theta_nu|    1.34008e-11
-  nu     1e+13   |d/d theta_nu|    1.41613e-12
-  nu     1e+14   |d/d theta_nu|    3.03765e-14
+  nu     1e+13   |d/d theta_nu|    1.35148e-12
+  nu     1e+14   |d/d theta_nu|    3.03711e-14
 
 analytic against traced, out where the cancellation was
-  nu     3e+00   analytic    -898.1608363081   traced    -898.1608363081   gradient 1.09e-14 at 31
-  nu     3e+01   analytic    -867.2101418300   traced    -867.2101418300   gradient 1.04e-14 at 36
-  nu     3e+02   analytic    -866.9547518245   traced    -866.9547518245   gradient 3.92e-14 at 36
-  nu     3e+04   analytic    -867.1381357341   traced    -867.1381357341   gradient 2.30e-13 at 36
-  nu     3e+06   analytic    -867.1402818993   traced    -867.1402818993   gradient 8.26e-14 at 36
-  nu     3e+08   analytic    -867.1403033936   traced    -867.1403033936   gradient 4.56e-14 at 36
-  nu     1e+10   analytic    -867.1403036043   traced    -867.1403036043   gradient 9.52e-14 at 36
-  nu     1e+11   analytic    -867.1403036101   traced    -867.1403036101   gradient 2.83e-14 at 36
-  nu     1e+12   analytic    -867.1403036107   traced    -867.1403036107   gradient 1.71e-13 at 36
-  nu     1e+13   analytic    -867.1403036108   traced    -867.1403036108   gradient 1.57e-13 at 36
-  nu     1e+14   analytic    -867.1403036108   traced    -867.1403036108   gradient 1.10e-13 at 36
+  nu     3e+00   analytic    -898.1608363081   traced    -898.1608363081   gradient 7.20e-15 at 36
+  nu     3e+01   analytic    -867.2101418300   traced    -867.2101418300   gradient 1.58e-14 at 36
+  nu     3e+02   analytic    -866.9547518245   traced    -866.9547518245   gradient 4.34e-14 at 36
+  nu     3e+04   analytic    -867.1381357341   traced    -867.1381357341   gradient 1.93e-13 at 36
+  nu     3e+06   analytic    -867.1402818993   traced    -867.1402818993   gradient 1.05e-13 at 36
+  nu     3e+08   analytic    -867.1403033936   traced    -867.1403033936   gradient 6.15e-14 at 36
+  nu     1e+10   analytic    -867.1403036043   traced    -867.1403036043   gradient 9.62e-14 at 36
+  nu     1e+11   analytic    -867.1403036101   traced    -867.1403036101   gradient 1.10e-13 at 36
+  nu     1e+12   analytic    -867.1403036107   traced    -867.1403036107   gradient 1.90e-13 at 36
+  nu     1e+13   analytic    -867.1403036108   traced    -867.1403036108   gradient 9.09e-14 at 36
+  nu     1e+14   analytic    -867.1403036108   traced    -867.1403036108   gradient 4.66e-15 at 20
 
 
 PASSED, 0 failures
@@ -2144,18 +1955,18 @@ PASSED, 0 failures
 qvarma identification, float32 build
 
 the intercept is learned far more slowly once the model has an I(1) block
-  with an I(1) block      9.856 at T=250 to    25.48 at T=1000, growth 2.59
+  with an I(1) block      9.878 at T=250 to    25.91 at T=1000, growth 2.62
   without one             683.6 at T=250 to     2869 at T=1000, growth 4.20
-  and 113 times less curvature at T=1000
+  and 111 times less curvature at T=1000
   ok
 Phi_star loses its curvature when the score loading is near zero
-  Psi_star ~ 0.12:    16.83     Psi_star ~ 0.02:   -2.598
+  Psi_star ~ 0.12:    16.81     Psi_star ~ 0.02:   -2.598
   ok
 beta loses its curvature when the co-integration loading is near zero
-  alpha ~ 0.20:    27.24     alpha ~ 0.02:    2.573
+  alpha ~ 0.20:    27.22     alpha ~ 0.02:    2.563
   ok
 a co-integrated block costs orders of magnitude of conditioning
-  without an I(1) block      115.9     with one       3545
+  without an I(1) block      114.9     with one       3540
   ok
 
 PASSED, 0 failures
@@ -2166,13 +1977,13 @@ qvarma fit with fixed parameters, float64 build
 block ranges against the parameters the link moves
   ok
 an empty fixed set against qvarma_fit
-  qvarma_fit 25 iterations, L -742.224047531095; empty fixed set 25 iterations, L -742.224047531095
+  qvarma_fit 25 iterations, L -742.224047531096; empty fixed set 25 iterations, L -742.224047531096
   ok
 held coordinates stay where the initial guess put them
   nu held: 1 held, largest held move 0, largest free move 0.487
   Omega_inv and nu held: 4 held, largest held move 1.11e-16, largest free move 0.171
   Psi_star[0,1] held: 1 held, largest held move 0, largest free move 0.491
-  co-integrated, beta and nu held: 2 held, largest held move 0, largest free move 0.63
+  co-integrated, beta and nu held: 2 held, largest held move 0, largest free move 0.628
   ok
 reported diagnostics against the free coordinates
   converged 1, reported norm 0.000111927, recomputed 0.000111927, gradient along held nu -12.7451
@@ -2193,24 +2004,24 @@ PASSED, 0 failures
 t-QVARMA at float32 against float64, float32 build
 
 the ten agreement shapes at random theta and data, float32 against float64
-  30 cases; worst: value 1.62e-07, gradient 2.12e-06, paths 2.29e-06, traced value 2.33e-07
+  30 cases; worst: value 1.62e-07, gradient 2.49e-06, paths 2.02e-06, traced value 2.33e-07
   ok
 the pipeline's shape on its own simulated sample as nu grows
-  nu   9e+00: value 1.13e-07, gradient 1.72e-06, paths 1.48e-07, traced value 8.70e-09
-  nu   1e+03: value 2.78e-08, gradient 1.92e-07, paths 1.84e-07, traced value 2.59e-07
-  nu   1e+06: value 1.21e-09, gradient 2.26e-07, paths 2.11e-07, traced value 2.10e-07
-  nu   1e+09: value 8.00e-08, gradient 3.01e-07, paths 1.36e-06, traced value 2.68e-07
-  control, nu coordinate moved by 1e-3 on the float32 side: value 8.28e-06, gradient 5.06e-04
+  nu   9e+00: value 1.13e-07, gradient 1.77e-06, paths 1.65e-07, traced value 8.70e-09
+  nu   1e+03: value 2.78e-08, gradient 3.30e-07, paths 1.84e-07, traced value 2.59e-07
+  nu   1e+06: value 1.21e-09, gradient 3.62e-07, paths 2.68e-07, traced value 2.10e-07
+  nu   1e+09: value 8.00e-08, gradient 2.86e-07, paths 1.03e-06, traced value 2.68e-07
+  control, nu coordinate moved by 1e-3 on the float32 side: value 8.28e-06, gradient 5.05e-04
   ok
 the pipeline's shape fitted at float32, its estimate judged at float64
-  seed 1: float64 fit -2000.580168 (converged, gradient norm 0.003); float32 fit reports -2000.580444 (converged, gradient norm 0.47), -2000.580530 at float64, 0.0004 below
-  seed 2: skipped, the float64 fit stops at gradient norm 5.9e+06, not converged
-  seed 3: float64 fit -2096.051958 (converged, gradient norm 0.0049); float32 fit reports -2096.053223 (converged, gradient norm 4.1), -2096.053435 at float64, 0.0015 below
-  seed 4: float64 fit -1994.188522 (converged, gradient norm 0.0017); float32 fit reports -1994.189941 (converged, gradient norm 0.47), -1994.189967 at float64, 0.0014 below
-  seed 5: float64 fit -1969.903793 (converged, gradient norm 0.0037); float32 fit reports -1969.917725 (converged, gradient norm 2.1), -1969.917836 at float64, 0.0140 below
-  seed 6: skipped, the float64 fit stops at gradient norm 1.2e+07, not converged
-  seed 7: float64 fit -2076.275365 (converged, gradient norm 0.0021); float32 fit reports -2076.276123 (converged, gradient norm 1.6), -2076.276291 at float64, 0.0009 below
-  seed 8: float64 fit -1999.139472 (converged, gradient norm 0.0022); float32 fit reports -1999.140381 (converged, gradient norm 0.68), -1999.140466 at float64, 0.0010 below
+  seed 1: float64 fit -2000.580168 (converged, gradient norm 0.003); float32 fit reports -2000.580322 (converged, gradient norm 0.19), -2000.580425 at float64, 0.0003 below
+  seed 2: skipped, the float64 fit stops at gradient norm 2.9e+04, reported as converged
+  seed 3: float64 fit -2096.051958 (converged, gradient norm 0.0042); float32 fit reports -2096.055908 (converged, gradient norm 3.5), -2096.056077 at float64, 0.0041 below
+  seed 4: float64 fit -1994.188522 (converged, gradient norm 0.0044); float32 fit reports -1994.189941 (converged, gradient norm 0.41), -1994.189801 at float64, 0.0013 below
+  seed 5: float64 fit -1969.903793 (converged, gradient norm 0.0076); float32 fit reports -1969.904053 (not converged, gradient norm 1.1), -1969.904135 at float64, 0.0003 below
+  seed 6: skipped, the float64 fit stops at gradient norm 3.2e+03, reported as converged
+  seed 7: float64 fit -2076.275365 (converged, gradient norm 0.0018); float32 fit reports -2076.275391 (converged, gradient norm 0.79), -2076.275649 at float64, 0.0003 below
+  seed 8: float64 fit -1999.139472 (converged, gradient norm 0.0073); float32 fit reports -1999.143677 (not converged, gradient norm 2), -1999.143835 at float64, 0.0044 below
   ok
 
 PASSED, 0 failures
@@ -2238,9 +2049,9 @@ residuals_are_zero: y_2 at t is y_1 at t - 3, so it is fitted exactly at horizon
 cache: bit-for-bit round trip, refusals leave the fit untouched, cached loads, force_refit, no file without d
 bands: against the long double reference, the identities they satisfy, NaN where undefined, the cache
 300 random configurations against the long double reference, d computed independently
-  1287 horizons compared, 0 of them at a bound of one or more and skipped; 77 configurations at the shortest sample, 23 of them with a singular Sigma_u; largest gap 0.0116 of its bound
+  1287 horizons compared, 0 of them at a bound of one or more and skipped; 77 configurations at the shortest sample, 23 of them with a singular Sigma_u; largest gap 0.00774 of its bound
 near-exact fit: every horizon within 2 u (kappa + kappa^2 rho) of the reference, the accuracy of a QR solve
-  largest gap 0.000314 of the bound; u kappa^2 at least 1.52e+04 times the bound; reference error at most 0.000248 of it
+  largest gap 0.00054 of the bound; u kappa^2 at least 1.52e+04 times the bound; reference error at most 0.000248 of it
 invariances: rescaled variables, shifted variables
 the shortest sample allowed: the last horizon has as many rows as regressors and fits exactly
 lp_correctness: all passed
@@ -2258,9 +2069,9 @@ cache: bit-for-bit round trip, refusals leave the fit untouched, cached loads, f
 bands: against the long double reference, NaN at a rank-deficient horizon, the cache
 lp_lin_and_nl: both fits to rounding, the linear notes exactly, the VAR fitted once
 300 random configurations against the long double reference, d computed independently
-  2700 horizons compared, 0 of them at a bound of one or more and skipped; 70 configurations at the shortest sample, 7 of them with a singular Sigma_u; largest gap 0.00557 of its bound
+  2700 horizons compared, 0 of them at a bound of one or more and skipped; 70 configurations at the shortest sample, 7 of them with a singular Sigma_u; largest gap 0.0109 of its bound
 near-exact fit: every horizon within 2 u (kappa + kappa^2 rho) of the reference, the accuracy of a QR solve
-  largest gap 0.00187 of the bound; u kappa^2 at least 1.08e+04 times the bound; reference error at most 0.000248 of it
+  largest gap 0.00146 of the bound; u kappa^2 at least 1.08e+04 times the bound; reference error at most 0.000248 of it
 invariances: rescaled variables, an affine switching series, weights w and 1 - w
 the shortest sample allowed: the last horizon has as many rows as regressors and fits exactly
 lp_nl_correctness: all passed
@@ -2279,6 +2090,30 @@ a constant switching series: flagged, weights 0.5, both states the linear respon
 lp_lin_and_nl_causal against the two separate calls
 cache: round trip, force_refit, and the causal and two-sided files refused by each other's load
 lp_nl_causal_correctness: all passed
+
+=== lp_bias_correctness: PASS ===
+lp/lp_bias.h, the rows convention and the regressions of every horizon, float64 build
+
+regressions of every horizon, both rows conventions
+  lp_lin, per horizon: coefficients 4.65e-16, x'x / T_h 8.21e-16, responses from them 7.81e-17
+  lp_nl, per horizon: coefficients 6.62e-16, x'x / T_h 4.98e-16, responses from them 9.49e-17
+  lp_lin, common rows: coefficients 4.65e-16, x'x / T_h 3.45e-16, responses from them 9.60e-17
+  lp_nl, common rows: coefficients 6.62e-16, x'x / T_h 2.32e-16, responses from them 9.71e-17
+  common rows: horizon 6 against per horizon 0.00e+00 (lp_lin) 0.00e+00 (lp_nl); d against var_fit up to T - hor 4.86e-17 (lp_lin) 0.00e+00 (lp_nl)
+the cache records the rows convention
+simulation bias against the empirical bias of a VAR(1)
+  response of 1 to 1 at horizon 1: empirical bias -0.02780 (se 0.00090), formula -0.02858 (se 0.00020)
+  every response: largest gap as a share of its tolerance 0.37
+  lp_nl_simulation_bias against ols_replication_bias by hand: 2.48e-18; the regressions' d against the fits' 5.55e-17
+bootstrap against a brute-force implementation
+  lp_lin per horizon: block length 2 (brute force 2), B 40, b_d 8.55e-16 from brute force
+  lp_nl_causal common rows: block length 2 (brute force 2), B 40, b_d 1.54e-15 from brute force
+bootstrap properties and adversarial series
+  per horizon: l 3, B 200, rule met 1, redrawn 0, b_d of 1 to 1 at horizon 1 -0.00514
+  common rows: l 3, B 200, rule met 1, redrawn 0, b_d of 1 to 1 at horizon 1 -0.00178
+  a variable nonzero in one period: status 0, redrawn 326 of 50 draws per horizon
+
+PASSED, 0 failures
 
 === integration ===
 === basis_to_regression: PASS ===
@@ -2386,7 +2221,7 @@ frame/join.h: a join's output owns its own copy of everything, including the str
 frame/frame.h: a column view writes through to the frame, and a later append moves the block the view pointed at
 nn/mlp.h and sd/qvarma.h: a fit result owns its parameters, still usable after the frame and the design matrix are gone
 sd/qvarma.h and json.h: a fit written to disk reloads into a fresh model after the original is freed
-  the fit stopped after 408 iterations: function decrease below tolerance
+  the fit stopped after 404 iterations: function decrease below tolerance
 frame/csv.h and frame/npy.h: a frame written and read back is a new owner each time, with nothing shared between the two
 frame/rdata.h and frame/gzip.h: a frame loaded from a compressed file owns its values, not a slice of the inflate buffer
 sd/qvarma.h: the impulse response bands allocate and release per draw rather than accumulating
@@ -2420,4 +2255,4 @@ PASSED, 0 failures
 
 
 === summary ===
-114 passed, 0 failed
+118 passed, 0 failed

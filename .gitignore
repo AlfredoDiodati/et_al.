@@ -65,6 +65,8 @@ tests/correctness/lp_recovery
 tests/correctness/lp_nl_recovery
 tests/correctness/lp_nl_causal_correctness
 tests/performance/lp_throughput
+tests/performance/ols_bootstrap_cholesky_candidates
+tests/performance/lp_bias_candidates
 tests/performance/score_driven_location_gradient_cost
 liblp_f64.so
 liblp_f32.so

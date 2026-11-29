@@ -32,7 +32,7 @@ The horizon-1 regression is the VAR's own regression, so the responses at horizo
 
 ### Types
 
-- `LpSpec`: `K`, `lags_endog_lin`, `hor`, `shock_type`, and `sigma_estimator` for the VAR behind `d`. The estimator of `Sigma_u` changes a one standard deviation shock (it divides by `T_e` or `T_e - K p - 1`) and does not change a unit shock, so it is a field rather than a choice made inside the fit. `lp_nl`'s `LpNlSpec` holds one.
+- `LpSpec`: `K`, `lags_endog_lin`, `hor`, `shock_type`, `sigma_estimator` for the VAR behind `d`, and `rows`. The estimator of `Sigma_u` changes a one standard deviation shock (it divides by `T_e` or `T_e - K p - 1`) and does not change a unit shock, so it is a field rather than a choice made inside the fit. `rows` chooses which periods each horizon's regression uses. `LP_ROWS_PER_HORIZON`, 0 and the default, is `lpirfs`' convention: horizon `h` uses all `T - p - h + 1` periods whose target exists. `LP_ROWS_COMMON` puts every horizon on the last horizon's `T - p - hor + 1` rows, and the VAR behind `d`, which is the horizon-1 regression, on those rows too, so that every horizon and `d` come from one sample, as the bootstrap of `lp/lp_bias.h` requires on common rows. `lp_nl`'s `LpNlSpec` holds an `LpSpec`.
 - `LpLinFit`: the spec, the bands' settings, `irf_lin_mean` and its bands, `d` and the fit notes.
 
 The responses are `K x (hor + 1) x K` tensors indexed `[response][horizon][shock]`, the layout `var_impulse_responses` uses.
@@ -46,7 +46,7 @@ There is no `Params` type, no `link` and no `unlink`, since a closed-form estima
 The regressions of all horizons share one design: at horizon `h` it is the first `rows - h + 1` rows of the design, so each horizon's design is the next one's with one more row. `_lp_horizons`, which `lp_nl` calls as well, uses that:
 
 1. **One product for all the right-hand sides.** The responses are stacked side by side, horizon `h`'s block shifted by `h - 1` rows and padded with zeros where the sample ends. One product of the design's transpose with that stack gives every `X_h' Y_h`, since the rows of `X_h` end exactly where the shifted responses do.
-2. **One QR factor.** The last horizon's design, the shortest, is factored (`_geqrf`), and every earlier horizon appends its extra row to `R` with Givens rotations (`_qr_append_row` in `linalg/factor.h`), `O(n^2)` each instead of a new `O(m n^2)` factorisation.
+2. **One QR factor.** The last horizon's design, the shortest, is factored (`_geqrf`), and every earlier horizon appends its extra row to `R` with Givens rotations (`_qr_append_row` in `linalg/factor.h`), `O(n^2)` each instead of a new `O(m n^2)` factorisation. With `LP_ROWS_COMMON` every horizon uses the last horizon's rows, so no row is appended, and the product of step 1 runs over those rows only.
 3. **The corrected semi-normal equations.** Each horizon solves `R' R b = X_h' Y_h` with two triangular solves, forms the residuals `r = Y_h - X_h b`, and takes one correction step, `b += solve(R' R, X_h' r)` (A. Bjorck, "Stability analysis of the method of seminormal equations for linear least squares problems", *Linear Algebra and its Applications* 88/89, 1987, 31-48). The residuals are then formed again for the fit notes.
 4. **The rank rule and the fallback.** `mat_lstsq`'s rule is applied to the same `R` (`_lstsq_first_dependent_column` in `linalg/solver.h`), so a rank-deficient horizon is detected as `ols` would detect it. Such a horizon, or one whose solution is not finite, goes through `ols` instead, with its pseudo-inverse and its status.
 5. **The flags.** The design's column norms come from `R`, whose columns have the same norms, rather than from all `m` rows.
@@ -92,11 +92,24 @@ A load returns 0 and leaves the caller's fit untouched when:
 
 A fit without `d` has no responses and is not written.
 
+The specification includes `rows`. A file without that field was written before it existed, when every fit used `LP_ROWS_PER_HORIZON`, so it loads for that convention and is refused for the other.
+
+### The regressions in full
+
+A fit keeps each horizon's regression only through the first-lag blocks its responses are built from. `lp_lin_regressions`, and `lp_nl_regressions` in `lp/lp_nl.h`, return the rest, which the bias estimates of `lp/lp_bias.h` need:
+
+- `beta`, `hor x n x K`: every coefficient of every equation at every horizon, `n` being the number of regressors;
+- `H_T`, `hor x n x n`: `x'x / T_h` at every horizon, `T_h` its number of rows, the Jacobian of the least squares estimating equation, computed from the triangular factor `R` the horizon's solve already holds, since `R' R = x'x`;
+- `d`, the fit's shock matrix, from the same VAR.
+
+They come from the same `_lp_horizons` call a fit makes, so a fit's first-lag blocks are rows of `beta`. `lp_regressions_beta` and `lp_regressions_H_T` give one horizon as a `Mat` view. See `docs/LP_BIAS_DOCUMENTATION.md`.
+
 ## API reference
 
 ```c
 typedef enum { LP_SHOCK_STANDARD_DEVIATION = 0, LP_SHOCK_UNIT = 1 } LpShockType;
-typedef struct { int K; int lags_endog_lin; int hor; LpShockType shock_type; VarSigmaEstimator sigma_estimator; } LpSpec;
+typedef enum { LP_ROWS_PER_HORIZON = 0, LP_ROWS_COMMON = 1 } LpRows;
+typedef struct { int K; int lags_endog_lin; int hor; LpShockType shock_type; VarSigmaEstimator sigma_estimator; LpRows rows; } LpSpec;
 typedef struct { int var_ols_status, var_rank, var_chol_status; int *var_residuals_are_zero, *ols_status, *rank, *residuals_are_zero; } LpNotes;
 typedef struct { double confint; int use_nw; int nw_lag; int adjust_se; } LpBands;   /* {0}: no bands */
 typedef struct { LpSpec spec; LpBands bands; Tensor irf_lin_mean, irf_lin_low, irf_lin_up; Mat d; LpNotes notes; } LpLinFit;
@@ -109,13 +122,19 @@ double   lp_data_fingerprint(Mat y);
 void     lp_lin_save_fit(const LpLinFit *fit, Mat y, const char *path);
 int      lp_lin_load_fit(LpLinFit *fit, Mat y, LpSpec spec, LpBands bands, const char *path);
 LpLinFit lp_lin_fit_cached(Mat y, LpSpec spec, LpBands bands, const char *cache_path, int force_refit);
+
+typedef struct { int status; Tensor beta, H_T; Mat d; int *ols_status; } LpRegressions;
+LpRegressions lp_lin_regressions(Mat y, LpSpec spec);
+Mat lp_regressions_beta(const LpRegressions *regressions, int h); /* n x K view of horizon h */
+Mat lp_regressions_H_T(const LpRegressions *regressions, int h); /* n x n view */
+void lp_regressions_free(LpRegressions *regressions);
 ```
 
 - `y` is `K x T` and may be a strided view.
 - The last horizon's regression needs at least as many rows as regressors: `T - p - hor + 1 >= 1 + K p`. Fewer is a contract violation and asserts, as are `K`, `lags_endog_lin` or `hor` below 1.
 - A load needs `fit` zeroed or holding a fit, since a successful load releases what it held.
 
-The calibration's settings are `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML }`.
+The calibration's settings are `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }`.
 
 ## Discrepancies with the reference R code
 
@@ -133,7 +152,7 @@ The reference is `lpirfs` 0.2.5 on R 4.6.1, with Armadillo 15.6 from RcppArmadil
 
 ## Testing
 
-`tests/correctness/lp_correctness.c`, in `make test`, passing in both precisions. Its long double reference implementations are in `tests/correctness/lp_long_double_reference.h`, which `lp_nl_correctness.c` shares.
+`tests/correctness/lp_correctness.c`, in `make test`, passing in both precisions. Its long double reference implementations are in `tests/correctness/lp_long_double_reference.h`, which `lp_nl_correctness.c` shares. The rows convention, `LpRegressions` and the cache's `rows` field are tested in `tests/correctness/lp_bias_correctness.c` against the same long double reference, on both conventions; see `docs/LP_BIAS_DOCUMENTATION.md`, Testing.
 
 - **Ported from `lpirfs`** (`tests/testthat/test-lp_lin.R`): on the Jorda (2005) data `lpirfs` ships (`interest_rules_var_data`: output gap, inflation, federal funds rate, 193 quarters, copied into the test), 4 lags, horizon 24, a one standard deviation shock, the output gap's response to its own shock one period after impact is 0.9 within 5 per cent. In float64 the same number times `sqrt(T_e / (T_e - 1))` must equal `lpirfs` 0.2.5's `0.87582396676794572`, run on this machine, to `1e-9` relative. `lpirfs`' other tests check R's argument handling, which here is a type or an assert, and are not ported.
 - **Identities:** horizon 0 is `d` exactly, and horizon 1 equals `var_impulse_responses` of the fitted VAR.

@@ -2347,3 +2347,11 @@ shipped build and the copy differ.
 before either, and times all of them on random, sorted and repeated input; a
 new candidate is added there as another arm.
 
+
+## 24. The bootstrap draw's accumulation behind the code it was ported from (`regression.h`, `_ols_frequency_accumulate`) - fixed
+
+`ols_bootstrap_draw` accumulates `x' W x` and `x' W u` four drawn rows per pass, copying the rows first into scratch the object allocated on the heap. The code it was ported from (scoredriven_validation's `montecarlo/lp_regressions.h`) copied them into stack arrays sized at compile time, for at most 41 regressors and 5 targets. On a local projection's state-dependent design, 41 regressors, 15 horizons of 393 to 379 rows, 16 threads each running 400 draws side by side, the original took 0.92 to 0.95 of the port's time in all 6 pairs, both orders; on the 21-regressor linear design, 0.98 to 1.01 (`make bench-ols_bootstrap_cholesky_candidates`, float64, 2026-11-28; setup in `docs/REGRESSION_DOCUMENTATION.md`).
+
+What was tried: laying the heap scratch out as the original lays its arrays, no change; a variable-length array on the stack, about 3 per cent faster for both designs measured through the original as the common reference, not kept (no variable-length arrays elsewhere, size unbounded on the stack).
+
+Fixed on 2026-11-29. The trip count of the `q = 5` loop was ruled out first: accumulating `x' W x` and `x' W u` as one `n x (n + q)` matrix, which removes that loop, took 1.07 to 1.13 of the time. Once the 15 horizons of `lp/lp_bias.h` shared one design instead of carrying 15 copies, so that the draws no longer waited on memory, the original took 0.78 to 0.81 of the port's time at 21 regressors and 0.88 to 0.90 at 41. The accumulation now keeps its four-row scratch in stack arrays at constant strides, for up to 64 regressors and 16 right-hand sides, and updates two rows of `x' W x` per pass. The constant strides are what matters: with the same stack arrays but a loop body the compiler did not specialize for them, the gain disappeared (0.98 to 1.00), and forcing the body inline restored it (0.86 to 0.94). The changes, their numbers and those rejected are in `docs/REGRESSION_DOCUMENTATION.md`, "Speed of the resampled-row functions"; `make bench-lp_bias_candidates LP_BIAS_BASELINE=<tree>` measures a further candidate.

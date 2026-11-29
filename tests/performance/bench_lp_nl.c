@@ -14,7 +14,7 @@ static LpBands bands_for(int with_bands) { return with_bands ? (LpBands){ 1.96, 
 
 double c_time_lp_nl(int K, int T, int lags, int hor, double lambda, double gamma, int with_bands, double *y, double *switching) {
     Mat data = { K, T, T, y }, weight_source = { T, 1, 1, switching };
-    LpNlSpec spec = { { K, lags, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML }, lags, 1, 1, lambda, gamma, 1 };
+    LpNlSpec spec = { { K, lags, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, lags, 1, 1, lambda, gamma, 1 };
     LpBands bands = bands_for(with_bands);
     double best = 0;
     long calls = 1;

@@ -102,7 +102,7 @@ static void test_weights(void) {
         for (int lag_switching = 0; lag_switching <= 1; lag_switching++) {
             Rng rng = rng_new(41, 2 * l + lag_switching);
             Mat y = random_walks(&rng, K, T), switching = random_walk_around(&rng, T, 100);
-            LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML }, p, 1, 1, lambdas[l], 2, lag_switching };
+            LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, p, 1, 1, lambdas[l], 2, lag_switching };
             LpNlFit fit = lp_nl_causal(y, switching, spec);
             double tolerance[T];
             Mat want = reference_weights(switching, lambdas[l], 2, lag_switching, tolerance);
@@ -128,7 +128,7 @@ static void test_no_future_information(void) {
     Rng rng = rng_new(73, 0);
     Mat y = random_walks(&rng, K, T), switching = random_walk_around(&rng, T, 100), changed = mat_copy(switching);
     for (int t = cut; t < T; t++) changed.d[t] = (mreal)(changed.d[t] + 5 * rng_normal(&rng) + 0.3 * (t - cut));
-    LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML }, p, 1, 1, 1600, 2, 0 };
+    LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, p, 1, 1, 1600, 2, 0 };
     LpNlFit causal = lp_nl_causal(y, switching, spec), causal_changed = lp_nl_causal(y, changed, spec);
     LpNlFit two_sided = lp_nl(y, switching, spec), two_sided_changed = lp_nl(y, changed, spec);
     int unchanged = 1;
@@ -151,7 +151,7 @@ static void test_rest_is_lp_nl(void) {
     for (int lag_switching = 0; lag_switching <= 1; lag_switching++) {
         Rng rng = rng_new(43, lag_switching);
         Mat y = random_walks(&rng, K, T), switching = random_walk_around(&rng, T, 100);
-        LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS }, p, 1, 1, 1600, 2, lag_switching };
+        LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS, LP_ROWS_PER_HORIZON }, p, 1, 1, 1600, 2, lag_switching };
         LpNlFit causal = lp_nl_causal_with_bands(y, switching, spec, bands);
 
         /* the unlagged weight, which lp_nl lags itself when lag_switching
@@ -177,7 +177,7 @@ static void test_against_two_sided(void) {
     int K = 2, p = 2, T = 120, hor = 5;
     Rng rng = rng_new(47, 0);
     Mat y = random_walks(&rng, K, T), switching = random_walk_around(&rng, T, 100);
-    LpNlSpec with_hp = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML }, p, 1, 1, 1600, 2, 1 };
+    LpNlSpec with_hp = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, p, 1, 1, 1600, 2, 1 };
     LpNlSpec without_hp = with_hp, without_logistic = with_hp;
     without_hp.use_hp = 0;
     without_logistic.use_logistic = 0;
@@ -216,7 +216,7 @@ static void test_strided_view(void) {
     Rng rng = rng_new(53, 0);
     Mat wide = random_walks(&rng, K + 2, T + 7), switching = random_walk_around(&rng, T, 50);
     Mat view = mat_slice(wide, 1, 1 + K, 3, 3 + T), copy = mat_copy(view);
-    LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML }, p, 1, 1, 1600, 2, 1 };
+    LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, p, 1, 1, 1600, 2, 1 };
     LpNlFit from_view = lp_nl_causal(view, switching, spec), from_copy = lp_nl_causal(copy, switching, spec);
     CHECK(same_notes(&from_view.notes, &from_copy.notes, K, hor)
           && close_values(from_view.irf_s1_mean.d, from_copy.irf_s1_mean.d, tensor_size(from_copy.irf_s1_mean))
@@ -232,7 +232,7 @@ static void test_degenerate_switching(void) {
     Rng rng = rng_new(59, 0);
     Mat y = random_walks(&rng, K, T), constant = mat_new(T, 1);
     for (int t = 0; t < T; t++) constant.d[t] = (mreal)120;
-    LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML }, p, 1, 1, 1600, 2, 0 };
+    LpNlSpec spec = { { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }, p, 1, 1, 1600, 2, 0 };
     LpNlFit flat = lp_nl_causal(y, constant, spec);
     LpLinFit lin = lp_lin(y, spec.lin);
     int all_half = 1, rank_deficient = 1;
@@ -289,7 +289,7 @@ static void test_joint_fit(void) {
     int K = 3, p = 2, T = 140, hor = 6;
     Rng rng = rng_new(61, 0);
     Mat y = random_walks(&rng, K, T), switching = random_walk_around(&rng, T, 100);
-    LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS }, p + 1, 1, 1, 1600, 2, 1 };
+    LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS, LP_ROWS_PER_HORIZON }, p + 1, 1, 1, 1600, 2, 1 };
     LpBands bands = { 1.96, 1, -1, 0 };
     LpLinNlFit both = lp_lin_and_nl_causal(y, switching, spec, bands);
     LpLinFit lin = lp_lin_with_bands(y, spec.lin, bands);
@@ -326,7 +326,7 @@ static void test_cache(void) {
     int K = 3, p = 2, T = 100, hor = 5;
     Rng rng = rng_new(67, 0);
     Mat y = random_walks(&rng, K, T), switching = random_walk_around(&rng, T, 100);
-    LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS }, p, 1, 1, 1600, 2, 1 };
+    LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS, LP_ROWS_PER_HORIZON }, p, 1, 1, 1600, 2, 1 };
 
     remove(CACHE);
     LpNlFit causal = lp_nl_causal(y, switching, spec);

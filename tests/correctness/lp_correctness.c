@@ -282,7 +282,7 @@ static Mat jorda_data(void) {
 static void test_jorda(void) {
     puts("lpirfs test-lp_lin.R, Jorda (2005): output gap to its own shock one period after impact");
     Mat y = jorda_data();
-    LpSpec spec = { 3, 4, 24, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_ML };
+    LpSpec spec = { 3, 4, 24, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit fit = lp_lin(y, spec);
     CHECK(fit.notes.var_ols_status == 0 && fit.notes.var_chol_status == 0, "notes");
     double value = TAT3(fit.irf_lin_mean, 0, 1, 0);
@@ -301,7 +301,7 @@ static void test_identities(void) {
     int K = 3, p = 2, T = 150;
     Mat y = random_walks(&rng, K, T);
     for (int shock = 0; shock < 2; shock++) {
-        LpSpec spec = { K, p, 6, (LpShockType)shock, VAR_SIGMA_LS };
+        LpSpec spec = { K, p, 6, (LpShockType)shock, VAR_SIGMA_LS, LP_ROWS_PER_HORIZON };
         LpLinFit fit = lp_lin(y, spec);
         VarSpec var_spec = { K, p, VAR_SIGMA_LS };
         VarFit var = var_fit(y, var_spec);
@@ -324,7 +324,7 @@ static void test_against_reference(void) {
     Mat y = random_walks(&rng, K, T);
     double tolerance = sizeof(mreal) == sizeof(double) ? 1e-10 : 2e-3;
 
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit lin = lp_lin(y, spec);
     Tensor want = tensor_zeros(K, hor + 1, K);
     long double *lin_d = long_double_copy(lin.d);
@@ -357,7 +357,7 @@ static void test_random_configurations(void) {
         for (int t = 0; t < T; t++)
             for (int k = 0; k < K; k++)
                 AT(y, k, t) = (mreal)((t > 0 ? 0.5 * (double)AT(y, k, t - 1) : 0) + (k + 1) * rng_normal(&rng));
-        LpSpec spec = { K, p, hor, shock_type, estimator };
+        LpSpec spec = { K, p, hor, shock_type, estimator, LP_ROWS_PER_HORIZON };
 
         long double *d = malloc((size_t)K * K * sizeof(long double));
         double var_condition = reference_shock_matrix(y, p, estimator, shock_type, d);
@@ -407,7 +407,7 @@ static void test_invariances(void) {
     double c[3] = { 2.5, 1e-3, 40 };
 
     for (int shock = 0; shock < 2; shock++) {
-        LpSpec spec = { K, p, hor, (LpShockType)shock, VAR_SIGMA_ML };
+        LpSpec spec = { K, p, hor, (LpShockType)shock, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
         Mat scaled = mat_copy(y), shifted = mat_copy(y);
         for (int k = 0; k < K; k++)
             for (int t = 0; t < T; t++) {
@@ -450,7 +450,7 @@ static void test_minimal_length(void) {
             int hor = K + 1;
             int T = hor + p * (K + 1);
             Mat y = random_walks(&rng, K, T);
-            LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+            LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
             LpLinFit lin = lp_lin(y, spec);
             CHECK(lin.d.d != NULL, "K %d p %d: lp_lin has d", K, p);
             for (int k = 0; lin.d.d && k < K; k++) {
@@ -466,7 +466,7 @@ static void test_failures_and_views(void) {
     puts("NaN in y, tied shocks, and a strided y");
     Rng rng = rng_new(6, 0);
     int K = 3, p = 1, T = 100;
-    LpSpec spec = { K, p, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     Mat y = random_walks(&rng, K, T);
 
     Mat bad = mat_copy(y);
@@ -548,7 +548,7 @@ static void test_residual_flags(void) {
         AT(y, 0, t) = (mreal)((t > 0 ? 0.6 * AT(y, 0, t - 1) : 0) + rng_normal(&rng));
         AT(y, 1, t) = t >= 3 ? AT(y, 0, t - 3) : (mreal)rng_normal(&rng);
     }
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit lin = lp_lin(y, spec);
     CHECK(lin.notes.var_chol_status == 0, "the VAR has a Cholesky factor");
     for (int k = 0; k < K; k++) CHECK(lin.notes.var_residuals_are_zero[k] == 0, "VAR equation %d", k);
@@ -573,7 +573,7 @@ static void test_residual_flags(void) {
         AT(y, 0, t) = (mreal)((t > 0 ? 0.6 * AT(y, 0, t - 1) : 0) + rng_normal(&rng));
         AT(y, 1, t) = t >= 1 ? AT(y, 0, t - 1) : (mreal)rng_normal(&rng);
     }
-    LpSpec one_lag = { K, 1, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec one_lag = { K, 1, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     lin = lp_lin(y, one_lag);
     CHECK(lin.notes.ols_status[0] == 0, "horizon-1 exact fit: the design has full rank, status %d", lin.notes.ols_status[0]);
     CHECK(lin.notes.var_residuals_are_zero[0] == 0 && lin.notes.var_residuals_are_zero[1] == 1,
@@ -610,7 +610,7 @@ static void test_accuracy_of_a_near_exact_fit(void) {
         AT(y, 0, t) = (mreal)(300 + 10 * sin(0.15 * t) + 1e-6 * rng_normal(&rng));
         AT(y, 1, t) = (mreal)(150 + 5 * cos(0.255 * t) + 1e-6 * rng_normal(&rng));
     }
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit lin = lp_lin(y, spec);
     CHECK(lin.d.d != NULL, "near-exact fit: lp_lin has d");
     if (lin.d.d) {
@@ -654,7 +654,7 @@ static void test_bands(void) {
     Rng rng = rng_new(61, 0);
     int K = 3, p = 2, T = 90, hor = 5;
     Mat y = random_walks(&rng, K, T);
-    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     double tolerance = sizeof(mreal) == sizeof(double) ? 1e-9 : 1e-2;
     LpBands settings[4] = { { 1.96, 1, -1, 0 }, { 1.96, 0, -1, 0 }, { 1.0, 1, 3, 1 }, { 1.67, 0, -1, 1 } };
     for (int which = 0; which < 4; which++) {
@@ -703,7 +703,7 @@ static void test_bands(void) {
     /* NaN where the estimator is not defined */
     int hor_short = K + 1, T_short = hor_short + p * (K + 1);
     Mat short_y = random_walks(&rng, K, T_short);
-    LpSpec short_spec = { K, p, hor_short, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec short_spec = { K, p, hor_short, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit classical_short = lp_lin_with_bands(short_y, short_spec, (LpBands){ 1.96, 0, -1, 0 });
     CHECK(classical_short.d.d && check_stored_non_finite(&TAT3(classical_short.irf_lin_low, 0, hor_short, 0), 0)
           && !check_stored_non_finite(&TAT3(classical_short.irf_lin_low, 0, hor_short - 1, 0), 0),
@@ -739,7 +739,7 @@ static void test_cache(void) {
     Rng rng = rng_new(19, 0);
     int K = 3, p = 2, T = 100, hor = 5;
     Mat y = random_walks(&rng, K, T);
-    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS };
+    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS, LP_ROWS_PER_HORIZON };
 
     LpLinFit lin = lp_lin(y, spec);
     lp_lin_save_fit(&lin, y, CACHE);
@@ -751,9 +751,9 @@ static void test_cache(void) {
     AT(changed, 2, 40) += (mreal)1e-3;
     CHECK(lp_lin_load_fit(&lin_loaded, y, spec, none, "out/lp_correctness_cache_missing.json") == 0, "lp_lin: missing file");
     CHECK(lp_lin_load_fit(&lin_loaded, changed, spec, none, CACHE) == 0, "lp_lin: different data");
-    CHECK(lp_lin_load_fit(&lin_loaded, y, (LpSpec){ K, p, hor + 1, spec.shock_type, spec.sigma_estimator }, none, CACHE) == 0,
+    CHECK(lp_lin_load_fit(&lin_loaded, y, (LpSpec){ K, p, hor + 1, spec.shock_type, spec.sigma_estimator, LP_ROWS_PER_HORIZON }, none, CACHE) == 0,
           "lp_lin: different hor");
-    CHECK(lp_lin_load_fit(&lin_loaded, y, (LpSpec){ K, p, hor, LP_SHOCK_UNIT, spec.sigma_estimator }, none, CACHE) == 0,
+    CHECK(lp_lin_load_fit(&lin_loaded, y, (LpSpec){ K, p, hor, LP_SHOCK_UNIT, spec.sigma_estimator, LP_ROWS_PER_HORIZON }, none, CACHE) == 0,
           "lp_lin: different shock_type");
     replace_in_file(CACHE, "\"residuals_are_zero\"", "\"residuals_renamed\"");
     CHECK(lp_lin_load_fit(&lin_loaded, y, spec, none, CACHE) == 0, "lp_lin: missing field");

@@ -78,7 +78,7 @@ static void test_against_reference(void) {
     for (int t = 0; t < T; t++) switching.d[t] = (mreal)(sin(t / 4.0) + 0.3 * rng_normal(&rng));
     double tolerance = sizeof(mreal) == sizeof(double) ? 1e-10 : 2e-3;
 
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl_spec = { spec, 2, 1, 1, 1600, 2, 1 };
     LpNlFit nl = lp_nl(y, switching, nl_spec);
     CHECK(nl.notes.var_ols_status == 0, "state dependent notes");
@@ -125,7 +125,7 @@ static void test_random_configurations(void) {
             ar = 0.8 * ar + 0.6 * rng_normal(&rng);
             switching.d[t] = (mreal)(mode == 0 ? level : mode == 1 ? ar : rng_uniform(&rng));
         }
-        LpSpec spec = { K, p, hor, shock_type, estimator };
+        LpSpec spec = { K, p, hor, shock_type, estimator, LP_ROWS_PER_HORIZON };
         LpNlSpec nl_spec = { spec, q, mode != 2, mode == 0, 1600, 2, lag_switching };
 
         long double *d = malloc((size_t)K * K * sizeof(long double));
@@ -180,7 +180,7 @@ static void test_invariances(void) {
     double c[3] = { 2.5, 1e-3, 40 };
 
     for (int shock = 0; shock < 2; shock++) {
-        LpSpec spec = { K, p, hor, (LpShockType)shock, VAR_SIGMA_ML };
+        LpSpec spec = { K, p, hor, (LpShockType)shock, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
         LpNlSpec nl_spec = { spec, p, 1, 1, 1600, 2, 1 };
         Mat scaled = mat_copy(y);
         for (int k = 0; k < K; k++)
@@ -214,7 +214,7 @@ static void test_invariances(void) {
     /* The HP cycle is linear and passes constants and straight lines, and z
        is standardised, so a + b s gives the same z for b > 0 and -z for
        b < 0; F(-z) = 1 - F(z), which swaps the states. */
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl_spec = { spec, p, 1, 1, 1600, 2, 1 };
     LpNlFit nl = lp_nl(y, switching, nl_spec);
     double hp_tolerance = 64 * (1 + 16 * 1600) * unit_roundoff * 400;
@@ -258,7 +258,7 @@ static void test_minimal_length(void) {
             Mat y = random_walks(&rng, K, T);
             Mat switching = mat_new(T, 1);
             for (int t = 0; t < T; t++) switching.d[t] = (mreal)rng_uniform(&rng);
-            LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+            LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
             LpNlSpec nl_spec = { spec, p, 0, 0, 0, 1, 1 };
             LpNlFit nl = lp_nl(y, switching, nl_spec);
             CHECK(nl.d.d != NULL, "K %d p %d: lp_nl has d", K, p);
@@ -275,7 +275,7 @@ static void test_weights(void) {
     Mat y = random_walks(&rng, K, T);
     Mat switching = mat_new(T, 1);
     for (int t = 0; t < T; t++) switching.d[t] = (mreal)(100 + 0.2 * t + 3 * sin(t / 6.0) + rng_normal(&rng));
-    LpSpec spec = { K, 2, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, 2, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     for (int variant = 0; variant < 4; variant++) {
         int use_logistic = variant != 3, use_hp = variant < 2, lagged = variant != 1;
         LpNlSpec nl_spec = { spec, 2, use_logistic, use_hp, 1600, 2, lagged };
@@ -313,7 +313,7 @@ static void test_half_weight(void) {
     Mat y = random_walks(&rng, K, T);
     Mat half = mat_new(T, 1);
     for (int t = 0; t < T; t++) half.d[t] = (mreal)0.5;
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl_spec = { spec, p, 0, 0, 0, 1, 1 };
     LpNlFit nl = lp_nl(y, half, nl_spec);
     LpLinFit lin = lp_lin(y, spec);
@@ -335,7 +335,7 @@ static void test_failures(void) {
     puts("an infinity in the switching series, and lambda 0");
     Rng rng = rng_new(6, 0);
     int K = 3, p = 1, T = 100;
-    LpSpec spec = { K, p, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, 3, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     Mat y = random_walks(&rng, K, T);
     Mat switching = mat_new(T, 1);
     for (int t = 0; t < T; t++) switching.d[t] = (mreal)rng_normal(&rng);
@@ -368,7 +368,7 @@ static void test_residual_flags(void) {
         AT(y, 0, t) = (mreal)((t > 0 ? 0.6 * AT(y, 0, t - 1) : 0) + rng_normal(&rng));
         AT(y, 1, t) = t >= 3 ? AT(y, 0, t - 3) : (mreal)rng_normal(&rng);
     }
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     Mat switching = mat_new(T, 1);
     for (int t = 0; t < T; t++) switching.d[t] = (mreal)rng_normal(&rng);
     LpNlSpec nl_spec = { spec, p, 1, 0, 0, 1, 1 };
@@ -411,7 +411,7 @@ static void test_accuracy_of_a_near_exact_fit(void) {
         AT(y, 1, t) = (mreal)(150 + 5 * cos(0.255 * t) + 1e-6 * rng_normal(&rng));
         w.d[t] = (mreal)rng_uniform(&rng);
     }
-    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl_spec = { spec, p, 0, 0, 0, 1, 0 };
     LpNlFit nl = lp_nl(y, w, nl_spec);
     CHECK(nl.d.d != NULL, "near-exact fit: lp_nl has d");
@@ -460,7 +460,7 @@ static void test_bands(void) {
     int K = 3, p = 2, T = 90, hor = 5;
     Mat y = random_walks(&rng, K, T), w = mat_new(T, 1);
     for (int t = 0; t < T; t++) w.d[t] = (mreal)rng_uniform(&rng);
-    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_ML };
+    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl_spec = { spec, p, 0, 0, 0, 1, 1 };
     double tolerance = sizeof(mreal) == sizeof(double) ? 1e-9 : 1e-2;
     LpBands settings[4] = { { 1.96, 1, -1, 0 }, { 1.96, 0, -1, 0 }, { 1.0, 1, 3, 1 }, { 1.67, 0, -1, 1 } };
@@ -530,7 +530,7 @@ static void test_cache(void) {
     Mat y = random_walks(&rng, K, T);
     Mat switching = mat_new(T, 1);
     for (int t = 0; t < T; t++) switching.d[t] = (mreal)(100 + 0.1 * t + rng_normal(&rng));
-    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS };
+    LpSpec spec = { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS, LP_ROWS_PER_HORIZON };
     LpNlSpec nl_spec = { spec, p, 1, 1, 1600, 2, 1 };
     Mat changed = mat_copy(y);
     AT(changed, 2, 40) += (mreal)1e-3;
@@ -592,7 +592,7 @@ static void test_joint_fit(void) {
     int K = 3, p = 2, T = 140, hor = 6;
     Mat y = random_walks(&rng, K, T), switching = mat_new(T, 1);
     for (int t = 0; t < T; t++) switching.d[t] = (mreal)(100 + 0.1 * t + rng_normal(&rng));
-    LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS }, p + 1, 1, 1, 1600, 2, 1 };
+    LpNlSpec spec = { { K, p, hor, LP_SHOCK_STANDARD_DEVIATION, VAR_SIGMA_LS, LP_ROWS_PER_HORIZON }, p + 1, 1, 1, 1600, 2, 1 };
     LpBands settings[2] = { {0}, { 1.96, 1, -1, 0 } };
     double tolerance = sizeof(mreal) == sizeof(double) ? 1e-10 : 1e-3;
     for (int b = 0; b < 2; b++) {
