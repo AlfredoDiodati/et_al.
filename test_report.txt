@@ -1,4 +1,4 @@
-test run: zo 29 nov 2026 11:02:22 CET
+test run: zo 29 nov 2026 11:30:58 CET
 
 === tracked_build_output: PASS ===
 no build output is tracked
@@ -44,7 +44,7 @@ make: 'tests/correctness/test_special' is up to date.
 make: 'tests/correctness/test_stats' is up to date.
 make: 'tests/correctness/test_random' is up to date.
 make: 'tests/correctness/test_lhs' is up to date.
-cc -Wall -Wextra -O3 -march=native -ffast-math -fopenmp -I/usr/include/openblas -fopenmp  tests/correctness/block_bootstrap_correctness.c -lm -lopenblas -o tests/correctness/block_bootstrap_correctness
+make: 'tests/correctness/block_bootstrap_correctness' is up to date.
 make: 'tests/correctness/test_mcs' is up to date.
 make: 'tests/correctness/test_mcs_variance' is up to date.
 make: 'tests/correctness/mcs_primitives' is up to date.
@@ -2095,11 +2095,11 @@ lp_nl_causal_correctness: all passed
 lp/lp_bias.h, the rows convention and the regressions of every horizon, float64 build
 
 regressions of every horizon, both rows conventions
-  lp_lin, per horizon: coefficients 4.65e-16, x'x / T_h 8.21e-16, responses from them 7.81e-17
-  lp_nl, per horizon: coefficients 6.62e-16, x'x / T_h 4.98e-16, responses from them 9.49e-17
-  lp_lin, common rows: coefficients 4.65e-16, x'x / T_h 3.45e-16, responses from them 9.60e-17
+  lp_lin, per horizon: coefficients 4.65e-16, x'x / T_h 8.21e-16, responses from them 7.71e-17
+  lp_nl, per horizon: coefficients 6.62e-16, x'x / T_h 4.98e-16, responses from them 9.20e-17
+  lp_lin, common rows: coefficients 4.65e-16, x'x / T_h 3.45e-16, responses from them 9.39e-17
   lp_nl, common rows: coefficients 6.62e-16, x'x / T_h 2.32e-16, responses from them 9.71e-17
-  common rows: horizon 6 against per horizon 0.00e+00 (lp_lin) 0.00e+00 (lp_nl); d against var_fit up to T - hor 4.86e-17 (lp_lin) 0.00e+00 (lp_nl)
+  common rows: horizon 6 against per horizon 0.00e+00 (lp_lin) 0.00e+00 (lp_nl); d against var_fit up to T - hor 4.51e-17 (lp_lin) 6.94e-18 (lp_nl)
 the cache records the rows convention
 simulation bias against the empirical bias of a VAR(1)
   response of 1 to 1 at horizon 1: empirical bias -0.02780 (se 0.00090), formula -0.02858 (se 0.00020)

@@ -354,6 +354,25 @@ static inline void _lp_apply_shocks(const mreal *first_lag, const mreal *first_l
     }
 }
 
+/* The VAR behind d, which for lp_lin is its horizon-1 regression rather than
+   a second fit: its notes into notes, and d into *d when Sigma_u has a
+   Cholesky factor (*d is left empty otherwise). The residual flags are
+   horizon 1's, already in notes. */
+static inline void _lp_var_from_horizon_one(const LpSpec *spec, const OlsFit *horizon_one, LpNotes *notes, Mat *d) {
+    int K = spec->K;
+    notes->var_ols_status = horizon_one->status;
+    if (horizon_one->status < 0) return;
+    int *flags = (int*)malloc((size_t)K * sizeof(int));
+    assert(flags);
+    memcpy(flags, notes->residuals_are_zero, (size_t)K * sizeof(int));
+    VarFit var = _var_fit_from_regression((VarSpec){ K, spec->lags_endog_lin, spec->sigma_estimator }, horizon_one, flags);
+    notes->var_rank = var.rank;
+    notes->var_chol_status = var.model.chol_status;
+    memcpy(notes->var_residuals_are_zero, flags, (size_t)K * sizeof(int));
+    if (var.model.chol_status == 0) *d = _lp_shock_matrix(&var.model, spec->shock_type);
+    var_fit_free(&var);
+}
+
 static inline int _lp_check_length(int T, int first_row, int regressors, int hor) {
     /* the last horizon regresses T - first_row - hor + 1 rows on `regressors`
        columns, which ols needs to be at least as many */
@@ -416,25 +435,14 @@ static inline LpLinFit lp_lin_with_bands(Mat y, LpSpec spec, LpBands bands) {
     OlsFit horizon_one = {0};
     _lp_horizons(design, response, spec.hor, blocks, 1, &fit.notes, first_lag, &horizon_one, &bands, first_lag_se,
                  spec.rows == LP_ROWS_COMMON, NULL, NULL);
-    fit.notes.var_ols_status = horizon_one.status;
-    if (horizon_one.status >= 0) {
-        int *flags = (int*)malloc((size_t)K * sizeof(int));
-        assert(flags);
-        memcpy(flags, fit.notes.residuals_are_zero, (size_t)K * sizeof(int));
-        VarFit var = _var_fit_from_regression(var_spec, &horizon_one, flags);
-        fit.notes.var_rank = var.rank;
-        fit.notes.var_chol_status = var.model.chol_status;
-        memcpy(fit.notes.var_residuals_are_zero, flags, (size_t)K * sizeof(int));
-        if (var.model.chol_status == 0) {
-            fit.d = _lp_shock_matrix(&var.model, spec.shock_type);
-            fit.irf_lin_mean = responses;
-            fit.irf_lin_low = low;
-            fit.irf_lin_up = up;
-            responses = low = up = (Tensor){0};
-            _lp_apply_shocks(first_lag, first_lag_se, fit.d, spec.hor, 1, &fit.irf_lin_mean, &fit.irf_lin_low, &fit.irf_lin_up,
-                             &fit.notes);
-        }
-        var_fit_free(&var);
+    _lp_var_from_horizon_one(&spec, &horizon_one, &fit.notes, &fit.d);
+    if (fit.d.d) {
+        fit.irf_lin_mean = responses;
+        fit.irf_lin_low = low;
+        fit.irf_lin_up = up;
+        responses = low = up = (Tensor){0};
+        _lp_apply_shocks(first_lag, first_lag_se, fit.d, spec.hor, 1, &fit.irf_lin_mean, &fit.irf_lin_low, &fit.irf_lin_up,
+                         &fit.notes);
     }
     ols_free(&horizon_one);
     tensor_free(responses); tensor_free(low); tensor_free(up);
@@ -490,6 +498,16 @@ static inline Mat lp_regressions_H_T(const LpRegressions *regressions, int h) {
     return (Mat){ H->shape[1], H->shape[2], H->shape[2], H->d + (size_t)(h - 1) * H->shape[1] * H->shape[2] };
 }
 
+/* The checks of a function that takes the series y of an lp_lin fit: spec,
+   shape and length assert. Returns 0 when y holds a NaN or an infinity. */
+static inline int _lp_lin_data_is_finite(Mat y, const LpSpec *spec) {
+    _lp_check_spec(spec);
+    int K = spec->K, p = spec->lags_endog_lin;
+    assert(y.r == K && "lp_lin: y must be K x T");
+    assert(_lp_check_length(y.c, p, 1 + K * p, spec->hor) && "lp_lin: too few periods for the last horizon");
+    return mat_all_finite(y);
+}
+
 /* The regressions of a design whose blocks of first lags start at blocks[c],
    as lp_lin and lp_nl fit them, into notes, created by the caller; d is left
    empty. horizon_one, when not NULL, receives horizon 1's regression as
@@ -514,28 +532,18 @@ static inline LpRegressions _lp_regressions(Mat design, Mat response, int hor, c
 /* The regressions lp_lin(y, spec) fits, on the same rows, and its d, from
    the horizon-1 regression as lp_lin takes it. */
 static inline LpRegressions lp_lin_regressions(Mat y, LpSpec spec) {
-    _lp_check_spec(&spec);
-    int K = spec.K, p = spec.lags_endog_lin;
-    assert(y.r == K && "lp_lin_regressions: y must be K x T");
-    assert(_lp_check_length(y.c, p, 1 + K * p, spec.hor) && "lp_lin_regressions: too few periods for the last horizon");
-    if (!mat_all_finite(y)) {
+    if (!_lp_lin_data_is_finite(y, &spec)) {
         LpRegressions out = {0};
         out.status = -1;
         return out;
     }
+    int K = spec.K, p = spec.lags_endog_lin;
     Mat design = _var_design(y, p), response = _var_response(y, p);
     int blocks[1] = { 1 };
     LpNotes notes = _lp_notes_new(K, spec.hor);
     OlsFit horizon_one = {0};
     LpRegressions out = _lp_regressions(design, response, spec.hor, blocks, 1, spec.rows, &notes, &horizon_one);
-    if (horizon_one.status >= 0) {
-        int *flags = (int*)malloc((size_t)K * sizeof(int));
-        assert(flags);
-        memcpy(flags, notes.residuals_are_zero, (size_t)K * sizeof(int));
-        VarFit var = _var_fit_from_regression((VarSpec){ K, p, spec.sigma_estimator }, &horizon_one, flags);
-        if (var.model.chol_status == 0) out.d = _lp_shock_matrix(&var.model, spec.shock_type);
-        var_fit_free(&var);
-    }
+    _lp_var_from_horizon_one(&spec, &horizon_one, &notes, &out.d);
     ols_free(&horizon_one);
     _lp_notes_free(&notes);
     mat_free(design); mat_free(response);

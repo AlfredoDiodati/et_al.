@@ -634,7 +634,7 @@ static inline OlsBootstrap ols_bootstrap_new(Mat x, Mat y, const int *columns, i
     b.x = x;
     b.columns = (int*)malloc((size_t)f * sizeof(int));
     b.first_rows = (double*)malloc(((size_t)f * n + (size_t)m * f) * sizeof(double));
-    size_t solved = (size_t)n * (f > q ? f : q);
+    size_t solved = (size_t)n * f;
     size_t draw_size = (size_t)n * n + (size_t)n * q + n + 4 * (2 * (size_t)n + q) + solved + 2 * (size_t)f * q;
     b.gram = (double*)malloc(draw_size * sizeof(double));
     int *ones = (int*)malloc((size_t)m * sizeof(int));

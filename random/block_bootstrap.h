@@ -56,11 +56,18 @@ static inline double _block_bootstrap_flat_top(double t) {
     return 0;
 }
 
-/* (1/N) sum_t (Z_t - mean)(Z_{t+k} - mean), from the centred series. */
-static inline double _block_bootstrap_autocovariance(const double *centred, int n, int k) {
-    double sum = 0;
-    for (int t = 0; t + k < n; t++) sum += centred[t] * centred[t + k];
-    return sum / n;
+/* R(k) = (1/N) sum_t (Z_t - mean)(Z_{t+k} - mean) from the centred series,
+   computing R(*computed + 1..k) first when lag k is new. The rule reads lags
+   in increasing order and seldom beyond a few times its bandwidth, so R is
+   filled only as far as it is read. */
+static inline double _block_bootstrap_R(double *R, int *computed, const double *centred, int n, int k) {
+    while (*computed < k) {
+        int lag = ++*computed;
+        double sum = 0;
+        for (int t = 0; t + lag < n; t++) sum += centred[t] * centred[t + lag];
+        R[lag] = sum / n;
+    }
+    return R[k];
 }
 
 /* One circular block bootstrap draw of n item indices into rows (n
@@ -77,33 +84,30 @@ static inline void circular_block_bootstrap_rows(Rng *rng, int n, int block_leng
     }
 }
 
-/* The block length of the rule above for the series z, T x 1 or 1 x T and
-   possibly a strided view, within [1, max_length]; 0 when the series has no
-   variance, which leaves the rule undefined. A NaN or an infinity in z is a
-   contract violation. The series needs N > K_N + 2 points. R(k) is computed
-   only for the lags the rule reads, which for a series with short memory is
-   a few more than kappa. */
+/* The block length of the rule above for the series z of N points, N x 1 or
+   1 x N and possibly a strided view, within [1, max_length]; 0 when the
+   series has no variance, which leaves the rule undefined. A NaN or an
+   infinity in z is a contract violation. The series needs N > K_N + 2
+   points. */
 static inline int politis_white_circular_block_length(Mat z, int max_length) {
     const int n = stats_series_length(z);
     const int K_N = (int)fmax(5, ceil(sqrt(log10((double)n))));
     assert(n > K_N + 2 && "politis_white_circular_block_length: series too short for the rule");
     assert(max_length >= 1 && "politis_white_circular_block_length: max_length below 1");
-    double *centred = (double*)malloc((size_t)n * sizeof(double));
-    double *R = (double*)malloc((size_t)n * sizeof(double));
-    unsigned char *known = (unsigned char*)calloc((size_t)n, 1);
-    assert(centred && R && known);
+    double *centred = (double*)malloc(2 * (size_t)n * sizeof(double)), *R = centred + n;
+    assert(centred);
     double mean = 0;
     for (int t = 0; t < n; t++) {
         centred[t] = (double)stats_series_at(z, t);
         mean += centred[t];
     }
-    assert(!mat_isnan_f64(mean) && !mat_isinf_f64(mean) &&"politis_white_circular_block_length: z holds a NaN or an infinity");
+    assert(!mat_isnan_f64(mean) && !mat_isinf_f64(mean) && "politis_white_circular_block_length: z holds a NaN or an infinity");
     mean /= n;
     for (int t = 0; t < n; t++) centred[t] -= mean;
-    R[0] = _block_bootstrap_autocovariance(centred, n, 0);
-    known[0] = 1;
-    if (!(R[0] > 0)) {
-        free(known); free(R); free(centred);
+    int computed = -1;
+    const double R0 = _block_bootstrap_R(R, &computed, centred, n, 0);
+    if (!(R0 > 0)) {
+        free(centred);
         return 0;
     }
     const double bound = 2 * sqrt(log10((double)n) / n);
@@ -111,22 +115,18 @@ static inline int politis_white_circular_block_length(Mat z, int max_length) {
     int q = q_max;
     for (int candidate = 1; candidate <= q_max; candidate++) {
         int small = 1;
-        for (int j = 1; j <= K_N && small; j++) {
-            int k = candidate + j;
-            if (!known[k]) { R[k] = _block_bootstrap_autocovariance(centred, n, k); known[k] = 1; }
-            small = fabs(R[k] / R[0]) < bound;
-        }
+        for (int j = 1; j <= K_N && small; j++)
+            small = fabs(_block_bootstrap_R(R, &computed, centred, n, candidate + j) / R0) < bound;
         if (small) { q = candidate; break; }
     }
     int kappa = 2 * q < n - 1 ? 2 * q : n - 1;
-    double G = 0, g0 = R[0];
+    double G = 0, g0 = R0;
     for (int k = 1; k <= kappa; k++) {
-        if (!known[k]) { R[k] = _block_bootstrap_autocovariance(centred, n, k); known[k] = 1; }
-        double weight = _block_bootstrap_flat_top((double)k / kappa);
-        G += 2 * weight * k * R[k];
-        g0 += 2 * weight * R[k];
+        double weight = _block_bootstrap_flat_top((double)k / kappa), r = _block_bootstrap_R(R, &computed, centred, n, k);
+        G += 2 * weight * k * r;
+        g0 += 2 * weight * r;
     }
-    free(known); free(R); free(centred);
+    free(centred);
     double D = 4.0 / 3.0 * g0 * g0;
     double length = D > 0 ? floor(cbrt(2 * G * G / D) * cbrt((double)n) + 0.5) : max_length;
     if (length < 1) length = 1;

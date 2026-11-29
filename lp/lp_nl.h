@@ -77,20 +77,20 @@ static inline void lp_nl_fit_free(LpNlFit *fit) {
     fit->causal_hp = causal_hp;
 }
 
-/* d and the VAR's notes, from a VAR(lags_endog_lin) on y. Returns 0 when there
-   is no d. */
-static inline int _lp_shocks(Mat y, const LpSpec *spec, LpNotes *notes, Mat *d) {
+/* d and the VAR's notes, from a VAR(lags_endog_lin) on y; on common rows on
+   y up to period T - hor, the last horizon's last target. *d is left empty
+   when there is no d. */
+static inline void _lp_shocks(Mat y, const LpSpec *spec, LpNotes *notes, Mat *d) {
     VarSpec var_spec = { spec->K, spec->lags_endog_lin, spec->sigma_estimator };
-    VarFit var = var_fit(y, var_spec);
+    Mat sample = spec->rows == LP_ROWS_COMMON ? mat_slice(y, 0, y.r, 0, y.c - spec->hor + 1) : y;
+    VarFit var = var_fit(sample, var_spec);
     notes->var_ols_status = var.ols_status;
     notes->var_rank = var.rank;
     notes->var_chol_status = var.ols_status < 0 ? 0 : var.model.chol_status;
     if (var.ols_status >= 0)
         for (int k = 0; k < spec->K; k++) notes->var_residuals_are_zero[k] = var.residuals_are_zero[k];
-    int usable = var.ols_status >= 0 && var.model.chol_status == 0;
-    if (usable) *d = _lp_shock_matrix(&var.model, spec->shock_type);
+    if (var.ols_status >= 0 && var.model.chol_status == 0) *d = _lp_shock_matrix(&var.model, spec->shock_type);
     var_fit_free(&var);
-    return usable;
 }
 
 /* F(z) = exp(-gamma z) / (1 + exp(-gamma z)). */
@@ -149,6 +149,25 @@ static inline Mat _lp_weights(Mat switching, const LpNlSpec *spec, int *switchin
     return weight;
 }
 
+/* The first period of the state-dependent sample, where every lag and the
+   weight exist. */
+static inline int _lp_nl_first_period(const LpNlSpec *spec) {
+    return spec->lags_endog_nl > spec->lag_switching ? spec->lags_endog_nl : spec->lag_switching;
+}
+
+/* The checks of a function that takes y and the weight fz of a
+   state-dependent fit of y: shapes and length assert. Returns 0 when y, or
+   fz on the sample's periods, holds a NaN or an infinity. */
+static inline int _lp_nl_data_is_finite(Mat y, Mat fz, const LpNlSpec *spec) {
+    _lp_check_spec(&spec->lin);
+    int K = spec->lin.K, p = spec->lags_endog_nl, T = y.c, first = _lp_nl_first_period(spec);
+    assert(p >= 1 && y.r == K && fz.r == T && fz.c == 1 && "lp_nl: y is K x T and fz T x 1");
+    assert(_lp_check_length(T, first, 1 + 2 * K * p, spec->lin.hor) && "lp_nl: too few periods for the last horizon");
+    int finite = mat_all_finite(y);
+    for (int t = first; t < T && finite; t++) finite = !MISNAN(AT(fz, t, 0)) && !MISINF(AT(fz, t, 0));
+    return finite;
+}
+
 /* The part of lp_nl_with_bands before the weight: the checks, the fit's
    settings and notes, and d with the VAR's notes, taken from linear, an
    lp_lin fit of the same y and spec.lin, when it is not NULL, rather than
@@ -162,8 +181,7 @@ static inline LpNlFit _lp_nl_start(Mat y, Mat switching, LpNlSpec spec, LpBands 
     assert(p >= 1 && (!spec.use_logistic || spec.gamma > 0) && (!spec.use_hp || spec.lambda >= 0)
            && "LpNlSpec: lags_endog_nl >= 1, gamma > 0, lambda >= 0");
     assert(y.r == K && switching.r == T && switching.c == 1 && "lp_nl: y is K x T and switching T x 1");
-    int first = p > spec.lag_switching ? p : spec.lag_switching;
-    assert(_lp_check_length(T, first, 1 + 2 * K * p, spec.lin.hor)
+    assert(_lp_check_length(T, _lp_nl_first_period(&spec), 1 + 2 * K * p, spec.lin.hor)
            && _lp_check_length(T, spec.lin.lags_endog_lin, 1 + K * spec.lin.lags_endog_lin, spec.lin.hor)
            && "lp_nl: too few periods for the last horizon");
     LpNlFit fit = {0};
@@ -183,12 +201,7 @@ static inline LpNlFit _lp_nl_start(Mat y, Mat switching, LpNlSpec spec, LpBands 
         memcpy(fit.notes.var_residuals_are_zero, linear->notes.var_residuals_are_zero, (size_t)K_lin * sizeof(int));
         if (!linear->d.d) return fit;
         fit.d = mat_copy(linear->d);
-    } else {
-        /* on common rows the VAR's last target is y at T - hor, as the last
-           horizon's is */
-        Mat sample = spec.lin.rows == LP_ROWS_COMMON ? mat_slice(y, 0, K, 0, T - spec.lin.hor + 1) : y;
-        _lp_shocks(sample, &spec.lin, &fit.notes, &fit.d);
-    }
+    } else _lp_shocks(y, &spec.lin, &fit.notes, &fit.d);
     return fit;
 }
 
@@ -198,7 +211,7 @@ static inline LpNlFit _lp_nl_start(Mat y, Mat switching, LpNlSpec spec, LpBands 
    lags F_t]. Both are allocated here. */
 static inline void _lp_nl_design(Mat y, Mat fz, const LpNlSpec *spec, Mat *design, Mat *response) {
     int K = spec->lin.K, p = spec->lags_endog_nl, T = y.c;
-    int first = p > spec->lag_switching ? p : spec->lag_switching;
+    int first = _lp_nl_first_period(spec);
     int rows = T - first;
     Mat lags = lag_matrix(y, p);
     *response = _mat_alloc(rows, K);
@@ -289,25 +302,18 @@ typedef struct {
    rows. status -1 when y, or fz on the sample's periods, holds a NaN or an
    infinity. */
 static inline LpRegressions lp_nl_regressions(Mat y, Mat fz, LpNlSpec spec) {
-    _lp_check_spec(&spec.lin);
-    int K = spec.lin.K, p = spec.lags_endog_nl, T = y.c;
-    int first = p > spec.lag_switching ? p : spec.lag_switching;
-    assert(p >= 1 && y.r == K && fz.r == T && fz.c == 1 && "lp_nl_regressions: y is K x T and fz T x 1");
-    assert(_lp_check_length(T, first, 1 + 2 * K * p, spec.lin.hor) && "lp_nl_regressions: too few periods for the last horizon");
-    int finite = mat_all_finite(y);
-    for (int t = first; t < T && finite; t++) finite = !MISNAN(AT(fz, t, 0)) && !MISINF(AT(fz, t, 0));
-    if (!finite) {
+    if (!_lp_nl_data_is_finite(y, fz, &spec)) {
         LpRegressions out = {0};
         out.status = -1;
         return out;
     }
+    int K = spec.lin.K, p = spec.lags_endog_nl;
     Mat design, response;
     _lp_nl_design(y, fz, &spec, &design, &response);
     int blocks[2] = { 1, 1 + K * p };
     LpNotes notes = _lp_notes_new(K, spec.lin.hor);
     LpRegressions out = _lp_regressions(design, response, spec.lin.hor, blocks, 2, spec.lin.rows, &notes, NULL);
-    Mat sample = spec.lin.rows == LP_ROWS_COMMON ? mat_slice(y, 0, K, 0, T - spec.lin.hor + 1) : y;
-    _lp_shocks(sample, &spec.lin, &notes, &out.d);
+    _lp_shocks(y, &spec.lin, &notes, &out.d);
     _lp_notes_free(&notes);
     mat_free(design); mat_free(response);
     return out;

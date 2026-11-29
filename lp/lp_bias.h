@@ -162,16 +162,15 @@ static inline int _lp_simulation_bias(const LpRegressions *replications, int M, 
     for (int c = 0; c < count; c++) out[c] = tensor_zeros(K, hor + 1, K);
     int status = 0;
     for (int h = 1; h <= hor && !status; h++) {
-        for (int r = 0; r < M && !status; r++)
-            if (replications[r].ols_status[h - 1] != 0) status = h;
-        if (status) break;
+        int full_rank = 1;
         for (int r = 0; r < M; r++) {
+            full_rank = full_rank && replications[r].ols_status[h - 1] == 0;
             H_T[r] = lp_regressions_H_T(&replications[r], h);
             beta[r] = lp_regressions_beta(&replications[r], h);
         }
-        int info;
-        Mat b_beta = ols_replication_bias(H_T, beta, M, &info);
-        if (info) { status = h; break; }
+        int info = 0;
+        Mat b_beta = full_rank ? ols_replication_bias(H_T, beta, M, &info) : (Mat){0};
+        if (!full_rank || info) { status = h; break; }
         for (int c = 0; c < count; c++)
             for (int k = 0; k < K; k++)
                 for (int j = 0; j < K; j++) {
@@ -217,145 +216,191 @@ static inline LpNlSimulationBias lp_nl_simulation_bias(const LpRegressions *repl
     return bias;
 }
 
-/* One circular block draw of m rows at block length min(l, m), as counts. */
-static inline void _lp_draw_counts(Rng *rng, int m, int l, int *rows, int *counts) {
-    circular_block_bootstrap_rows(rng, m, l < m ? l : m, rows);
-    for (int i = 0; i < m; i++) counts[i] = 0;
-    for (int i = 0; i < m; i++) counts[rows[i]]++;
+/* What the draws of one series' bootstrap share: the data fits, one per
+   horizon or one for every horizon on common rows; the f first-lag
+   coefficients the responses read and their rows in a draw's delta; the
+   shock matrix; one draw's buffers; and the running sums, over the draws, of
+   the summand g(beta*) - g(L*) and of the spread g(beta*) - g(beta_d) of
+   every response at horizons 1..hor, with their squares. */
+typedef struct {
+    int status; /* the data fits', as in the result types */
+    int K, hor, count, f, common, n_fits, entries;
+    int *columns; /* the f first-lag coefficients, state by state */
+    const int *delta_row; /* each one's row in delta: columns per horizon, 0..f-1 on common rows */
+    OlsBootstrap *fits;
+    Mat d, delta, linear;
+    int *rows, *counts;
+    double *summand_sum, *summand_squares, *spread_sum, *spread_squares;
+} _LpBootstrap;
+
+static inline void _lp_bootstrap_free(_LpBootstrap *b) {
+    for (int i = 0; i < b->n_fits; i++) ols_bootstrap_free(&b->fits[i]);
+    free(b->fits); free(b->columns); free(b->rows); free(b->summand_sum);
+    mat_free(b->delta); mat_free(b->linear);
+    *b = (_LpBootstrap){0};
 }
 
-/*
-The bootstrap of the regressions of a design whose blocks of first lags
-start at blocks[c] (count blocks), with response y_t' in the rows of
-response, the rows of horizon h being the first rows - h + 1 (per horizon)
-or the first rows - hor + 1 (common), and the shock matrix d. b_d goes into
-out[c], K x (hor + 1) x K, and the settings into *l, *B, *redrawn and
-*rule_met. Returns the status of the result types above.
-*/
-static inline int _lp_bootstrap_bias(Mat design, Mat response, int hor, const int *blocks, int count, LpRows rows_convention,
-                                     Mat d, Rng *rng, LpBootstrapOptions options, Tensor *out, int *l, int *B, int *redrawn,
-                                     int *rule_met) {
-    assert(options.tolerance > 0 && options.step >= 2 && options.max_draws >= options.step && options.max_redrawn >= 0
-           && "LpBootstrapOptions: tolerance > 0, step >= 2, max_draws >= step, max_redrawn >= 0");
-    const int K = response.c, rows = design.r, f = count * K, common = rows_convention == LP_ROWS_COMMON;
-    const int smallest = rows - hor + 1, n_objects = common ? 1 : hor, q = common ? K * hor : K;
-    assert(d.r == K && d.c == K && "lp bootstrap bias: d must be K x K");
-    int *columns = (int*)malloc((size_t)f * sizeof(int));
-    OlsBootstrap *objects = (OlsBootstrap*)calloc((size_t)n_objects, sizeof(OlsBootstrap));
-    assert(columns && objects);
+/* The data fits of a design whose blocks of first lags start at blocks[c],
+   with y_t' in the rows of response: horizon h on the first rows - h + 1
+   rows, or every horizon on the first rows - hor + 1 with horizon h's
+   targets in columns (h - 1) K .. h K - 1. status is the first fit's that
+   is not 0, with nothing else allocated. */
+static inline _LpBootstrap _lp_bootstrap_new(Mat design, Mat response, int hor, const int *blocks, int count, LpRows rows,
+                                            Mat d) {
+    const int K = response.c, m = design.r, n = design.c, f = count * K, smallest = m - hor + 1;
+    _LpBootstrap b = {0};
+    b.K = K; b.hor = hor; b.count = count; b.f = f; b.d = d;
+    b.common = rows == LP_ROWS_COMMON;
+    b.n_fits = b.common ? 1 : hor;
+    b.entries = count * hor * K * K;
+    b.columns = (int*)malloc(2 * (size_t)f * sizeof(int));
+    b.fits = (OlsBootstrap*)calloc((size_t)b.n_fits, sizeof(OlsBootstrap));
+    assert(b.columns && b.fits);
     for (int c = 0; c < count; c++)
-        for (int m = 0; m < K; m++) columns[c * K + m] = blocks[c] + m;
-
-    /* The data fit of every horizon: one per horizon, or one for all on the
-       common rows with horizon h's targets in columns (h - 1) K .. h K - 1. */
-    int status = 0;
-    if (common) {
+        for (int k = 0; k < K; k++) b.columns[c * K + k] = blocks[c] + k;
+    for (int r = 0; r < f; r++) b.columns[f + r] = r;
+    b.delta_row = b.common ? b.columns + f : b.columns;
+    if (b.common) {
         Mat targets = _mat_alloc(smallest, K * hor);
         for (int t = 0; t < smallest; t++)
             for (int h = 1; h <= hor; h++)
                 for (int k = 0; k < K; k++) AT(targets, t, (h - 1) * K + k) = AT(response, t + h - 1, k);
-        objects[0] = ols_bootstrap_new(mat_slice(design, 0, smallest, 0, design.c), targets, columns, f);
-        status = objects[0].status;
+        b.fits[0] = ols_bootstrap_new(mat_slice(design, 0, smallest, 0, n), targets, b.columns, f);
+        b.status = b.fits[0].status;
         mat_free(targets);
     } else
-        for (int h = 1; h <= hor && !status; h++) {
-            int m = rows - h + 1;
-            objects[h - 1] = ols_bootstrap_new(mat_slice(design, 0, m, 0, design.c), mat_slice(response, h - 1, rows, 0, K),
-                                               columns, f);
-            status = objects[h - 1].status;
+        for (int h = 1; h <= hor && !b.status; h++) {
+            b.fits[h - 1] = ols_bootstrap_new(mat_slice(design, 0, m - h + 1, 0, n), mat_slice(response, h - 1, m, 0, K), b.columns, f);
+            b.status = b.fits[h - 1].status;
         }
-
-    double *summand_sum = NULL;
-    int *draw_rows = NULL;
-    Mat z = {0}, delta = {0}, linear = {0};
-    if (!status) {
-        /* the block length */
-        int n_series = hor * K * f, n_lengths = 0;
-        int *lengths = (int*)malloc((size_t)n_series * sizeof(int));
-        z = mat_new(rows, 1);
-        assert(lengths);
-        for (int h = 1; h <= hor; h++) {
-            const OlsBootstrap *o = &objects[common ? 0 : h - 1];
-            for (int k = 0; k < K; k++)
-                for (int r = 0; r < f; r++) {
-                    int a = columns[r], column = common ? (h - 1) * K + k : k;
-                    for (int t = 0; t < o->m; t++) z.d[t] = -AT(o->x, t, a) * AT(o->u, t, column);
-                    int length = politis_white_circular_block_length(mat_slice(z, 0, o->m, 0, 1), o->m);
-                    if (length > 0) lengths[n_lengths++] = length;
-                }
-        }
-        *l = n_lengths ? _lp_block_length_median(lengths, n_lengths) : 1;
-        free(lengths);
-
-        /* the draws */
-        const int entries = count * hor * K * K;
-        summand_sum = (double*)calloc(4 * (size_t)entries, sizeof(double));
-        draw_rows = (int*)malloc(2 * (size_t)rows * sizeof(int));
-        assert(summand_sum && draw_rows);
-        double *summand_squares = summand_sum + entries, *spread_sum = summand_squares + entries, *spread_squares = spread_sum + entries;
-        int *counts = draw_rows + rows;
-        delta = mat_new(common ? f : design.c, q);
-        linear = mat_new(f, q);
-        *B = 0; *redrawn = 0; *rule_met = 0;
-        while (*B < options.max_draws && !*rule_met && !status) {
-            for (int step = 0; step < options.step && !status; step++) {
-                for (int h = 1; h <= (common ? 1 : hor) && !status; h++) {
-                    OlsBootstrap *o = &objects[h - 1];
-                    int info;
-                    do {
-                        _lp_draw_counts(rng, o->m, *l, draw_rows, counts);
-                        info = common ? ols_bootstrap_draw_rows(o, counts, delta, linear) : ols_bootstrap_draw(o, counts, delta, linear);
-                        if (info && ++*redrawn > options.max_redrawn) status = -2;
-                    } while (info && !status);
-                    if (status) break;
-                    /* the summand g(beta*) - g(L*) and the spread g(beta*) - g(beta_d) of
-                       every response this draw covers */
-                    for (int g = common ? 1 : h; g <= (common ? hor : h); g++)
-                        for (int c = 0; c < count; c++)
-                            for (int k = 0; k < K; k++) {
-                                int column = common ? (g - 1) * K + k : k;
-                                for (int j = 0; j < K; j++) {
-                                    double summand = 0, spread = 0;
-                                    for (int m = 0; m < K; m++) {
-                                        double change = (double)AT(delta, common ? c * K + m : blocks[c] + m, column);
-                                        double shock = (double)AT(d, m, j);
-                                        spread += change * shock;
-                                        summand += (change - (double)AT(linear, c * K + m, column)) * shock;
-                                    }
-                                    size_t at = (((size_t)c * hor + g - 1) * K + k) * K + j;
-                                    summand_sum[at] += summand;
-                                    summand_squares[at] += summand * summand;
-                                    spread_sum[at] += spread;
-                                    spread_squares[at] += spread * spread;
-                                }
-                            }
-                }
-            }
-            if (status) break;
-            *B += options.step;
-            *rule_met = 1;
-            for (int i = 0; i < entries && *rule_met; i++) {
-                double mean = summand_sum[i] / *B, spread_mean = spread_sum[i] / *B;
-                double r2 = (summand_squares[i] - *B * mean * mean) / (*B - 1);
-                double s2 = (spread_squares[i] - *B * spread_mean * spread_mean) / (*B - 1);
-                *rule_met = sqrt(fmax(r2, 0) / *B) <= options.tolerance * sqrt(fmax(s2, 0));
-            }
-        }
-        if (!status)
-            for (int c = 0; c < count; c++) {
-                out[c] = tensor_zeros(K, hor + 1, K);
-                for (int h = 1; h <= hor; h++)
-                    for (int k = 0; k < K; k++)
-                        for (int j = 0; j < K; j++)
-                            TAT3(out[c], k, h, j) = (mreal)(summand_sum[(((size_t)c * hor + h - 1) * K + k) * K + j] / *B);
-            }
+    if (b.status) {
+        int status = b.status;
+        _lp_bootstrap_free(&b);
+        b.status = status;
+        return b;
     }
-    for (int i = 0; i < n_objects; i++) ols_bootstrap_free(&objects[i]);
-    free(objects); free(columns); free(summand_sum); free(draw_rows);
-    mat_free(z); mat_free(delta); mat_free(linear);
-    return status;
+    const int q = b.common ? K * hor : K;
+    b.delta = mat_new(b.common ? f : n, q);
+    b.linear = mat_new(f, q);
+    b.rows = (int*)malloc(2 * (size_t)m * sizeof(int));
+    b.summand_sum = (double*)calloc(4 * (size_t)b.entries, sizeof(double));
+    assert(b.rows && b.summand_sum);
+    b.counts = b.rows + m;
+    b.summand_squares = b.summand_sum + b.entries;
+    b.spread_sum = b.summand_squares + b.entries;
+    b.spread_squares = b.spread_sum + b.entries;
+    return b;
 }
 
+/* The block length: the median, a half rounded up, of the Politis-White
+   length of -x_(t,a) u_(t,k) over every horizon, equation k and first-lag
+   coefficient a, on that horizon's rows; 1 when no series has variance. */
+static inline int _lp_bootstrap_block_length(const _LpBootstrap *b) {
+    const int K = b->K, f = b->f;
+    int *lengths = (int*)malloc((size_t)b->hor * K * f * sizeof(int)), n_lengths = 0;
+    Mat z = mat_new(b->fits[0].m, 1);
+    assert(lengths);
+    for (int h = 1; h <= b->hor; h++) {
+        const OlsBootstrap *o = &b->fits[b->common ? 0 : h - 1];
+        for (int k = 0; k < K; k++)
+            for (int r = 0; r < f; r++) {
+                int a = b->columns[r], column = b->common ? (h - 1) * K + k : k;
+                for (int t = 0; t < o->m; t++) z.d[t] = -AT(o->x, t, a) * AT(o->u, t, column);
+                int length = politis_white_circular_block_length(mat_slice(z, 0, o->m, 0, 1), o->m);
+                if (length > 0) lengths[n_lengths++] = length;
+            }
+    }
+    int l = n_lengths ? _lp_block_length_median(lengths, n_lengths) : 1;
+    free(lengths);
+    mat_free(z);
+    return l;
+}
+
+/* One draw of fit i at block length l, drawn again while x' W x has no
+   Cholesky factor, each such draw counted in *redrawn, and its summand and
+   spread added to the sums of the horizons the fit covers. Returns 0, or -2
+   once *redrawn exceeds max_redrawn. */
+static inline int _lp_bootstrap_draw(_LpBootstrap *b, int i, Rng *rng, int l, int *redrawn, int max_redrawn) {
+    OlsBootstrap *o = &b->fits[i];
+    for (;;) {
+        circular_block_bootstrap_rows(rng, o->m, l < o->m ? l : o->m, b->rows);
+        for (int t = 0; t < o->m; t++) b->counts[t] = 0;
+        for (int t = 0; t < o->m; t++) b->counts[b->rows[t]]++;
+        int info = b->common ? ols_bootstrap_draw_rows(o, b->counts, b->delta, b->linear)
+                             : ols_bootstrap_draw(o, b->counts, b->delta, b->linear);
+        if (!info) break;
+        if (++*redrawn > max_redrawn) return -2;
+    }
+    const int K = b->K, first = b->common ? 1 : i + 1, last = b->common ? b->hor : i + 1;
+    for (int g = first; g <= last; g++)
+        for (int c = 0; c < b->count; c++)
+            for (int k = 0; k < K; k++) {
+                int column = (b->common ? (g - 1) * K : 0) + k;
+                for (int j = 0; j < K; j++) {
+                    double summand = 0, spread = 0;
+                    for (int m = 0; m < K; m++) {
+                        double change = (double)AT(b->delta, b->delta_row[c * K + m], column), shock = (double)AT(b->d, m, j);
+                        spread += change * shock;
+                        summand += (change - (double)AT(b->linear, c * K + m, column)) * shock;
+                    }
+                    size_t at = (((size_t)c * b->hor + g - 1) * K + k) * K + j;
+                    b->summand_sum[at] += summand;
+                    b->summand_squares[at] += summand * summand;
+                    b->spread_sum[at] += spread;
+                    b->spread_squares[at] += spread * spread;
+                }
+            }
+    return 0;
+}
+
+/* Whether, after B draws, every response's Monte Carlo standard error is at
+   most tolerance times the standard deviation of g(beta*). */
+static inline int _lp_bootstrap_rule_met(const _LpBootstrap *b, int B, double tolerance) {
+    for (int i = 0; i < b->entries; i++) {
+        double mean = b->summand_sum[i] / B, spread_mean = b->spread_sum[i] / B;
+        double r2 = (b->summand_squares[i] - B * mean * mean) / (B - 1);
+        double s2 = (b->spread_squares[i] - B * spread_mean * spread_mean) / (B - 1);
+        if (!(sqrt(fmax(r2, 0) / B) <= tolerance * sqrt(fmax(s2, 0)))) return 0;
+    }
+    return 1;
+}
+
+/*
+The bootstrap bias of the responses of a design whose blocks of first lags
+start at blocks[c] (count blocks), with y_t' in the rows of response, on the
+rows the convention chooses, and the shock matrix d. b_d goes into out[c],
+K x (hor + 1) x K, and the settings into *l, *B, *redrawn and *rule_met.
+Returns the status of the result types above.
+*/
+static inline int _lp_bootstrap_bias(Mat design, Mat response, int hor, const int *blocks, int count, LpRows rows, Mat d, Rng *rng,
+                                     LpBootstrapOptions options, Tensor *out, int *l, int *B, int *redrawn, int *rule_met) {
+    assert(options.tolerance > 0 && options.step >= 2 && options.max_draws >= options.step && options.max_redrawn >= 0
+           && "LpBootstrapOptions: tolerance > 0, step >= 2, max_draws >= step, max_redrawn >= 0");
+    assert(d.r == response.c && d.c == response.c && "lp bootstrap bias: d must be K x K");
+    _LpBootstrap b = _lp_bootstrap_new(design, response, hor, blocks, count, rows, d);
+    int status = b.status, length = 0, draws = 0, failed = 0, met = 0;
+    if (!status) {
+        length = _lp_bootstrap_block_length(&b);
+        while (!status && !met && draws < options.max_draws) {
+            for (int step = 0; step < options.step && !status; step++)
+                for (int i = 0; i < b.n_fits && !status; i++) status = _lp_bootstrap_draw(&b, i, rng, length, &failed, options.max_redrawn);
+            if (status) break;
+            draws += options.step;
+            met = _lp_bootstrap_rule_met(&b, draws, options.tolerance);
+        }
+    }
+    if (!status)
+        for (int c = 0; c < count; c++) {
+            out[c] = tensor_zeros(b.K, hor + 1, b.K);
+            for (int h = 1; h <= hor; h++)
+                for (int k = 0; k < b.K; k++)
+                    for (int j = 0; j < b.K; j++)
+                        TAT3(out[c], k, h, j) = (mreal)(b.summand_sum[(((size_t)c * hor + h - 1) * b.K + k) * b.K + j] / draws);
+        }
+    *l = length; *B = draws; *redrawn = failed; *rule_met = met;
+    _lp_bootstrap_free(&b);
+    return status;
+}
 /*
 b_d of lp_lin's responses on the series y (K x T, possibly a view) at spec,
 by the circular block bootstrap of y alone, with d held at the fit's,
@@ -364,15 +409,12 @@ rng is the stream every draw comes from, so a result is reproducible from its
 seed. Free with lp_lin_bootstrap_bias_free.
 */
 static inline LpLinBootstrapBias lp_lin_bootstrap_bias(Mat y, LpSpec spec, Mat d, Rng *rng, LpBootstrapOptions options) {
-    _lp_check_spec(&spec);
-    int K = spec.K, p = spec.lags_endog_lin;
-    assert(y.r == K && "lp_lin_bootstrap_bias: y must be K x T");
-    assert(_lp_check_length(y.c, p, 1 + K * p, spec.hor) && "lp_lin_bootstrap_bias: too few periods for the last horizon");
     LpLinBootstrapBias bias = {0};
-    if (!mat_all_finite(y) || !mat_all_finite(d)) {
+    if (!_lp_lin_data_is_finite(y, &spec) || !mat_all_finite(d)) {
         bias.status = -1;
         return bias;
     }
+    int p = spec.lags_endog_lin;
     Mat design = _var_design(y, p), response = _var_response(y, p);
     int blocks[1] = { 1 };
     bias.status = _lp_bootstrap_bias(design, response, spec.hor, blocks, 1, spec.rows, d, rng, options, &bias.irf_lin_bias,
@@ -389,18 +431,12 @@ lp_lin_bootstrap_bias otherwise; status -1 also when fz holds a NaN or an
 infinity on the sample's periods.
 */
 static inline LpNlBootstrapBias lp_nl_bootstrap_bias(Mat y, Mat fz, LpNlSpec spec, Mat d, Rng *rng, LpBootstrapOptions options) {
-    _lp_check_spec(&spec.lin);
-    int K = spec.lin.K, p = spec.lags_endog_nl, T = y.c;
-    int first = p > spec.lag_switching ? p : spec.lag_switching;
-    assert(p >= 1 && y.r == K && fz.r == T && fz.c == 1 && "lp_nl_bootstrap_bias: y is K x T and fz T x 1");
-    assert(_lp_check_length(T, first, 1 + 2 * K * p, spec.lin.hor) && "lp_nl_bootstrap_bias: too few periods for the last horizon");
     LpNlBootstrapBias bias = {0};
-    int finite = mat_all_finite(y) && mat_all_finite(d);
-    for (int t = first; t < T && finite; t++) finite = !MISNAN(AT(fz, t, 0)) && !MISINF(AT(fz, t, 0));
-    if (!finite) {
+    if (!_lp_nl_data_is_finite(y, fz, &spec) || !mat_all_finite(d)) {
         bias.status = -1;
         return bias;
     }
+    int K = spec.lin.K, p = spec.lags_endog_nl;
     Mat design, response;
     _lp_nl_design(y, fz, &spec, &design, &response);
     int blocks[2] = { 1, 1 + K * p };

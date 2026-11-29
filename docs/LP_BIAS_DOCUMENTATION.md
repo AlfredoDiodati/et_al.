@@ -103,6 +103,20 @@ Not tested: whether `b_d` is close to the true bias of a series, which needs a s
 
 These are wall times of the whole parallel region divided by the number of draws, so they include each series' fit, block length and setup; in a profile of the code before the speed changes of 2026-11-29 those took 1 to 5 per cent of the total. Common rows cost about a fifth of own rows because one draw serves all 15 horizons.
 
+## Structure
+
+The bootstrap is one internal workspace, `_LpBootstrap`, and a function per step: `_lp_bootstrap_new` fits every horizon's regression (one `OlsBootstrap` per horizon, or one for all on common rows), `_lp_bootstrap_block_length` chooses `l`, `_lp_bootstrap_draw` makes one draw of one fit, redrawing while `x' W x` has no Cholesky factor, and adds its summands to the running sums, `_lp_bootstrap_rule_met` applies the stopping rule, and `_lp_bootstrap_bias` runs them in that order. The workspace records, for each listed first-lag coefficient, its row in a draw's output (all of `beta* - beta_hat` on each horizon's own rows, only the listed rows on common rows), so the summand loop is the same for both row conventions.
+
+Review of 2026-11-29, against the code as first integrated. Every output of every public function of this header, `regression.h`'s resampled-row functions, `random/block_bootstrap.h` and the `lp/` functions it calls was compared byte for byte, at both precisions, in a build without `-ffast-math`, where equal bytes mean the same arithmetic in the same order; all were identical. In the default build the bootstrap estimates differ by up to `6.4e-15` of each series' largest entry, from where the compiler fuses multiply-adds and replaces divisions by reciprocals. `make bench-lp_bias_candidates` against the code before gave 0.95 to 1.03 in every pair, no change.
+
+- Changed: the single 120-line bootstrap function became the workspace and the five functions above, with locals instead of pointer outputs as counters, and the row of the draw's output looked up rather than chosen by a test inside the innermost loop.
+- Changed: `_lp_simulation_bias` checks each horizon's ranks in the loop that collects its views, with one exit.
+- Changed: `lp_lin_regressions` and `lp_lin_with_bands` build the VAR behind `d` from the horizon-1 regression through one helper, `_lp_var_from_horizon_one` (`lp/lp.h`); `lp_nl_regressions` and `lp_nl_bootstrap_bias` share their checks through `_lp_nl_data_is_finite`, the linear functions through `_lp_lin_data_is_finite`, and `_lp_shocks` (`lp/lp_nl.h`) chooses the common-rows sample itself instead of each caller, and no longer returns a value nobody read.
+- Changed: `politis_white_circular_block_length` fills its autocovariances up to the largest lag read with one counter, in place of an array of flags; `OlsBootstrap`'s solve scratch is sized for the `f` columns it holds rather than for `max(f, q)`.
+- Kept: four result types, one per estimate and model, so that each holds only fields that are data for it, named like the fits' responses.
+- Kept: `OlsBootstrap` computes `first_x` for every fit although only `ols_bootstrap_draw_rows` reads it; computing it there per drawn row would add `n f` operations to every row of every draw on common rows.
+- Kept: `ols_replication_bias` solves through `mat_chol` rather than the file's own scaled Cholesky loops; switching would remove a second factorization path but changes its output in the last bits, and in a float32 build would move the solve from float32 to double.
+
 ## Known limitations
 
 - `d` is held fixed, as Section 1 of the procedure takes it; the bias of `d`, and of the response through `d`, is not estimated.
