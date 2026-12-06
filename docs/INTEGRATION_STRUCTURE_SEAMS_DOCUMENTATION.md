@@ -62,15 +62,16 @@ written for it.
 
 ## `optimizer_swap.c` — is the Optimizer interface swappable where a model uses it
 
-`mlp_fit` takes an `OptimizerInit` and builds one `Optimizer` per trainable
-tensor, which is why `solver/optimizer.h` exists as a separate interface. Every
-call to `mlp_fit` in the repository passes `adam_optimizer_init`.
-`tests/correctness/test_optimizer.c` does build a second implementation, a
-stateless SGD, but only to step a bare `Mat` — it never reaches a model.
+`mlp_fit_with_optimizer` takes an `OptimizerInit` and builds one `Optimizer`
+per trainable tensor, which is why `solver/optimizer.h` exists as a separate
+interface; `mlp_fit` is that function with Adam, and every other MLP fit in the
+repository goes through it. `tests/correctness/test_optimizer.c` does build a
+second implementation, a stateless SGD, but only to step a bare `Mat` — it
+never reaches a model.
 
 The optimizer here is SGD with momentum, deliberately not a copy of the
 stateless one next door: momentum keeps a velocity buffer of the parameter's
-own shape, allocated in `init` from the `(r, c)` `mlp_fit` passes, carried
+own shape, allocated in `init` from the `(r, c)` the fit passes, carried
 across every step, and released exactly once in `free`. Those are the three
 things a stateless optimizer cannot check.
 

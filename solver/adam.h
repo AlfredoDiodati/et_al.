@@ -113,7 +113,7 @@ static inline void adam_step(AdamState *s, Mat param, Mat grad) {
 }
 
 /* --- Optimizer adapter: lets adam_step be used through the generic
-   solver/optimizer.h interface, e.g. by nn/mlp.h's mlp_fit(). --- */
+   solver/optimizer.h interface, e.g. by nn/mlp.h's mlp_fit. --- */
 
 typedef struct { mreal lr, beta1, beta2, eps; } AdamHyperparams;
 

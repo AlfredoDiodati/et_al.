@@ -38,7 +38,7 @@ Left in the models, because they are not about the distribution: the score, the 
 
 ## Lower priority
 
-- `nn/mlp.h:61`, `mlp_rand_uniform`: a uniform draw on `[-a, a)` for Glorot initialization. `dist/` has no uniform distribution. It is one line over `rng_uniform`.
+- `nn/mlp.h:62`, `mlp_rand_uniform`: a uniform draw on `[-a, a)` for Glorot initialization. `dist/` has no uniform distribution. It is one line over `rng_uniform`.
 - `tests/correctness/poly_correctness.c:28`, `rand_uniform`: a uniform draw built on libc `rand()`, with hidden global state, unlike every other test, which uses `Rng`. This is a randomness-convention issue rather than a `dist/` issue.
 
 ## Left where they are, and why

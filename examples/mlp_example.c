@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "nn/mlp.h"
-#include "solver/adam.h"
 
 int main(void) {
     /* XOR: 2 inputs, 1 output, 4 samples - one column per sample, the
@@ -19,15 +18,13 @@ int main(void) {
        for a regression-style linear output); here both are tanh. */
     int sizes[] = {2, 4, 1};
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_tanh };
-    MLPFitOptions opts = { .epochs = 3000, .seed = 1, .verbose = 500 }; /* print every 500 epochs */
-    AdamHyperparams ahp = { (mreal)0.05, (mreal)0.9, (mreal)0.999, (mreal)1e-8 };
+    MLPFitOptions opts = { .epochs = 3000, .seed = 1, .verbose = 500, .learning_rate = (mreal)0.05 }; /* print every 500 epochs */
 
     printf("network: %d -> %d -> %d, activation = tanh\n\n",
            sizes[0], sizes[1], sizes[2]);
 
     printf("training on XOR...\n");
-    MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error,
-                          adam_optimizer_init, &ahp, hp, opts);
+    MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error, hp, opts);
     printf("\nfinal mean loss after %d epochs: %g\n\n", fit.epochs_run, (double)fit.final_loss);
 
     Mat preds = mlp_forecast(&fit, train_X);

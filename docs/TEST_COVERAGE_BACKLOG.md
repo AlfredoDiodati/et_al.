@@ -50,11 +50,11 @@ where called out explicitly below.
 - [ ] `json_as_string` - `json.h:116` - never called; tests read `v->string`
       directly instead. Needs a known-output call on a parsed string value
       plus a fork/SIGABRT case on a non-string value.
-- [ ] `mlp_to_json` / `mlp_from_json` - `nn/mlp.h:119,148` - only reached
+- [ ] `mlp_to_json` / `mlp_from_json` - `nn/mlp.h:120,149` - only reached
       transitively via `mlp_save`/`mlp_load`; shape-mismatch asserts never
       triggered. Needs a hand-built tree checked for exact recovery, plus a
       fork/SIGABRT case for a shape mismatch.
-- [ ] `mlp_rand_uniform` - `nn/mlp.h:61` - no test checks its output
+- [ ] `mlp_rand_uniform` - `nn/mlp.h:62` - no test checks its output
       range/distribution, only used internally by `mlp_init`. Needs a
       fixed-seed draw of many samples, asserting every value in [-a,a) and
       mean near zero.
@@ -168,13 +168,13 @@ targets the function itself.
       risk (test_optimizer.c cross-checks the result bit-for-bit against
       direct `adam_step` over 200 iterations) but no test targets these two
       adapter functions by name.
-- [ ] `mlp_fit` - `nn/mlp.h:297` - only exercised via XOR (n=4) and an
+- [ ] `mlp_fit` - `nn/mlp.h:364` - only exercised via XOR (n=4) and an
       epoch-callback test; no isolated call with n=1 or a constant/
       degenerate target. The optimizer half of this gap is closed:
       `tests/integration/optimizer_swap.c` fits through a non-Adam
       implementation of the `Optimizer` interface and counts the instances
       created, their shapes, the steps taken and the frees.
-- [ ] `mlp_forecast` - `nn/mlp.h:366` - covered via the same XOR/save-load
+- [ ] `mlp_forecast` - `nn/mlp.h:378` - covered via the same XOR/save-load
       tests; no isolated single-sample/single-feature case (`mlp_forward`,
       which it wraps, does have one). It is now also driven from
       `tests/integration/pipeline_ownership.c` after its training data has

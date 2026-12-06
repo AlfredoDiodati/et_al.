@@ -1,6 +1,7 @@
 #pragma once
 #include "../ad.h"
 #include "../solver/optimizer.h"
+#include "../solver/adam.h"
 #include "../json.h"
 #include "../random/random.h"
 
@@ -21,12 +22,12 @@
      - orchestration: mlp_fit/mlp_forecast/mlp_fit_free train and predict,
        implementing this project's "Model fit/forecast API" convention
        (see README.md's Policies section) - the standard shape every
-       statistical/ML model header follows. Training inherently needs both
-       gradient production (ad.h) and consumption (an Optimizer, from
+       statistical/ML model header follows. Training needs both gradient
+       production (ad.h) and consumption (an Optimizer, from
        solver/optimizer.h), so this half of the file - and only this half -
-       is what pulls solver/ in as a dependency, reversing the previous rule
-       that nn headers never include optim headers, now that fit()
-       genuinely needs both concerns in one place.
+       pulls solver/ in. mlp_fit builds its own optimizer, Adam
+       (solver/adam.h); mlp_fit_with_optimizer takes any solver/optimizer.h
+       optimizer instead, for work whose subject is the choice of optimizer.
 
    Weight initialization uses Glorot (Xavier) uniform init:
 
@@ -263,18 +264,18 @@ typedef int (*MLPEpochCallback)(int epoch, mreal train_loss, const MLP *net, voi
    bit-for-bit identical initial weights regardless of what else is
    running concurrently, and different opts.seed values are the caller's
    independent streams. verbose: 0 = silent, N > 0 = print the mean
-   training loss every N epochs. on_epoch_end/callback_data: NULL/unused
-   by default - a partial or positional struct initializer (the existing
-   `{ epochs, seed, verbose }` triples throughout this codebase) leaves
-   trailing members zero-initialized in C, so every existing MLPFitOptions
-   literal keeps working unchanged; NULL means no hook and no early
-   stopping, mlp_fit's exact prior behavior. */
+   training loss every N epochs. on_epoch_end/callback_data: NULL means no
+   hook and no early stopping. learning_rate is Adam's step size in
+   mlp_fit and must be positive; Adam's other settings are the paper's
+   defaults (adam_hyperparams_default). mlp_fit_with_optimizer does not
+   read it, since its optimizer carries its own settings. */
 typedef struct {
     int epochs;
     unsigned seed;
     int verbose;
     MLPEpochCallback on_epoch_end;
     void *callback_data;
+    mreal learning_rate;
 } MLPFitOptions;
 
 /* The trained model plus fit diagnostics. Owns model's memory; free with
@@ -285,19 +286,15 @@ typedef struct {
     int epochs_run;
 } MLPFit;
 
-/* Trains an MLP. train_X is hp.sizes[0] x n, train_Y is
-   hp.sizes[hp.n_sizes-1] x n - one column per sample (mat_slice gives
-   zero-copy per-sample access, so this loops columns rather than needing a
-   batched forward pass, which ad.h does not support). criterion reduces a
-   (prediction, target) pair to a 1x1 loss (e.g. ad_squared_error).
-   solver_init/solver_hyperparams build one Optimizer per trainable tensor
-   (W[l] and b[l] each get their own, since stateful optimizers like Adam
-   keep independent per-parameter moment estimates) - this is what makes
-   the optimizer swappable independently of the model, per the project's
-   fit/forecast policy. Caller must mlp_fit_free() the result. */
-static inline MLPFit mlp_fit(Mat train_X, Mat train_Y, Criterion criterion,
-                              OptimizerInit solver_init, const void *solver_hyperparams,
-                              MLPHyperparams hp, MLPFitOptions opts) {
+/* mlp_fit with the optimizer given explicitly: solver_init/solver_hyperparams
+   build one Optimizer per trainable tensor (W[l] and b[l] each get their
+   own, since stateful optimizers like Adam keep independent per-parameter
+   moment estimates). For work whose subject is the choice of optimizer; a
+   script that only wants a trained network calls mlp_fit. Caller must
+   mlp_fit_free() the result. */
+static inline MLPFit mlp_fit_with_optimizer(Mat train_X, Mat train_Y, Criterion criterion,
+                                            OptimizerInit solver_init, const void *solver_hyperparams,
+                                            MLPHyperparams hp, MLPFitOptions opts) {
     assert(train_X.c == train_Y.c);                    /* same number of samples */
     assert(hp.sizes[0] == train_X.r);                   /* input dim matches data */
     assert(hp.sizes[hp.n_sizes - 1] == train_Y.r);       /* output dim matches data */
@@ -356,6 +353,20 @@ static inline MLPFit mlp_fit(Mat train_X, Mat train_Y, Criterion criterion,
     fit.final_loss = mean_loss;
     fit.epochs_run = epochs_run;
     return fit;
+}
+
+/* Trains an MLP by Adam at step size opts.learning_rate. train_X is
+   hp.sizes[0] x n, train_Y is hp.sizes[hp.n_sizes-1] x n - one column per
+   sample (mat_slice gives zero-copy per-sample access, so this loops
+   columns rather than needing a batched forward pass, which ad.h does not
+   support). criterion reduces a (prediction, target) pair to a 1x1 loss
+   (e.g. ad_squared_error). Caller must mlp_fit_free() the result. */
+static inline MLPFit mlp_fit(Mat train_X, Mat train_Y, Criterion criterion,
+                             MLPHyperparams hp, MLPFitOptions opts) {
+    assert(opts.learning_rate > 0 && "mlp_fit: learning_rate must be positive");
+    AdamHyperparams adam = adam_hyperparams_default();
+    adam.lr = opts.learning_rate;
+    return mlp_fit_with_optimizer(train_X, train_Y, criterion, adam_optimizer_init, &adam, hp, opts);
 }
 
 /* Predicts on test_X (fit->model.sizes[0] x n_test), one column per

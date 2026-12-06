@@ -41,7 +41,6 @@ Built at float64 with the statistical binaries, since it fits a qvarma.
 #include "../../frame/rdata.h"
 #include "../../stats.h"
 #include "../../nn/mlp.h"
-#include "../../solver/adam.h"
 #include "../../sd/qvarma.h"
 #include <string.h>
 
@@ -179,10 +178,8 @@ static void test_a_fit_outlives_its_training_data(void) {
 
     int sizes[3] = { 1, 4, 1 };
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_identity };
-    MLPFitOptions opts = { 30, 9u, 0, NULL, NULL };
-    AdamHyperparams ahp = adam_hyperparams_default();
-    MLPFit mlp = mlp_fit(train_X, train_Y, ad_squared_error,
-                         adam_optimizer_init, &ahp, hp, opts);
+    MLPFitOptions opts = { 30, 9u, 0, NULL, NULL, (mreal)0.001 };
+    MLPFit mlp = mlp_fit(train_X, train_Y, ad_squared_error, hp, opts);
 
     QvarmaParams start = qvarma_params_new(3, 1, 1, 1, 1, 1, 0, 0);
     Vec start_theta = mat_new(qvarma_n_theta(&start), 1);

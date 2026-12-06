@@ -33,7 +33,7 @@ Optimizer adam_optimizer_init(const void *hyperparams, int r, int c)  /* hyperpa
 
 ### `Optimizer` adapter
 
-`solver/optimizer.h` (see its own doc, `docs/OPTIMIZER_DOCUMENTATION.md`) defines a generic pluggable optimizer interface that a model's `fit()` (e.g. `nn/mlp.h`'s `mlp_fit`) uses without hardcoding which optimizer it is. `AdamHyperparams { mreal lr, beta1, beta2, eps; }` plus `adam_optimizer_init` is this file's adapter onto that interface: `adam_optimizer_init(&hp, r, c)` heap-allocates a fresh `AdamState` and returns an `Optimizer` whose `.step`/`.free` wrap `adam_step`/`adam_free`. `adam_hyperparams_default()` mirrors `adam_init_default`'s values. Direct `AdamState`/`adam_step` use (no interface) is unaffected and remains the simpler choice for a bespoke, non-`fit()` training loop.
+`solver/optimizer.h` (see its own doc, `docs/OPTIMIZER_DOCUMENTATION.md`) defines a generic pluggable optimizer interface that a model's training loop (e.g. `nn/mlp.h`'s `mlp_fit_with_optimizer`, which `mlp_fit` calls with Adam) uses without hardcoding which optimizer it is. `AdamHyperparams { mreal lr, beta1, beta2, eps; }` plus `adam_optimizer_init` is this file's adapter onto that interface: `adam_optimizer_init(&hp, r, c)` heap-allocates a fresh `AdamState` and returns an `Optimizer` whose `.step`/`.free` wrap `adam_step`/`adam_free`. `adam_hyperparams_default()` mirrors `adam_init_default`'s values. Direct `AdamState`/`adam_step` use (no interface) is unaffected and remains the simpler choice for a bespoke, non-`fit()` training loop.
 
 ## Memory ownership - an intentional exception
 

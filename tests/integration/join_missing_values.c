@@ -56,7 +56,6 @@ inference/unit_root.h.
 #include "../../inference/unit_root.h"
 #include "../../inference/mcs.h"
 #include "../../nn/mlp.h"
-#include "../../solver/adam.h"
 #include <sys/resource.h>
 #include <sys/wait.h>
 #include <signal.h>
@@ -343,10 +342,8 @@ static void test_a_fit_on_a_hole_reports_nothing_wrong(void) {
 
     int sizes[3] = { 1, 3, 1 };
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_identity };
-    MLPFitOptions opts = { 20, 5u, 0, NULL, NULL };
-    AdamHyperparams ahp = adam_hyperparams_default();
-    MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error,
-                         adam_optimizer_init, &ahp, hp, opts);
+    MLPFitOptions opts = { 20, 5u, 0, NULL, NULL, (mreal)0.001 };
+    MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error, hp, opts);
 
     CHECK(MISNAN(fit.final_loss), "the training loss is NaN, got %g", (double)fit.final_loss);
     CHECK(fit.epochs_run == 20,

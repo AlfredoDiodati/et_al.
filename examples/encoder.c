@@ -4,7 +4,6 @@
 #include "frame/frame.h"
 #include "stats.h"
 #include "nn/mlp.h"
-#include "solver/adam.h"
 #include "linalg/decomp.h"
 #include "linalg/mat.h"
 
@@ -161,12 +160,10 @@ int main(void) {
        variance: lr=0.001/1500 epochs is the smallest budget that avoids a
        dead unit and gets reconstruction R^2 (0.799) close to PCA's linear
        optimum (0.808), vs. lr=0.01/300's 0.587 with a fully dead unit. */
-    MLPFitOptions opts = { .epochs = 1500, .seed = 42, .verbose = 0 };
-    AdamHyperparams ahp = { (mreal)0.001, (mreal)0.9, (mreal)0.999, (mreal)1e-8 };
+    MLPFitOptions opts = { .epochs = 1500, .seed = 42, .verbose = 0, .learning_rate = (mreal)0.001 };
 
     Mat train_X = mat_T(z); /* d x n, one column per sample */
-    MLPFit fit = mlp_fit(train_X, train_X, ad_mean_squared_error,
-                          adam_optimizer_init, &ahp, hp, opts);
+    MLPFit fit = mlp_fit(train_X, train_X, ad_mean_squared_error, hp, opts);
 
     int bottleneck_layer = 1; /* net.W[1]/b[1]: K -> H, the middle layer */
     Mat codes = encode(&fit.model, train_X, bottleneck_layer);

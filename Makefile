@@ -1151,7 +1151,7 @@ tests/integration/join_missing_values: tests/integration/join_missing_values.c f
 tests/integration/distributed_simulation: tests/integration/distributed_simulation.c cluster/cluster.h $(UNIT_ROOT_DEPS)
 	$(CC) $(STAT_CFLAGS) -I. tests/integration/distributed_simulation.c $(LDLIBS) -o tests/integration/distributed_simulation
 
-tests/integration/optimizer_swap: tests/integration/optimizer_swap.c nn/mlp.h solver/optimizer.h ad.h json.h special.h random/random.h frame/frame.h linalg/solver.h linalg/decomp.h linalg/mat.h
+tests/integration/optimizer_swap: tests/integration/optimizer_swap.c nn/mlp.h solver/adam.h solver/optimizer.h ad.h json.h special.h random/random.h frame/frame.h linalg/solver.h linalg/decomp.h linalg/mat.h
 	$(CC) $(CFLAGS) -I. tests/integration/optimizer_swap.c $(LDLIBS) -o tests/integration/optimizer_swap
 
 tests/integration/pipeline_ownership: tests/integration/pipeline_ownership.c $(FRAME_TO_MODEL_DEPS) frame/join.h frame/sql.h frame/npy.h frame/rdata.h frame/gzip.h

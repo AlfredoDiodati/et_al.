@@ -1,21 +1,21 @@
 /*
 Is the Optimizer interface actually swappable where a model uses it.
 
-mlp_fit takes an OptimizerInit and builds one Optimizer per trainable tensor,
-which is the whole reason solver/optimizer.h exists as a separate interface
-rather than mlp.h calling adam_step directly. Every call to mlp_fit in this
-repository passes adam_optimizer_init. tests/correctness/test_optimizer.c does
-build a second implementation, a stateless SGD, but only to step a bare Mat -
-it never reaches a model. So everything mlp_fit assumes about the interface
-holds today because Adam happens to satisfy it, and no test would notice if it
-were assuming something narrower than the interface promises.
+mlp_fit_with_optimizer takes an OptimizerInit and builds one Optimizer per
+trainable tensor; mlp_fit is that function with Adam. Every other MLP fit in
+this repository goes through mlp_fit, so Adam. tests/correctness/test_optimizer.c
+does build a second implementation, a stateless SGD, but only to step a bare
+Mat - it never reaches a model. Without this file, everything the fit assumes
+about the interface would hold because Adam happens to satisfy it, and no test
+would notice if it were assuming something narrower than the interface
+promises.
 
 The optimizer here is SGD with momentum. It is deliberately not a copy of the
 stateless one next door: momentum has to keep a velocity buffer of the
-parameter's own shape, allocated in init from the (r, c) mlp_fit passes,
+parameter's own shape, allocated in init from the (r, c) the fit passes,
 carried across every step, and released exactly once in free. Those are the
 three things a stateless optimizer cannot check, and they are what breaks if
-mlp_fit ever calls init with the wrong shape, shares one instance between two
+the fit ever calls init with the wrong shape, shares one instance between two
 tensors, or frees an instance twice.
 
 What is checked:
@@ -49,7 +49,7 @@ typedef struct { mreal lr, momentum; } SgdMomentumHyperparams;
 typedef struct {
     mreal lr, momentum;
     /* the parameter's own shape, which is what makes this a real test of what
-       mlp_fit passes to init */
+       mlp_fit_with_optimizer passes to init */
     Mat velocity;
     int live;
 } SgdMomentumState;
@@ -107,7 +107,7 @@ static void reset_counters(void) {
 }
 
 static void test_a_second_optimizer_trains_a_model(void) {
-    puts("mlp_fit: an optimizer that is not Adam trains XOR to the same loss threshold the Adam test uses");
+    puts("mlp_fit_with_optimizer: an optimizer that is not Adam trains XOR to the same loss threshold the Adam test uses");
 
     reset_counters();
     Mat X, Y;
@@ -115,10 +115,10 @@ static void test_a_second_optimizer_trains_a_model(void) {
 
     int sizes[3] = { 2, 8, 1 };
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_tanh };
-    MLPFitOptions opts = { 4000, 42u, 0, NULL, NULL };
+    MLPFitOptions opts = { .epochs = 4000, .seed = 42u };
     SgdMomentumHyperparams shp = { (mreal)0.1, (mreal)0.9 };
 
-    MLPFit fit = mlp_fit(X, Y, ad_squared_error, sgd_momentum_init, &shp, hp, opts);
+    MLPFit fit = mlp_fit_with_optimizer(X, Y, ad_squared_error, sgd_momentum_init, &shp, hp, opts);
 
     CHECK(fit.final_loss < (mreal)0.01,
           "XOR must be learned, got a final loss of %g", (double)fit.final_loss);
@@ -140,7 +140,7 @@ static void test_a_second_optimizer_trains_a_model(void) {
    vectors, so four. The shape counter catches an init handed the wrong
    dimensions, which a stateless optimizer would swallow silently. */
 static void test_one_instance_per_tensor_created_and_released(void) {
-    puts("mlp_fit: one optimizer instance per trainable tensor, each built at that tensor's shape and freed exactly once");
+    puts("mlp_fit_with_optimizer: one optimizer instance per trainable tensor, each built at that tensor's shape and freed exactly once");
 
     reset_counters();
     Mat X, Y;
@@ -148,10 +148,10 @@ static void test_one_instance_per_tensor_created_and_released(void) {
 
     int sizes[4] = { 2, 5, 3, 1 };
     MLPHyperparams hp = { 4, sizes, ad_tanh, ad_tanh };
-    MLPFitOptions opts = { 25, 3u, 0, NULL, NULL };
+    MLPFitOptions opts = { .epochs = 25, .seed = 3u };
     SgdMomentumHyperparams shp = { (mreal)0.05, (mreal)0.9 };
 
-    MLPFit fit = mlp_fit(X, Y, ad_squared_error, sgd_momentum_init, &shp, hp, opts);
+    MLPFit fit = mlp_fit_with_optimizer(X, Y, ad_squared_error, sgd_momentum_init, &shp, hp, opts);
 
     int layers = 3; /* sizes has four entries, so three weight/bias pairs */
     CHECK(g_inits == 2 * layers,
@@ -170,26 +170,26 @@ static void test_one_instance_per_tensor_created_and_released(void) {
     mat_free(X); mat_free(Y);
 }
 
-/* Momentum has to survive from one step to the next. If mlp_fit rebuilt the
+/* Momentum has to survive from one step to the next. If mlp_fit_with_optimizer rebuilt the
    optimizer per epoch, or shared one instance across tensors, the velocity
    buffer would not accumulate and the run would be indistinguishable from
    plain SGD at the same learning rate. */
 static void test_the_state_persists_across_steps(void) {
-    puts("mlp_fit: the optimizer's own state carries across epochs - momentum at 0.9 and at 0 do not land in the same place");
+    puts("mlp_fit_with_optimizer: the optimizer's own state carries across epochs - momentum at 0.9 and at 0 do not land in the same place");
 
     Mat X, Y;
     build_xor(&X, &Y);
     int sizes[3] = { 2, 8, 1 };
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_tanh };
-    MLPFitOptions opts = { 300, 11u, 0, NULL, NULL };
+    MLPFitOptions opts = { .epochs = 300, .seed = 11u };
 
     reset_counters();
     SgdMomentumHyperparams with = { (mreal)0.05, (mreal)0.9 };
-    MLPFit fit_with = mlp_fit(X, Y, ad_squared_error, sgd_momentum_init, &with, hp, opts);
+    MLPFit fit_with = mlp_fit_with_optimizer(X, Y, ad_squared_error, sgd_momentum_init, &with, hp, opts);
 
     reset_counters();
     SgdMomentumHyperparams without = { (mreal)0.05, (mreal)0 };
-    MLPFit fit_without = mlp_fit(X, Y, ad_squared_error, sgd_momentum_init, &without, hp, opts);
+    MLPFit fit_without = mlp_fit_with_optimizer(X, Y, ad_squared_error, sgd_momentum_init, &without, hp, opts);
 
     CHECK(fit_with.final_loss != fit_without.final_loss,
           "a persistent velocity must change the run, got the same loss %g both ways",
@@ -211,9 +211,9 @@ static void test_the_fitted_model_survives_a_round_trip(void) {
     build_xor(&X, &Y);
     int sizes[3] = { 2, 8, 1 };
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_tanh };
-    MLPFitOptions opts = { 2000, 42u, 0, NULL, NULL };
+    MLPFitOptions opts = { .epochs = 2000, .seed = 42u };
     SgdMomentumHyperparams shp = { (mreal)0.1, (mreal)0.9 };
-    MLPFit fit = mlp_fit(X, Y, ad_squared_error, sgd_momentum_init, &shp, hp, opts);
+    MLPFit fit = mlp_fit_with_optimizer(X, Y, ad_squared_error, sgd_momentum_init, &shp, hp, opts);
 
     frame_mkdir_p("out");
     const char *path = "out/optimizer_swap_model.json";

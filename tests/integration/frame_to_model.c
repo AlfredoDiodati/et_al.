@@ -32,7 +32,6 @@ critical values at float32.
 #include "../../inference/mcs.h"
 #include "../../sd/qvarma.h"
 #include "../../nn/mlp.h"
-#include "../../solver/adam.h"
 
 #define DATASET "examples/datasets/us_real.csv"
 
@@ -289,13 +288,10 @@ static void test_mlp_trains_the_same_on_a_view(const DataFrame *frame) {
 
     int sizes[3] = { 2, 4, 1 };
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_identity };
-    MLPFitOptions opts = { 40, 7u, 0, NULL, NULL };
-    AdamHyperparams ahp = adam_hyperparams_default();
+    MLPFitOptions opts = { 40, 7u, 0, NULL, NULL, (mreal)0.001 };
 
-    MLPFit on_view = mlp_fit(train_X, train_Y, ad_squared_error,
-                             adam_optimizer_init, &ahp, hp, opts);
-    MLPFit on_copy = mlp_fit(flat_X, train_Y, ad_squared_error,
-                             adam_optimizer_init, &ahp, hp, opts);
+    MLPFit on_view = mlp_fit(train_X, train_Y, ad_squared_error, hp, opts);
+    MLPFit on_copy = mlp_fit(flat_X, train_Y, ad_squared_error, hp, opts);
     CHECK_CLOSE(on_view.final_loss, on_copy.final_loss, TOL, "mlp final loss");
 
     Mat predicted_view = mlp_forecast(&on_view, train_X);

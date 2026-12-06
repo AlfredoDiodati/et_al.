@@ -1,5 +1,4 @@
 #include "../../nn/mlp.h"
-#include "../../solver/adam.h"
 #include <stdio.h>
 #include <sys/stat.h>
 
@@ -198,11 +197,9 @@ static void test_fit_forecast_xor(void) {
 
     int sizes[] = {2, 4, 1};
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_tanh };
-    MLPFitOptions opts = { .epochs = 3000, .seed = 1, .verbose = 0 };
-    AdamHyperparams ahp = { (mreal)0.05, (mreal)0.9, (mreal)0.999, (mreal)1e-8 };
+    MLPFitOptions opts = { .epochs = 3000, .seed = 1, .verbose = 0, .learning_rate = (mreal)0.05 };
 
-    MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error,
-                          adam_optimizer_init, &ahp, hp, opts);
+    MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error, hp, opts);
 
     Mat preds = mlp_forecast(&fit, train_X);
     for (int k = 0; k < 4; k++) {
@@ -245,14 +242,12 @@ static void test_fit_epoch_callback(void) {
     Mat train_Y = mat_lit(1, 4, -1.f, 1.f, 1.f, -1.f);
     int sizes[] = {2, 4, 1};
     MLPHyperparams hp = { 3, sizes, ad_tanh, ad_tanh };
-    AdamHyperparams ahp = { (mreal)0.05, (mreal)0.9, (mreal)0.999, (mreal)1e-8 };
 
     /* never stops: called once per epoch, exactly opts.epochs times */
     {
         CallbackState cs = { 0, -1, 0, 1000000 }; /* stop_at never reached within 5 epochs */
-        MLPFitOptions opts = { 5, 1, 0, record_and_maybe_stop, &cs };
-        MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error,
-                             adam_optimizer_init, &ahp, hp, opts);
+        MLPFitOptions opts = { 5, 1, 0, record_and_maybe_stop, &cs, (mreal)0.05 };
+        MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error, hp, opts);
         assert(fit.epochs_run == 5);
         assert(cs.calls == 5);
         assert(cs.last_epoch == 4);
@@ -263,9 +258,8 @@ static void test_fit_epoch_callback(void) {
     /* stops at epoch index 9 (the 10th epoch), well before opts.epochs=3000 */
     {
         CallbackState cs = { 0, -1, 0, 9 };
-        MLPFitOptions opts = { 3000, 1, 0, record_and_maybe_stop, &cs };
-        MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error,
-                             adam_optimizer_init, &ahp, hp, opts);
+        MLPFitOptions opts = { 3000, 1, 0, record_and_maybe_stop, &cs, (mreal)0.05 };
+        MLPFit fit = mlp_fit(train_X, train_Y, ad_squared_error, hp, opts);
         assert(fit.epochs_run == 10); /* epochs 0..9 ran, then the callback said stop */
         assert(cs.calls == 10);
         assert(cs.last_epoch == 9);
