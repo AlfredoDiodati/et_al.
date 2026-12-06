@@ -2,14 +2,14 @@
 
 ## Overview
 
-**Installation tier:** model (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — exposes the fit/forecast API, requires the core tier to be installed first (`make install-model`, or `pkg-config`'s `et_al.-model` which `Requires: et_al.-core`).
+**Installation tier:** model (see `docs/CONTRIBUTING.md`) — exposes the fit/forecast API, requires the core tier to be installed first (`make install-model`, or `pkg-config`'s `et_al.-model` which `Requires: et_al.-core`).
 
 `nn/mlp.h` implements a fully connected feedforward MLP: general architecture, arbitrary depth and per-layer width chosen at runtime via a plain size array, with pluggable hidden and output activations. It is the first file in `nn/`, the layer for network architectures - one file per architecture, mirroring `dist/`'s and `solver/`'s one-file-per-concept pattern.
 
 The file has two halves:
 
 - **Structure** - `mlp_init`/`mlp_forward`/`mlp_free` define the network, initialize its weights, and run its forward pass through `ad.h`'s tape, so gradients come for free via `tape_backward()`. Fully decoupled from `solver/` - a forward pass needs no optimizer.
-- **Orchestration** - `mlp_fit`/`mlp_forecast`/`mlp_fit_free` train and predict, implementing the supervised half of this project's **Model fitting API** (see `docs/CONTRIBUTING.md`'s Models section and `docs/IMPLEMENTING_A_MODEL.md`) - the shape every model header trained on paired inputs and targets follows; the likelihood-fitted models in `sd/` follow the other half, stated in the same policy. This half is what pulls `solver/optimizer.h` in as a dependency: training genuinely needs both gradient production (`ad.h`) and consumption (an `Optimizer`) in one place, which is why this file - unlike before - now includes `solver/`.
+- **Orchestration** - `mlp_fit`/`mlp_forecast`/`mlp_fit_free` train and predict, implementing the supervised half of this project's **Model fitting API** (see `docs/IMPLEMENTING_A_MODEL.md`) - the shape every model header trained on paired inputs and targets follows; the likelihood-fitted models in `sd/` follow the other half, stated in the same policy. This half is what pulls `solver/optimizer.h` in as a dependency: training genuinely needs both gradient production (`ad.h`) and consumption (an `Optimizer`) in one place, which is why this file - unlike before - now includes `solver/`.
 
 Weight initialization uses Glorot (Xavier) uniform init:
 

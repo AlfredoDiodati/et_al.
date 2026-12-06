@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a data-querying concern, same tier as `frame/csv.h`/`frame/txt.h`/`frame/npy.h`, not a model.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a data-querying concern, same tier as `frame/csv.h`/`frame/txt.h`/`frame/npy.h`, not a model.
 
 `frame/sql.h` runs literal SQL text against a single `DataFrame` (see `frame/frame.h`/`docs/FRAME_DOCUMENTATION.md`): `df_sql(&df, "SELECT country, gdp / population AS gdp_per_capita FROM df WHERE gdp > 1000")`. This is real SQL syntax, not a C expression-builder API — the design goal is a query surface anyone who already knows SQL can use immediately, and a grammar that can grow toward `JOIN`s and subqueries later without a rewrite.
 
@@ -111,7 +111,7 @@ A NaN in an `ORDER BY` key is defined to sort last (ascending) — matching pand
 
 ## Threading, and why OpenMP is optional here
 
-The `WHERE` comparison kernel and both `GROUP BY` paths (group construction, and aggregation into per-thread accumulators) are parallelized with OpenMP above a row-count threshold. OpenMP is **not** a dependency of this project: the only ones allowed are OpenBLAS and what ships with GCC (see `docs/CONTRIBUTING.md`, Dependencies). It is used when the compiler was invoked with `-fopenmp` and stubbed out when it was not.
+The `WHERE` comparison kernel and both `GROUP BY` paths (group construction, and aggregation into per-thread accumulators) are parallelized with OpenMP above a row-count threshold. OpenMP is **not** a dependency of this project: the only ones allowed are OpenBLAS and what ships with GCC (see `docs/CONTRIBUTING.md`). It is used when the compiler was invoked with `-fopenmp` and stubbed out when it was not.
 
 Whether that flag is present is not something this project controls, and assuming it is has broken the build once. `pkg-config --cflags openblas` returns `-fopenmp` when OpenBLAS was itself built against OpenMP and returns nothing when it was built against pthreads; Debian ships both under the same package name. So every OpenMP entry point the file uses is stubbed behind `#ifdef _OPENMP` to the values OpenMP itself defines outside a parallel region — `omp_get_max_threads()` to 1, `omp_get_thread_num()` to 0, `omp_get_num_threads()` to 1. The parallel sections are written as count-then-scatter keyed on the thread index, so one thread reporting index zero collapses them to a single serial pass over the whole range, computing the same answer more slowly.
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a data-loading concern, not a model.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a data-loading concern, not a model.
 
 `frame/npy.h` reads and writes NumPy `.npy` files as a `DataFrame` (see `frame/frame.h`/`docs/FRAME_DOCUMENTATION.md`). `.npy` (NEP 1) is a short ASCII header (dtype, shape, byte order) followed by the raw array bytes, uncompressed — a genuinely simple binary format, unlike Arrow/Feather (Flatbuffers-encoded metadata). Needs only `frame/frame.h`. Its sibling `.npz` (a zip of `.npy` files, one per named array) is `frame/npz.h` — see `docs/NPZ_DOCUMENTATION.md`; this file used to rule it out on the ground that it reintroduces the deflate-decompression problem that ruled out Parquet, which stopped being true once `frame/gzip.h` existed. The interop this enables goes both ways: clean/prepare data in Python (numpy/pandas), `np.save()` a numeric array, load it here with no re-parsing of text (a straight `memcpy` once the header is validated) — or process/produce data here and `np.load()` it in Python, which is why `df_write_npy` replicates numpy's real 64-byte header-alignment convention exactly (verified against actual `numpy.load()`, not just against this file's own reader — see Testing below), not just whatever this file's own reader happens to accept.
 

@@ -2,13 +2,13 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
+**Installation tier:** core (see `docs/CONTRIBUTING.md`).
 
 `cluster/cluster.h` runs an embarrassingly parallel map across a few machines on one local network: a batch of independent tasks goes in, one result column per task comes out, and no task is ever handed to more than one machine. It exists for the case where a single PC's cores are already saturated by whatever parallelizes work inside that PC, and the next unit of speedup is another PC on the same wifi or LAN.
 
 It is deliberately narrow. It coordinates *between* machines and does nothing *inside* one: it creates no threads, starts no thread pool, and makes no decision about how a machine uses its own cores. Whatever already spreads work across the cores of one PC keeps doing exactly that, one level below this file.
 
-The only dependency is libc. Sockets, `poll`, and `fork` all resolve to `libc.so.6` on glibc, so nothing here adds a link flag or a package, and the check `docs/CONTRIBUTING.md`'s Dependencies section prescribes (`nm --undefined-only`, then confirm the answer is libc or OpenBLAS) passes unchanged.
+The only dependency is libc. Sockets, `poll`, and `fork` all resolve to `libc.so.6` on glibc, so nothing here adds a link flag or a package, and the check `docs/CONTRIBUTING.md` prescribes (`nm --undefined-only`, then confirm the answer is libc or OpenBLAS) passes unchanged.
 
 ## Quickstart
 

@@ -2,13 +2,13 @@
 
 ## Project overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
+**Installation tier:** core (see `docs/CONTRIBUTING.md`).
 
 A pure C (C11), single-header matrix library targeting econometrics research, built for the performance class of JAX/NumPy/numba without needing a Python runtime, pandas, or matplotlib. The design goals are:
 - Simple, readable API similar in spirit to numpy/R (function-call style - C does not support operator overloading)
 - Zero-copy views via stride-based slicing and reshaping
 - Performance via OpenBLAS: `mat_mul`, dot/norm, and (in `linalg/decomp.h`/`linalg/solver.h`) all factorizations and solves reach OpenBLAS through `linalg/factor.h`, which is written against CBLAS alone; the rest of the library (element-wise ops, reductions, views) uses compiler-driven SIMD (auto-vectorization) the same way it always has
-- Exactly one external dependency: OpenBLAS. See [Dependencies](CONTRIBUTING.md#dependencies) in `docs/CONTRIBUTING.md` for the reasoning and the dependency/precision boundary
+- Exactly one external dependency: OpenBLAS. See `docs/CONTRIBUTING.md` for the reasoning and the dependency/precision boundary
 
 ## File structure
 
@@ -79,7 +79,7 @@ Dispatch is a small set of macros near the top of `linalg/mat.h` (`MBLAS(fn)` ->
 
 ### `MISNAN`/`MISINF` - NaN/infinity detection that survives `-ffast-math`
 
-Same dispatch pattern (`MISNAN(x)`/`MISINF(x)` resolve to `mat_isnan_f32`/`mat_isinf_f32` or the `f64` versions depending on `-DMAT_DOUBLE`), but for a different reason than the others: this project's own default `CFLAGS` includes `-ffast-math` (`-ffinite-math-only`), under which `isnan()`, `isinf()`, `__builtin_isnan()`, and `__builtin_isinf()` were all verified directly to silently return false on an actual NaN/Inf value - the compiler assumes neither can occur and folds the check accordingly. `MISNAN`/`MISINF` sidestep this entirely: `memcpy` the value's bits into a `uint32_t`/`uint64_t` and inspect the IEEE754 exponent/mantissa fields directly, with no floating-point comparison or libm call for `-ffinite-math-only` to have any purchase on. `mat_max`/`mat_min` use `MISNAN` internally for exactly this reason (return `NAN` if any element is NaN); `tests/correctness/test_mat.c`'s `test_nan_propagation_under_fast_math` proves this holds under the project's actual default build, not just `test-special`'s separate non-fast-math target. Use `MISNAN`/`MISINF`, not the four functions named above, in any new code that needs to detect NaN/Inf - see `docs/CONTRIBUTING.md`, Memory and numerical conventions.
+Same dispatch pattern (`MISNAN(x)`/`MISINF(x)` resolve to `mat_isnan_f32`/`mat_isinf_f32` or the `f64` versions depending on `-DMAT_DOUBLE`), but for a different reason than the others: this project's own default `CFLAGS` includes `-ffast-math` (`-ffinite-math-only`), under which `isnan()`, `isinf()`, `__builtin_isnan()`, and `__builtin_isinf()` were all verified directly to silently return false on an actual NaN/Inf value - the compiler assumes neither can occur and folds the check accordingly. `MISNAN`/`MISINF` sidestep this entirely: `memcpy` the value's bits into a `uint32_t`/`uint64_t` and inspect the IEEE754 exponent/mantissa fields directly, with no floating-point comparison or libm call for `-ffinite-math-only` to have any purchase on. `mat_max`/`mat_min` use `MISNAN` internally for exactly this reason (return `NAN` if any element is NaN); `tests/correctness/test_mat.c`'s `test_nan_propagation_under_fast_math` proves this holds under the project's actual default build, not just `test-special`'s separate non-fast-math target. Use `MISNAN`/`MISINF`, not the four functions named above, in any new code that needs to detect NaN/Inf - see `docs/CONTRIBUTING.md`.
 
 ## Ownership and memory model
 
@@ -413,7 +413,7 @@ Every element-wise function checks `stride == c` first. If the matrix is contigu
 ### Matrix multiply
 `mat_gemm` is the one entry point for a matrix product in this library, and the only place that decides how one is computed. It is `cblas_?gemm`'s interface with the layout argument dropped, since every matrix here is row-major, and `transa`/`transb` as plain 0/1 flags. `mat_mul` allocates the output with `mat_new` and calls it; `ad.h`'s `ad_matmul` calls it three times, once forward and twice for the adjoint, accumulating into the gradient buffers with `beta = 1`. `C` must not alias `A` or `B`, the same restriction `cblas_?gemm` carries.
 
-Above the thresholds below the call goes to OpenBLAS with `CblasRowMajor` and `lda`/`ldb`/`ldc` as given, so strided views pass through without a copy, and all cache blocking, register tiling and SIMD micro-kernel selection is OpenBLAS's - this project does not attempt to match it with hand-written C. See `docs/CONTRIBUTING.md`'s Dependencies section for why.
+Above the thresholds below the call goes to OpenBLAS with `CblasRowMajor` and `lda`/`ldb`/`ldc` as given, so strided views pass through without a copy, and all cache blocking, register tiling and SIMD micro-kernel selection is OpenBLAS's - this project does not attempt to match it with hand-written C. See `docs/CONTRIBUTING.md` for why.
 
 Below them the product is three nested loops in this file, and that is not a contradiction of the pitfall but the size at which it stops applying. A 5x5 by 5x1 product is 50 floating point operations and cost 153 ns through OpenBLAS, which is 0.33 GFLOP/s: the dispatch, not the arithmetic, was the whole cost. It gets worse under concurrency, because OpenBLAS keeps one buffer table per process: four threads issuing that same call each paid 1375 ns, which is what made an OpenMP loop over independent model fits slower than a serial one. The loop shares nothing and scales with the cores.
 

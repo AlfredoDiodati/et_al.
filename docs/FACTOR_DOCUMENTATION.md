@@ -1384,7 +1384,7 @@ The trailing update at each step is a rank-one update of at most `kl` by
 than by `n`. At the bandwidth of 2 a natural cubic spline produces, that is
 an eight-multiplication update; a `cblas_?ger` call around it would cost
 more than the arithmetic inside it. `_getf2_base` writes out its inner loops
-for the same reason, and `docs/CONTRIBUTING.md`'s Dependencies section is the
+for the same reason, and `docs/CONTRIBUTING.md` is the
 policy: OpenBLAS gets the operations it has kernels for *at a size worth
 calling it at*. No new BLAS symbol enters the dependency audit through this
 group — the kernels are plain C.

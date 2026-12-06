@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a data-loading concern, not a model.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a data-loading concern, not a model.
 
 `frame/txt.h` reads and writes a whitespace/tab-separated text file as a `DataFrame` (see `frame/frame.h`/`docs/FRAME_DOCUMENTATION.md`) — the scope of `numpy.loadtxt`/`numpy.savetxt`: a raw numeric matrix dump, one row per line, no quoting. Deliberately simpler than `frame/csv.h`: real files of this kind essentially never have quoted fields, so there is nothing to gain from reusing `csv.h`'s quote-aware tokenizer here. Needs only `frame/frame.h`.
 

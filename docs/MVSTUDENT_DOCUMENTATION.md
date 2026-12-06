@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as the other `dist/` files.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as the other `dist/` files.
 
 `dist/mv/student.h` implements the multivariate Student t distribution: pdf, log-pdf, and the log-pdf's derivatives with respect to the mean vector, the scale matrix, and the degrees of freedom. It is the second file in `dist/mv/` and follows `dist/mv/gauss.h`'s conventions throughout — same data layout, same Cholesky-based computation shared across all observations, same function shape (`mvstudent_pdf`, `mvstudent_logpdf`, `mvstudent_dlogpdf_loc`, `mvstudent_dlogpdf_cov`) — extended with the degrees-of-freedom parameter `nu` and its own score function `mvstudent_dlogpdf_nu`, built on `special.h`'s digamma. It reuses `mv/gauss.h`'s `mvgauss_check`/`mvgauss_diff_t` helpers, which that file now explicitly shares (`docs/CONTRIBUTING.md`'s rule that a shared helper belongs in the lower of the two headers; `mv/gauss.h` is the lower since this file includes it for the Gaussian-limit delegation anyway).
 

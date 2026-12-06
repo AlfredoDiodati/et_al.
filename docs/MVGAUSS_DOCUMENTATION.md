@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as `dist/gauss.h`.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as `dist/gauss.h`.
 
 `dist/mv/gauss.h` implements the multivariate Gaussian (normal) distribution: pdf, log-pdf, and the log-pdf's derivatives with respect to the mean vector and the covariance matrix. For an observation that is a whole matrix rather than a vector, and therefore carries one covariance per axis, see `dist/mv/matgauss.h` and `docs/MATGAUSS_DOCUMENTATION.md`. It is the first file in `dist/mv/`, the subfolder of `dist/` for multivariate distributions — distributions whose density couples the components of a vector-valued observation, as opposed to the element-wise scalar distributions of `dist/` itself (`dist/gauss.h`). The split is not cosmetic: the two kinds of file sit at different layers. An element-wise distribution needs only `linalg/mat.h`; a multivariate one needs a matrix factorization (here, the Cholesky of the covariance for the Mahalanobis quadratic form and the log-determinant), so `dist/mv/` files include `linalg/decomp.h`. This is exactly the future `dist/gauss.h`'s doc anticipated ("a multivariate Gaussian would need them"), now concrete.
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a general-purpose sampling design, the analogue of R's `lhs` package or `scipy.stats.qmc.LatinHypercube`.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a general-purpose sampling design, the analogue of R's `lhs` package or `scipy.stats.qmc.LatinHypercube`.
 
 `random/lhs.h` builds space-filling designs over a box: the sampling scheme a simulation study reaches for when it has to cover a parameter space with a fixed, affordable number of configurations. It lives in `random/` beside `random/random.h`, the base file it draws its permutation and its within-stratum jitter from, and sits above `linalg/mat.h`, since a design comes back as a `Mat`. Nothing calls back into it.
 

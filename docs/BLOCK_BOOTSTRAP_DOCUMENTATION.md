@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`). A resampling scheme and a rule for its one parameter, with no model in either, the analogue of `arch.bootstrap.CircularBlockBootstrap` and `arch.bootstrap.optimal_block_length`.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`). A resampling scheme and a rule for its one parameter, with no model in either, the analogue of `arch.bootstrap.CircularBlockBootstrap` and `arch.bootstrap.optimal_block_length`.
 
 `random/block_bootstrap.h` draws the indices of one circular block bootstrap sample of a dependent series, and chooses the block length by the rule of Politis and White. It lives in `random/` beside `random/random.h`, whose `rng_below` draws the block starts, and `random/lhs.h`: like a Latin hypercube it is a sampling scheme over indices whose draws are dependent by construction, not a probability law of a random vector, so it is not a `dist/` file. It sits above `stats.h`, through which it reads a series in either orientation. `lp/lp_bias.h` is its caller.
 

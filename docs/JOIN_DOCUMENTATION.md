@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a data-wrangling primitive over `DataFrame`, with no fitting procedure, the same tier as `frame/frame.h`/`frame/sql.h`.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a data-wrangling primitive over `DataFrame`, with no fitting procedure, the same tier as `frame/frame.h`/`frame/sql.h`.
 
 `frame/join.h` joins two `DataFrame`s on one shared column name: `df_join(left, right, on, how)`. The algorithm - build a hash table over one side's key column once, probe it with every row of the other side, and for `JOIN_FULL` track which build-side rows a probe ever matched so the ones that never did can be appended afterward - is ported from real Polars source (`crates/polars-ops/src/frame/join/hash_join/single_keys_inner.rs`, `single_keys_left.rs`, `single_keys_outer.rs`, tag `py-1.38.1`), the same porting standard `frame/sql.h`'s `WHERE`/`GROUP BY` already follow for their own Polars-derived pieces. Above `JOIN_PARALLEL_MIN_N` combined rows, the build is additionally partitioned and both the build and the probe run multithreaded via OpenMP - see the Multithreading section below; this is also ported from Polars' actual technique in that same source. What is *not* ported is Polars' build-side-size heuristic (it builds over whichever relation is smaller, swapping the output tuple order back after) - `df_join` always builds over `right` regardless of which side is bigger - a pure performance concern left for future work (see Known limitations).
 
@@ -35,7 +35,7 @@ Columns: every column of `left`, in order, then every column of `right` **except
 
 Row order: every `left` row in its original order (fanning out to one output row per matching `right` row when the key repeats on `right`, and to zero rows for `JOIN_INNER` on no match), followed - for `JOIN_FULL` only - by every `right` row that never matched anything, in `right`'s original order.
 
-A cell whose source row doesn't exist becomes NaN for a numeric column or `"NA"` for a string one. Numeric NaN-as-missing is new: `docs/FRAME_DOCUMENTATION.md`'s "A note on missing values" flagged it as a reasonable future enhancement once `MISNAN` existed to detect it reliably under `-ffast-math`, but no loader had used it - `JOIN_LEFT`/`JOIN_FULL` is the first caller with no alternative, since some output rows genuinely have no source row on one side. Check for it with `MISNAN`, never `==`/`isnan()` (see `docs/CONTRIBUTING.md`, Memory and numerical conventions).
+A cell whose source row doesn't exist becomes NaN for a numeric column or `"NA"` for a string one. Numeric NaN-as-missing is new: `docs/FRAME_DOCUMENTATION.md`'s "A note on missing values" flagged it as a reasonable future enhancement once `MISNAN` existed to detect it reliably under `-ffast-math`, but no loader had used it - `JOIN_LEFT`/`JOIN_FULL` is the first caller with no alternative, since some output rows genuinely have no source row on one side. Check for it with `MISNAN`, never `==`/`isnan()` (see `docs/CONTRIBUTING.md`).
 
 ## Key matching
 

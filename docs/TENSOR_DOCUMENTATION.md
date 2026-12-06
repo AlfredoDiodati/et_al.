@@ -2,7 +2,7 @@
 
 ## Project overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
+**Installation tier:** core (see `docs/CONTRIBUTING.md`).
 
 A dense n-dimensional array of `mreal`, row-major, carrying one stride per axis. It exists because a dependent variable that is a *matrix* at each time point has nowhere to live in a two-dimensional type: stacking `T` matrices of `K x K` needs a rank-3 object, and slicing period `t` back out of it needs to cost nothing.
 
@@ -109,7 +109,7 @@ Two decisions inside are worth knowing:
 
 **A view is handed to gemm as it stands wherever it can be.** Row-major gemm needs one of the two matrix axes to be unit-stride; if it is the *first*, that is a transpose flag rather than a repack. So a stack of matrices multiplied by the transpose of another stack costs no copy at all. Only a view satisfying neither - a broadcast matrix axis, a slice with a step - goes through scratch, and that scratch is allocated once outside the batch loop, not per product.
 
-**The batch loop takes threads only below the BLAS crossover.** Above it the work is inside OpenBLAS, which keeps one buffer table per process and slows sharply when several threads call it at once: this project measured 153 ns for one 5x5 by 5x1 product against 1375 ns for the same product issued from four threads (`docs/CONTRIBUTING.md`, Dependencies). Below the crossover the arithmetic is `mat_gemm`'s own loop, which shares nothing, so the batch is split. Which side of the crossover a product is on is asked of `linalg/mat.h`'s `_mat_gemm_runs_loop`, the same function `mat_gemm` dispatches on, so the batch is threaded exactly when every product in it runs as the loop. A separate copy of the rule here once lacked the tall matrix-vector clause (`MAT_GEMM_THIN`), and a batch of 64 products of `m x 8` by `8 x 1` at `m = 1000` ran 11x slower than it does now (float64, 16 threads, 12 alternating pairs in each order).
+**The batch loop takes threads only below the BLAS crossover.** Above it the work is inside OpenBLAS, which keeps one buffer table per process and slows sharply when several threads call it at once: this project measured 153 ns for one 5x5 by 5x1 product against 1375 ns for the same product issued from four threads (`docs/CONTRIBUTING.md`). Below the crossover the arithmetic is `mat_gemm`'s own loop, which shares nothing, so the batch is split. Which side of the crossover a product is on is asked of `linalg/mat.h`'s `_mat_gemm_runs_loop`, the same function `mat_gemm` dispatches on, so the batch is threaded exactly when every product in it runs as the loop. A separate copy of the rule here once lacked the tall matrix-vector clause (`MAT_GEMM_THIN`), and a batch of 64 products of `m x 8` by `8 x 1` at `m = 1000` ran 11x slower than it does now (float64, 16 threads, 12 alternating pairs in each order).
 
 ## einsum reaches gemm, which is the point of it
 

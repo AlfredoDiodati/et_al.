@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a general-purpose serialization utility, not tied to any model.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a general-purpose serialization utility, not tied to any model.
 
 `json.h` implements a minimal JSON value tree: parse text/a file into it, build one programmatically, write it back out. It lives at the repository root as a standalone file (matching `ad.h`'s "core, general-purpose tool" placement), not under `frame/`, because its actual use case is different from `frame/`'s loaders: saving/loading **parameters** (hyperparameters, fit diagnostics, config), not bulk tabular data. A `DataFrame` never appears in this file's API and this file never appears in `frame/frame.h`'s.
 

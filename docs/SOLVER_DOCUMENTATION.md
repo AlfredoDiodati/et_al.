@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
+**Installation tier:** core (see `docs/CONTRIBUTING.md`).
 
 `linalg/solver.h` implements the ways a caller actually wants to use the factorizations in `linalg/decomp.h`: solving a square linear system (generally, exploiting symmetry, or reusing an existing factorization), and solving an overdetermined one in the least-squares sense (assuming full column rank, or robust to rank deficiency). It includes `linalg/decomp.h` (and transitively `linalg/mat.h`); `linalg/decomp.h` never includes this file. Same `mreal` dual-precision style as `linalg/mat.h`/`linalg/decomp.h` - see `docs/MATRIX_DOCUMENTATION.md`'s Precision section.
 

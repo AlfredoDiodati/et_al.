@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a general-purpose optimizer usable independently of any model, per its own MLE integration test fitting `dist/gauss.h`'s parameters with no model architecture involved.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a general-purpose optimizer usable independently of any model, per its own MLE integration test fitting `dist/gauss.h`'s parameters with no model architecture involved.
 
 `solver/adam.h` implements Adam, a first-order gradient-based stochastic optimizer with per-parameter adaptive learning rates derived from running estimates of the first and second moments of the gradient. It is the first file in `solver/`, the layer for gradient-based optimization algorithms - one file per algorithm, following the same organizational pattern `dist/` established for distributions.
 
@@ -14,7 +14,7 @@ This file implements Algorithm 1 of that paper exactly, with no modifications (n
 
 ## Where this fits
 
-`solver/adam.h` needs `linalg/mat.h` and `optimizer.h` (both in/adjacent to `solver/`) - it operates on plain `Mat` gradients, however they were produced. It does not depend on `ad.h` or `dist/`, and neither of those depends on it: all three sit above the `linalg/mat.h`/`linalg/decomp.h`/`linalg/solver.h` core independently (see `docs/CONTRIBUTING.md`, Where code goes). This is a deliberate design choice, not an oversight - an optimizer's job is to consume a gradient and decide how to step; it should not need to know or care whether that gradient came from a hand-derived analytical formula (`dist/gauss.h`'s `gauss_dlogpdf_loc`, say) or from `ad.h`'s tape-based backward pass. `tests/correctness/test_adam.c`'s MLE integration test demonstrates the former; using `ad.h` to produce the gradient instead would require no changes to this file at all. `optimizer.h` is the one exception to "just `linalg/mat.h`": it supplies the `Optimizer` type this file's adapter (below) returns, so a model's `fit()` can accept Adam without hardcoding it.
+`solver/adam.h` needs `linalg/mat.h` and `optimizer.h` (both in/adjacent to `solver/`) - it operates on plain `Mat` gradients, however they were produced. It does not depend on `ad.h` or `dist/`, and neither of those depends on it: all three sit above the `linalg/mat.h`/`linalg/decomp.h`/`linalg/solver.h` core independently (see `docs/CONTRIBUTING.md`). This is a deliberate design choice, not an oversight - an optimizer's job is to consume a gradient and decide how to step; it should not need to know or care whether that gradient came from a hand-derived analytical formula (`dist/gauss.h`'s `gauss_dlogpdf_loc`, say) or from `ad.h`'s tape-based backward pass. `tests/correctness/test_adam.c`'s MLE integration test demonstrates the former; using `ad.h` to produce the gradient instead would require no changes to this file at all. `optimizer.h` is the one exception to "just `linalg/mat.h`": it supplies the `Optimizer` type this file's adapter (below) returns, so a model's `fit()` can accept Adam without hardcoding it.
 
 ## API reference
 

@@ -46,7 +46,7 @@ What does not belong here:
 - Anything testing one header's own contract, however many headers the file
   happens to include to set up its input.
 - Timing. `tests/performance/` answers that question, and mixing the two
-  obscures both; see `docs/CONTRIBUTING.md`, Tests.
+  obscures both; see `docs/CONTRIBUTING.md`.
 - A module's adversarial and boundary cases. Those are the correctness suite's
   job and duplicating them here means two places to update.
 

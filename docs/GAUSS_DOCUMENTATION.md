@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, the same reasoning that keeps `dist/` general-purpose-statistics rather than model-tier.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, the same reasoning that keeps `dist/` general-purpose-statistics rather than model-tier.
 
 `dist/gauss.h` implements the univariate Gaussian (normal) distribution: pdf, log-pdf, and the log-pdf's derivatives with respect to location and scale. It is the first file in `dist/`, the layer above `linalg/solver.h` for probability distributions - one file per distribution, each named after and prefixed with the distribution's own short name (`gauss_*` here). It includes `linalg/mat.h` only; it does not need `linalg/decomp.h`/`linalg/solver.h` since the univariate case has no matrix factorization in it. The multivariate Gaussian, which does need them (Cholesky of the covariance matrix, a triangular solve for the quadratic form), lives in `dist/mv/gauss.h` — see `docs/MVGAUSS_DOCUMENTATION.md`.
 

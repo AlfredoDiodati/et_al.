@@ -37,6 +37,8 @@ Designing the public functions. Each public function takes as arguments what it 
     simulate(&fit.model, covariates, fit.last_state, n_paths, &rng);
     simulate(&truth, covariates, chosen_start, n_paths, &rng);
 
+Data enter `fit` and `forecast` as a plain `Mat`, never a `DataFrame`; loading and selecting the data happen before the fit.
+
 A caller never allocates a buffer, copies part of one result into the shape another function expects, or reads a result's internal fields to connect two public functions. If a script has to do any of that, the API is missing an argument or a field, and the fix belongs in the model file, not in every script that uses it.
 
 The example shows whether this holds. An example calls only public functions. If writing it requires reimplementing something the model already does, such as writing out the model's equations to generate its data, then a function is missing or takes the wrong arguments, and the API changes rather than the example working around it. A correctness test is different: it may write the equations out on purpose, as a check that does not depend on the code it tests.

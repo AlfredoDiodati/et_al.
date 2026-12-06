@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a general-purpose optimizer, usable on any smooth objective, with no model in it.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — a general-purpose optimizer, usable on any smooth objective, with no model in it.
 
 `solver/lbfgs.h` minimises a smooth function of a flat parameter vector. It is the second member of `solver/` after `solver/adam.h`, and the two are for different jobs rather than being interchangeable implementations of one interface.
 

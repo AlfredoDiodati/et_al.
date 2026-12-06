@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** model (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — it exposes a fitting procedure, which is what separates the model tier from `dist/`'s densities.
+**Installation tier:** model (see `docs/CONTRIBUTING.md`) — it exposes a fitting procedure, which is what separates the model tier from `dist/`'s densities.
 
 A `K`-variable score-driven mean model under a Student-t shock, with no co-integration structure and no lag search:
 

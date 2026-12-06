@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as `dist/gauss.h`.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as `dist/gauss.h`.
 
 `dist/student.h` implements the univariate Student's t distribution in location-scale form: pdf, log-pdf, and the log-pdf's derivatives with respect to location, scale, and the degrees of freedom. It is the second element-wise distribution file in `dist/`, and follows the four-function shape `dist/gauss.h` established (`student_pdf`, `student_logpdf`, `student_dlogpdf_loc`, `student_dlogpdf_scale`) with two extensions: every function takes a fourth broadcast input `nu`, the degrees-of-freedom (shape) parameter, which has no Gaussian counterpart — and that parameter gets its own score function, `student_dlogpdf_nu`, built on `special.h`'s digamma (the one dependency this file has beyond `dist/gauss.h`).
 

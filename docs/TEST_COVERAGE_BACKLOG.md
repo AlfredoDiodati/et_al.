@@ -19,7 +19,7 @@ no Adam state touched. Partly, not fully - an integration test drives a
 function through a real caller, which is not the same as the direct
 known-output call this file asks for, so none of the three boxes is checked.
 
-Coverage bar, from `docs/CONTRIBUTING.md`'s Tests section: every function
+Coverage bar, from `docs/CONTRIBUTING.md`: every function
 needs at minimum a known-output case or invariant check, a view/strided-input
 case, and one adversarial input. "Test the public API, not `static inline`
 internals" - internal (`_`-prefixed) helpers are out of scope here except

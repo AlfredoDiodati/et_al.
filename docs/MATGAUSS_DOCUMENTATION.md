@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) - pdf/log-pdf/derivatives/sampling only, no fitting procedure, same reasoning as `dist/gauss.h` and `dist/mv/gauss.h`.
+**Installation tier:** core (see `docs/CONTRIBUTING.md`) - pdf/log-pdf/derivatives/sampling only, no fitting procedure, same reasoning as `dist/gauss.h` and `dist/mv/gauss.h`.
 
 `dist/mv/matgauss.h` implements the matrix normal (matrix-variate Gaussian) distribution: pdf, log-pdf, the log-pdf's derivatives with respect to the mean matrix and each of the two covariance matrices, and a sampler. It is the third file in `dist/mv/`, after `gauss.h` and `student.h`, and includes `gauss.h` for the shared `MVGAUSS_HALF_LOG_2PI` constant, the same direction `student.h` already takes.
 
