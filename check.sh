@@ -57,8 +57,7 @@ SUITES="poly_correctness spline_design_correctness spline_basis_correctness spli
 
 # tests/integration/ answers a different question from tests/correctness/: not
 # "is this module correct" but "does the hand-off between two of them hold".
-# Each of these binaries includes headers from at least two directories. See
-# README.md's "Testing and benchmarking" for the split.
+# Each of these binaries includes headers from at least two directories.
 INTEGRATION="basis_to_regression frame_to_model frame_to_tensor tensor_to_optimizer join_missing_values distributed_simulation optimizer_swap pipeline_ownership npz_to_statistics header_composition header_composition_f32"
 
 # Build output belongs on disk, never in the index: a tracked binary is
@@ -111,10 +110,10 @@ same_suites_as_make_test() {
 
 run "same_suites_as_make_test" same_suites_as_make_test
 
-# Every file a run creates stays inside the repository, under out/ (README's
-# "Where files are written"). This lists the tracked sources that name /tmp, a
+# Every file a run creates stays inside the repository, under out/.
+# This lists the tracked sources that name /tmp, a
 # home directory, or a temporary directory the system chooses. Prose files are
-# skipped since the README states the rule using those same words.
+# skipped since the documentation states the rule using those same words.
 paths_outside_repo() {
     local found
     found=$(git grep -nIE '/tmp\b|/home/|\$HOME|~/|gettempdir|TemporaryDirectory\(\)|mkdtemp|mkstemp|tmpnam|tmpfile\(|tempdir\(\)|tempfile\(' \

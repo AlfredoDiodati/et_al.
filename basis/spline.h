@@ -66,13 +66,12 @@
      convention, which is what makes the resulting columns R's columns
      and not merely a basis for the same space - see _ns_reflector.
    - Sparse output, R's sparse = TRUE, has no counterpart: this project
-     has no sparse storage. See README's pitfall on adding a different
-     storage strategy to a layer built around a narrower one.
+     has no sparse storage, and sparse storage would be a separate layer.
    - A missing value in x, in a knot vector or in an interpolated series
      is a contract violation (assert) rather than something dropped and
      re-inserted as R does. Everything here either sorts or returns a
      verdict about position, and a NaN passes every comparison a sort
-     makes - see README's pitfall on holes in a sample.
+     makes.
    - R's warnings become either the silent adjustment R makes alongside
      the warning (interior knots that coincide with a boundary knot are
      shoved inside, as in bs()) or an assert where R stops.

@@ -5,8 +5,8 @@
    parallel GROUP BY path is (see that file's own comment on why: the
    compiler defines _OPENMP only when actually invoked with -fopenmp,
    which this project's build picks up from OpenBLAS's own pkg-config
-   metadata on some systems but not others - see README's Dependencies
-   section). The three wrapper functions below are named join_omp_*
+   metadata on some systems but not others).
+   The three wrapper functions below are named join_omp_*
    rather than reusing sql.h's own omp_get_max_threads/omp_get_thread_num
    stub names: both headers are #pragma once but are still two distinct
    translation-unit-visible static definitions if a program ever

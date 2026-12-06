@@ -619,7 +619,7 @@ static void assert_join_tuples_equal_as_sets(JoinTuples a, JoinTuples b) {
    (join_key_eq doesn't care), so no assertion on join output would
    ever fail from this - the bug only ever showed up as the parallel
    path taking 60x longer than the serial one on realistic data.
-   Per README's "do not mix correctness tests and speed tests" pitfall,
+   Since correctness tests and speed tests are kept apart,
    the fix belongs here as a check on the actual MECHANISM, not as a
    wall-clock assertion in this file (a timing threshold in a
    correctness test is exactly the kind of environment-dependent
@@ -688,8 +688,8 @@ static void assert_partition_formula_balanced(const DataFrame *df, const char *o
    rows regardless of which partition a key lands in (join_key_eq
    doesn't care), so no assertion on join OUTPUT would ever fail from
    this - the bug only ever showed up as the parallel path taking 60x
-   longer than the serial one on realistic data. Per README's "do not
-   mix correctness tests and speed tests" pitfall, the fix belongs here
+   longer than the serial one on realistic data. Since correctness and
+   speed tests are kept apart, the fix belongs here
    as a check on the actual MECHANISM (partition balance), not as a
    wall-clock assertion in this file - the wall-clock improvement
    itself is verified in tests/performance/bench_join_compare.py and

@@ -575,8 +575,8 @@ static void test_observation_quadform(void) {
 
 /* A factor is usable when its whole diagonal is positive and finite, and the
    strict lower triangle plays no part. The non-finite entries are stored
-   through a volatile and read back through one, per README's pitfall on
-   -ffast-math keeping a NaN. */
+   through a volatile and read back through one, since
+   -ffast-math can otherwise turn the stored NaN into a finite value. */
 static void test_chol_factor_is_usable(void) {
     mreal l[9] = { 1, 0, 0, -3, 2, 0, 5, 7, 0.5f };
     assert(mvgauss_chol_factor_is_usable(3, l));

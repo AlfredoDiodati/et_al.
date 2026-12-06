@@ -5,8 +5,8 @@
 /* Reader for R's binary serialization format - the format behind both
    .RData (a saved workspace, produced by save()) and .rds (a single
    saved object, produced by saveRDS()), documented in the "R Internals"
-   manual's "Serialization Formats" chapter. Core tier (see README's
-   "Installation tiers" policy): a data-loading primitive, sitting next
+   manual's "Serialization Formats" chapter. Core tier:
+   a data-loading primitive, sitting next
    to frame/csv.h and frame/npy.h, needing frame/frame.h for DataFrame
    plus the project's own frame/gzip.h (save() gzip-compresses by default, and
    this project's dependency policy rules out zlib - see frame/gzip.h's own

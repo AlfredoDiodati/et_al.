@@ -27,7 +27,7 @@
    selects it with frame/sql.h first.
 
    Neither test fits anything, so neither is a model in the sense of the
-   README's fit/forecast API; they are statistics of forecasts somebody
+   fit/forecast API; they are statistics of forecasts somebody
    else already produced, which is why this is a core-tier header.
 
    The MCS answers "which models can I not distinguish from the best
@@ -126,8 +126,8 @@
      square root is taken. Two models with identical losses give a
      differential that is exactly zero at every observation, and 0/0
      would put a NaN into a maximum; this project cannot test for that
-     NaN afterwards, since it builds with -ffast-math (see the README
-     pitfall on isnan), so the degenerate case is prevented instead of
+     NaN afterwards, since it builds with -ffast-math,
+     so the degenerate case is prevented instead of
      detected. The floored t-statistic is 0, and since the bootstrap
      statistic is then also 0 and the comparison is strict, every round
      of a set of identical models has p-value 0, and every model but the
@@ -381,7 +381,7 @@ static inline double mcs_tstat(const double *restrict s, int n, int hac_lag,
    max |t| over the pairs for MCS_TR, max t over the models for
    MCS_TMAX. Started at -DBL_MAX rather than -INFINITY because this
    project builds with -ffast-math, under which the compiler may assume
-   no infinity is ever produced or compared (see the README pitfall). */
+   no infinity is ever produced or compared. */
 static inline double mcs_reduce(const double *restrict t, int k_count, MCSStat stat) {
     double best = -DBL_MAX;
     for (int k = 0; k < k_count; k++) {
@@ -446,9 +446,7 @@ static inline MCSOptions mcs_options_default(void) {
 /* The truncation lag a run will actually use: opt.hac_lag when it is
    nonnegative, block_length - 1 otherwise, clamped to at most T-1.
    Public, and called by mcs() itself rather than duplicated inside it,
-   so a report of a run and the run cannot disagree about the lag - the
-   README's "do not let a piece of bookkeeping state drift out of sync
-   with what a function actually computed", applied before it can.
+   so a report of a run and the run cannot disagree about the lag.
    Derived whatever the variance is, so that switching to a HAC variant
    does not also change what the lag means. */
 static inline int mcs_effective_hac_lag(const DataFrame *losses, MCSOptions opt) {

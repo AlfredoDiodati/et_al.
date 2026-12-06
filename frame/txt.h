@@ -3,8 +3,8 @@
 
 /* Plain-text loader for DataFrame: whitespace/tab-separated values, one
    row per line, no quoting - the scope of numpy.loadtxt, a raw numeric
-   matrix dump rather than general tabular data. Core tier (see README's
-   "Installation tiers" policy), needing only frame/frame.h. Deliberately
+   matrix dump rather than general tabular data. Core tier,
+   needing only frame/frame.h. Deliberately
    simpler than frame/csv.h: real .txt data of this kind essentially never
    has quoted fields, so there is nothing to gain from reusing csv.h's
    quote-aware tokenizer here - only frame_rows_to_dataframe (in

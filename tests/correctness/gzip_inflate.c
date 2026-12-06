@@ -369,9 +369,8 @@ static void test_malformed_input_aborts(void) {
 }
 
 /* --- STRESS=1: fixed-seed randomized fuzzing, same technique
-   tests/correctness/test_sql.c's df_sql_try fuzzing uses (see README's
-   Testing requirements: "use randomized/fuzz inputs heavily, but fix the
-   seed... bias them toward fragile regions") - adapted for a crashing
+   tests/correctness/test_sql.c's df_sql_try fuzzing uses, with inputs
+   biased toward fragile regions - adapted for a crashing
    (assert-on-failure) API rather than a non-crashing one: there is no
    verdict to check, only the property that gzip_inflate on adversarial
    bytes must never do anything other than decompress successfully or

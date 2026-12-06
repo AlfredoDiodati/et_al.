@@ -24,7 +24,7 @@
    parent and must not be freed. A view is not marked as one - as with Mat,
    which of the two you hold is a property of the call that produced it.
 
-   NaN follows the rule stated in README.md's pitfall on holes in a sample:
+   NaN follows the library's rule for holes in a sample:
    the accumulating operations here (the element-wise ops, sum, mean, prod)
    let a NaN reach the answer, and the comparing ones (max, min, argmax,
    argmin) propagate it explicitly, since a comparison against NaN is false
@@ -1315,8 +1315,7 @@ static inline void _tensor_gemm_2d(Tensor a, Tensor b, mreal *out, int ldc,
    crossover the work is inside OpenBLAS, which keeps one buffer table per
    process and slows down sharply when several threads call it at once -
    measured in this project already, at 153 ns for one 5x5 by 5x1 product
-   against 1375 ns for the same product issued from four threads (see
-   README.md design principle 3). */
+   against 1375 ns for the same product issued from four threads. */
 static inline Tensor tensor_matmul(Tensor a, Tensor b) {
     assert(a.ndim >= 1 && b.ndim >= 1);
     int a_promoted = 0, b_promoted = 0;

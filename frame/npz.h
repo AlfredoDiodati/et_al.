@@ -9,7 +9,7 @@
    string columns and row labels rather than only a bare matrix.
    frame/npy.h can carry none of the three: .npy is one anonymous array.
 
-   Core tier (see README's "Installation tiers" policy), above frame/npy.h
+   Core tier, above frame/npy.h
    (whose header parsing and writing it reuses) and frame/gzip.h (whose DEFLATE
    decoder reads a compressed member and whose encoder writes one). docs/NPY_DOCUMENTATION.md used to
    rule .npz out on the ground that it "reintroduces the deflate-

@@ -2,7 +2,7 @@
 
 Every other suite under tests/correctness/ runs without Python, and this
 one deliberately does not join make test for that reason - numpy is a
-development-tier dependency (see README's Installation tiers), and the
+development-tier dependency, and the
 shipped suite has to build and pass with OpenBLAS and a C compiler alone.
 What test_npz.c can do instead is embed archives numpy produced once, and
 that is what it does. The gap this file closes is that an embedded

@@ -25,9 +25,9 @@
    delegates to the matching mvgauss_* function - no arithmetic is ever
    performed on the infinite value itself.
 
-   Reuses mv/gauss.h's mvgauss_check/mvgauss_diff_t helpers - per
-   README.md's "a shared helper belongs in the lower of the two headers"
-   rule, mv/gauss.h being the lower since this file includes it for the
+   Reuses mv/gauss.h's mvgauss_check/mvgauss_diff_t helpers, which belong
+   in the lower of the two headers:
+   mv/gauss.h is the lower since this file includes it for the
    Gaussian-limit delegation anyway. */
 
 #define MVSTUDENT_LOG_PI 1.1447298858494001741434273513531

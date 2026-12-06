@@ -56,7 +56,7 @@ static const double unit_roundoff = sizeof(mreal) == sizeof(double) ? 1.11022302
 
 /* What a window's mean is: finite, or which non-finite value. Carried as a
    flag rather than as a NaN or an infinity in the reference value, since
-   under -ffast-math isnan and isinf report false on both (README, Pitfalls). */
+   under -ffast-math isnan and isinf report false on both. */
 enum { FINITE, IS_NAN, POSITIVE_INFINITY, NEGATIVE_INFINITY };
 
 /* The reference mean at position t of a series x[0..n) read with stride, its

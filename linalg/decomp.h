@@ -447,8 +447,7 @@ static inline mreal mat_det(Mat a) {
    compute a full inverse, faster than n separate solves. a must be
    nonsingular. Caller must mat_free().
 
-   Per this project's stated pitfall (see README.md, "Do not make matrix
-   inversion the primary linear algebra operation"), prefer vec_solve or
+   Prefer vec_solve or
    mat_lstsq for solving a system - reach for mat_inv only when the
    inverse itself is the object of interest, e.g. reporting (X^T*X)^-1 as
    a coefficient variance-covariance matrix. */

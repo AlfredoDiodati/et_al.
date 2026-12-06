@@ -153,8 +153,8 @@ static inline void *tape_alloc(Tape *t, size_t bytes) {
    ad_huber_error, and ad_logcosh_error follow it - see each one's own comment
    for why ad_huber_error alone does not literally match this typedef).
    Both typedefs live here, not in nn/mlp.h (their first consumer), because they
-   are plain Tape/Node-level concepts any future model header needs - per
-   README's "Model fit/forecast API" policy, a model header must not have
+   are plain Tape/Node-level concepts any future model header needs -
+   a model header must not have
    to include another, unrelated model header just to get these. */
 typedef Node *(*Activation)(Tape *t, Node *x);
 typedef Node *(*Criterion)(Tape *t, Node *pred, Node *target);
@@ -1121,8 +1121,8 @@ static inline void tape_backward(Tape *t, Node *output) {
    into a parent with a flat loop rather than through two sets of strides.
 
    Why here rather than in a file of its own: this is reverse-mode automatic
-   differentiation, which is what ad.h is, and README.md's "Adding files and
-   headers" says a header that duplicates an existing one's role merges into
+   differentiation, which is what ad.h is, and a header that duplicates
+   an existing one's role merges into
    it - the same call that put eigendecomposition in linalg/decomp.h. The
    documentation is split instead, in docs/AD_TENSOR_DOCUMENTATION.md.
 

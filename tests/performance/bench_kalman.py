@@ -36,7 +36,7 @@ loadings, theta a fixed draw of 0.3 standard normals. Rows:
   _filter_light_vec, value only.
 
 A whole fit of the dynamic factor model is not timed here: ss/ is model tier,
-which README.md's benchmarking policy compares only between versions of this
+which is compared only between versions of this
 package, since a fit's time against another package's is set by the two
 optimizers' settings as much as by either implementation.
 

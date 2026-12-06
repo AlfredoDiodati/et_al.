@@ -12,8 +12,8 @@ static void write_file(const char *path, const char *content) {
 }
 
 /* --- STRESS=1: fixed-seed randomized write/read round-trip fuzzing, same
-   technique as tests/correctness/test_json.c and test_csv.c (see README's
-   Testing requirements) - applied here to df_write_txt/df_read_txt. --- */
+   technique as tests/correctness/test_json.c and test_csv.c
+   - applied here to df_write_txt/df_read_txt. --- */
 
 static int df_numeric_equal(const DataFrame *a, const DataFrame *b) {
     if (a->r != b->r || a->n_cols != b->n_cols) return 0;

@@ -9,8 +9,8 @@ __pycache__/
 
 # compiled test binaries: one per tests/correctness/test_<noun>.c source.
 # Pattern-based (not one line per binary) so a new test_<noun> added later
-# is automatically ignored - see README's "every new .h gets a test file"
-# policy, which means this list grows with every new header.
+# is automatically ignored, since every new header gets a test file and
+# this list would otherwise grow with every new header.
 tests/correctness/test_*
 !tests/correctness/*.c
 
@@ -42,7 +42,7 @@ tests/correctness/rank_rule_consistency
 tests/correctness/mv_density_dispatch
 
 # the statistical test and model suites, named for the question they answer
-# rather than the file they test - see README's "Adding files and headers".
+# rather than the file they test.
 # Pattern-based on the question suffix, so a new <subject>_correctness.c
 # added later is ignored automatically.
 tests/correctness/*_correctness
@@ -143,3 +143,6 @@ _temp/
 .claude/
 .claude-tmp/
 .DS_Store
+
+# written by check.sh on every run
+test_report.txt

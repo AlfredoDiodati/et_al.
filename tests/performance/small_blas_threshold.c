@@ -31,8 +31,8 @@ the same 5x5 by 5x1 gemm that cost 153 ns alone cost 1375 ns when four threads
 issued it, which is what makes an OpenMP loop over independent model fits
 slower than a serial one. The loop shares nothing, so it scales with the cores.
 
-Both columns are the machine at full capacity, as README's performance policy
-requires. The serial column is one caller, outside any parallel region, with
+Both columns are the machine at full capacity, as every timing here is.
+The serial column is one caller, outside any parallel region, with
 OpenBLAS at its own default thread count, which is what a serial program
 calling BLAS gets. The concurrent
 column is one caller per hardware thread, counted at run time, with OpenBLAS at

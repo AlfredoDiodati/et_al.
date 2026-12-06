@@ -1,8 +1,8 @@
 #pragma once
 #include "frame.h"
 
-/* CSV loader for DataFrame. Core tier (see README's "Installation tiers"
-   policy) - just another data-loading concern above frame/frame.h, needing
+/* CSV loader for DataFrame. Core tier -
+   just another data-loading concern above frame/frame.h, needing
    only it. Honors RFC4180 quoting (a field wrapped in "..." may contain
    the delimiter or a newline literally, "" inside one is an escaped
    double-quote) - real econometrics CSVs routinely have quoted string

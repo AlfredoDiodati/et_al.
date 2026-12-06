@@ -3,8 +3,8 @@
 
 int main(void) {
     /* XOR: 2 inputs, 1 output, 4 samples - one column per sample, the
-       Model fit/forecast API's data layout (see README.md's Policies
-       section). Not linearly separable, so it genuinely exercises the
+       Model fit/forecast API's data layout.
+       Not linearly separable, so it genuinely exercises the
        hidden layer and nonlinearity, not just a linear fit a single layer
        could also solve. */
     Mat train_X = mat_lit(2, 4,

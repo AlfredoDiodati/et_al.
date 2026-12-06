@@ -22,7 +22,7 @@
    subject; this file never includes inference/mcs.h and knows nothing
    about MCSResult. What it knows is in tests/performance/mcs_arm.h.
 
-   Timing protocol, from README.md's "Making existing code faster": the
+   Timing protocol: the
    two arms alternate within each round, A B B A on odd rounds and B A A B
    on even ones, so a case's two orderings are both measured, each arm
    takes each position equally often, and a machine warming up over the

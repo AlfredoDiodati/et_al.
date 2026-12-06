@@ -17,7 +17,7 @@
    the difference between the two is the cost of the boundary rather than
    of the algorithm.
 
-   R is a development-tier dependency (see README's Installation tiers),
+   R is a development-tier dependency,
    so this is not part of bench.sh, which drives the Python comparison
    suites. Run it with make bench-basis. */
 

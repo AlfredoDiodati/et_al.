@@ -1,5 +1,5 @@
-"""List every line of a tracked file that breaks README's "Code, comment and
-documentation style" policy, written to out/style_audit_report.txt.
+"""List every line of a tracked file that breaks the repository's code, comment and
+documentation style rules, written to out/style_audit_report.txt.
 
 Run from anywhere: python3 scripts/style_audit.py
 
@@ -346,7 +346,7 @@ def main():
             checked["source"] += 1
 
     out = []
-    out.append("Style audit against README's \"Code, comment and documentation style\" policy.")
+    out.append("Style audit against the code, comment and documentation style rules.")
     out.append(f"Files checked: {checked['source']} source files (.c .h .py .R .sh Makefile), {checked['Markdown']} Markdown files, all tracked by git, _temp/ excluded.")
     out.append("exact: every line listed breaks the rule. candidate: a listed word or phrase matched; a person decides.")
     out.append("Not checked: comments that restate their line, numbers given without their setup, names that differ from the paper's.")

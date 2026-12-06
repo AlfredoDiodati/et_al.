@@ -8,8 +8,8 @@ BLAS_LIBS   := $(shell pkg-config --libs openblas 2>/dev/null || echo -lopenblas
 # Every path guarded by it computes the same answers either way (make test
 # builds and runs tests/correctness/test_tensor both with and without), so
 # this is a speed flag rather than a behavioural one. OpenMP is inside the
-# "whatever ships with GCC" half of the dependency policy - see README's
-# Dependencies - and a build that removes this flag still compiles and still
+# "whatever ships with GCC" half of the dependency policy,
+# and a build that removes this flag still compiles and still
 # passes, just on one thread.
 OPENMP_CFLAGS ?= -fopenmp
 
@@ -30,8 +30,7 @@ LDLIBS  = -lm $(BLAS_LIBS)
 # LAPACKE routine it replaced, which need both arms in one binary to time
 # and cross-check them on identical data. Those targets are kept out of
 # `test` and `bench.sh` so the suite builds against OpenBLAS alone; run
-# them by hand on a machine with liblapacke-dev installed. See README.md's
-# "Dependencies" section.
+# them by hand on a machine with liblapacke-dev installed.
 LAPACKE_LIBS = -llapacke
 
 # Every statistical test binary below is built at float64 whatever MAT_DOUBLE
@@ -68,7 +67,7 @@ KALMAN_DEPS := filter/kalman.h solver/lbfgs.h random/random.h linalg/tensor.h li
 DYNAMIC_FACTOR_DEPS := ss/dynamic_factor.h json.h $(KALMAN_DEPS)
 QVARMA_DEPS := sd/qvarma.h dist/mv/student_traced.h linalg/factor.h solver/lbfgs.h ad.h json.h special.h random/random.h stats.h dist/chi_squared.h dist/mv/student.h dist/mv/gauss.h dist/student.h dist/gauss.h dist/broadcast.h linalg/solver.h linalg/decomp.h linalg/mat.h
 
-# --- installation tiers: see README.md's "Installation tiers" policy.
+# Installation tiers.
 # core:  linalg/*.h (mat.h, decomp.h, solver.h), random/*.h (random.h, lhs.h),
 #        ad.h, dist/*.h, solver/*.h, filter/*.h (trend-cycle and state space filters),
 #        and the hypothesis tests in inference/ (unit_root.h, cointegration.h,
@@ -76,7 +75,7 @@ QVARMA_DEPS := sd/qvarma.h dist/mv/student_traced.h linalg/factor.h solver/lbfgs
 #        implementations.
 #        Note solver.h (linalg/, "solving Ax=b") and solver/ (this dir, the
 #        Optimizer interface + Adam) are deliberately unrelated despite the
-#        shared name - see README's "Adding files and headers" policy for why.
+#        shared name.
 # model: core, plus nn/*.h, sd/*.h, varima/*.h, lp/*.h and ss/*.h - model architectures with fitting APIs.
 # development: everything else (tests/, examples/, scripts/) - never
 #        installed, only relevant when working on ET_AL. itself.
@@ -653,7 +652,7 @@ tests/correctness/spline_objects_correctness: tests/correctness/spline_objects_c
 
 # random/lhs.h against a live R and its lhs package, the only way to check that
 # the two produce the same distribution of designs. R is a development-tier
-# dependency (see README's Installation tiers), so this stays out of `test`
+# dependency, so this stays out of `test`
 # and `check.sh` and is run on its own. The .so exposes plain C symbols for
 # R's .C() interface and needs no R header to build.
 liblhsagreement.so: tests/correctness/lhs_r_agreement.c random/lhs.h random/random.h linalg/mat.h
@@ -665,8 +664,8 @@ test-lhs-r: liblhsagreement.so
 # basis/poly.h and basis/spline.h against a live R and its splines package.
 # Both sides compute the same deterministic functions, so this compares
 # numbers element by element rather than distributions, which is what the lhs
-# comparison next to it cannot do. R is a development-tier dependency (see
-# README's Installation tiers), so this stays out of `test` and `check.sh`.
+# comparison next to it cannot do. R is a development-tier dependency,
+# so this stays out of `test` and `check.sh`.
 # Built at the precision MAT_DOUBLE selects rather than pinned to float64, so
 # both halves of the claim can be checked: the R side reads sizeof(mreal) back
 # out of the object and sets its tolerance from it.
@@ -771,7 +770,7 @@ tests/correctness/float32_file_widening: tests/correctness/float32_file_widening
 # The one check here that runs against a live numpy rather than against bytes
 # numpy produced once during development, which is the only way to test the
 # writer at all - nothing in a Python-free suite can call np.load. numpy and
-# pandas are development-tier dependencies (see README's Installation tiers),
+# pandas are development-tier dependencies,
 # so this stays out of `test` and `check.sh` and is run on its own; the script
 # reports a skip rather than a failure when neither is installed.
 tests/correctness/npz_python_interop: tests/correctness/npz_python_interop.c frame/npz.h frame/npy.h frame/frame.h frame/gzip.h linalg/mat.h
@@ -1119,7 +1118,7 @@ tests/correctness/qvarma_float32_accuracy: tests/correctness/qvarma_float32_accu
 	$(CC) $(MODEL_CFLAGS) tests/correctness/qvarma_float32_accuracy.c tests/correctness/qvarma_float32_accuracy_float64.o $(LDLIBS) -o tests/correctness/qvarma_float32_accuracy
 
 # --- integration tests (tests/integration/) ---
-# See README.md's "Testing and benchmarking" for what belongs here rather than
+# What belongs here rather than
 # in tests/correctness/: a check whose subject is the hand-off between two
 # modules, not either module on its own. Every one of these binaries includes
 # headers from at least two different directories, which is what tells them
@@ -1197,8 +1196,7 @@ test-integration: $(INTEGRATION_TESTS)
 # The composition of two modules is exactly where an ownership mistake lives -
 # a view into a frame that outlives it, a fit result owning memory a loader
 # allocated - and every per-module suite is already sanitizer-clean on its own.
-# README.md's "Testing requirements" asks for this run by hand before
-# committing malloc-heavy changes; here it has a target.
+# Run this before committing changes that allocate memory.
 test-integration-asan:
 	@for t in $(INTEGRATION_TESTS); do \
 	  src=$$t.c; double=-DMAT_DOUBLE; \
@@ -1259,8 +1257,8 @@ study-qvarma_parameter_space: tests/correctness/qvarma_parameter_space_study
 # Timings and design-space work for solver/lbfgs.h and sd/qvarma.h. Never
 # part of `test` or `bench.sh`: each compares a candidate implementation
 # against the one it would replace, on its own, rather than against an
-# external package - see README's "Benchmarking policy across installation
-# tiers" for why the model tier is not benchmarked against NumPy or JAX.
+# external package, since the model tier is compared only between versions
+# of itself.
 # float32: it times the recursion and the tape, and reports which build it ran
 # at. Build it with STAT_CFLAGS to time the other one.
 tests/performance/qvarma_performance: tests/performance/qvarma_performance.c $(QVARMA_DEPS)
@@ -1607,7 +1605,7 @@ ad-asan:
 # The timings as well. Each benchmark exits nonzero if its replacement is
 # slower than the LAPACKE routine anywhere it measured, so this target
 # failing is the signal that a kernel is not ready for production. They run
-# at OpenBLAS's full thread count, per README's rule that performance is
+# at OpenBLAS's full thread count, since performance is
 # measured at full capacity; each report records the count it ran with.
 lapack-comparison-bench: $(LAPACK_COMPARISON_BENCH)
 	for b in $(LAPACK_COMPARISON_BENCH); do ./$$b || exit 1; done
@@ -1625,7 +1623,7 @@ tests/correctness/test_mat_special: tests/correctness/test_mat_special.c linalg/
 test-special: tests/correctness/test_mat_special
 	./tests/correctness/test_mat_special
 
-# --- install (core / model tiers - see README.md's "Installation tiers") ---
+# Install the core and model tiers.
 
 # The recipes below are silenced with @ and print a summary instead. What a
 # person needs after an install is where the headers went, how many, which

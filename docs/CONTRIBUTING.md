@@ -4,7 +4,7 @@ This file describes how to make changes to et_al. Adding a model is covered sepa
 
 ## Setup
 
-After cloning, install the pre-commit hook with `bash scripts/install-hooks.sh`. The hook runs `check.sh`, which builds and runs the correctness and integration suites and builds the examples. It writes the full output to `test_report.txt`, which is committed together with the change it tested. `check.sh` also fails if git tracks a build output, if its list of suites differs from the list in the Makefile's `test` target, or if a tracked source file refers to a path outside the repository.
+After cloning, install the pre-commit hook with `bash scripts/install-hooks.sh`. The hook runs `check.sh`, which builds and runs the correctness and integration suites and builds the examples. It writes the full output to `test_report.txt`, which git ignores. `check.sh` also fails if git tracks a build output, if its list of suites differs from the list in the Makefile's `test` target, or if a tracked source file refers to a path outside the repository.
 
 Other commands:
 
@@ -139,4 +139,4 @@ Invalid input from the caller, such as a wrong shape, stops the program with an 
 
 A function is public only if callers need to call it, and its arguments are public types. It takes the values it uses as arguments instead of a larger structure that contains them. A result does not contain placeholder values that could be mistaken for results, and any length, shape or flag returned with it is computed from the result. Values that no code reads are not computed.
 
-Quantities named in a paper keep the paper's name, spelled out where the paper uses a symbol, for example `Psi_star`. Code is not padded with spaces to align tokens on consecutive lines. Comments explain the reason for the code, use only ASCII, contain no banners or lines of repeated characters, and do not reply to review comments or describe the history of the file.
+Quantities named in a paper keep the paper's name, spelled out where the paper uses a symbol, for example `Psi_star`. Code is not padded with spaces to align tokens on consecutive lines. Comments explain the reason for the code, use only ASCII, contain no banners or lines of repeated characters, and do not reply to review comments or describe the history of the file. A comment does not send the reader to another file, such as a documentation file or another source file, for an explanation, because such a reference is not updated when the other file changes; it states what the reader needs. This does not apply to includes, build rules and paths the code reads or writes.

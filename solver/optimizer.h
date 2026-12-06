@@ -10,8 +10,8 @@
 
    This directory is named solver/ (gradient-based optimizers), distinct
    from linalg/solver.h (solving Ax=b) - the two deliberately share the
-   word "solver" but are disambiguated by path; see the root README.md's
-   "Adding files and headers" policy for why. The type here stays named
+   word "solver" but are disambiguated by path.
+   The type here stays named
    Optimizer/OptimizerInit regardless, matching this file's own name
    (optimizer.h) rather than the directory's - no need for the type itself
    to also say "solver".

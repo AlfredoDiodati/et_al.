@@ -34,8 +34,7 @@ linker has to resolve a symbol from every one of them rather than discarding
 the lot as unused.
 */
 
-/* Root headers, then every subdirectory, in the order README.md's "Directory
-   structure" lists them. */
+/* Every header in the library. */
 #include "../../linalg/mat.h"
 #include "../../linalg/tensor.h"
 #include "../../linalg/factor.h"

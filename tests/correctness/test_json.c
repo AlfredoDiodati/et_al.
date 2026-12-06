@@ -223,9 +223,8 @@ static void test_malformed_json_returns_null(void) {
 }
 
 /* --- STRESS=1: fixed-seed randomized round-trip fuzzing, per this
-   project's testing policy (see README's Testing requirements: "use
-   randomized/fuzz inputs heavily, but fix the seed... bias them toward
-   fragile regions"). Generates random JSON trees biased toward the
+   project's testing policy: random inputs with a fixed seed, biased
+   toward fragile regions. Generates random JSON trees biased toward the
    characters/magnitudes most likely to expose an escaping or number-
    formatting bug, writes each, parses it back, and checks structural
    equality against the original - the same round-trip oracle the fixed

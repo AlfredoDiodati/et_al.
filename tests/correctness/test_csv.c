@@ -14,9 +14,8 @@ static void write_file(const char *path, const char *content) {
     fclose(f);
 }
 
-/* --- STRESS=1: fixed-seed randomized write/read round-trip fuzzing (see
-   README's Testing requirements: "use randomized/fuzz inputs heavily, but
-   fix the seed... bias them toward fragile regions") - the same technique
+/* --- STRESS=1: fixed-seed randomized write/read round-trip fuzzing,
+   inputs biased toward fragile regions - the same technique
    tests/correctness/test_json.c uses for json_write/json_parse, applied
    here to df_write_csv/df_read_csv. --- */
 

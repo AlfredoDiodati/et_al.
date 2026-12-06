@@ -21,7 +21,7 @@
        not need an optimizer.
      - orchestration: mlp_fit/mlp_forecast/mlp_fit_free train and predict,
        implementing this project's "Model fit/forecast API" convention
-       (see README.md's Policies section) - the standard shape every
+       - the standard shape every
        statistical/ML model header follows. Training needs both gradient
        production (ad.h) and consumption (an Optimizer, from
        solver/optimizer.h), so this half of the file - and only this half -
@@ -227,8 +227,7 @@ static inline Node *mlp_forward(Tape *t, const MLP *net, Node *x, Node **W_out, 
     return a;
 }
 
-/* --- orchestration: fit/forecast, this project's Model fit/forecast API
-   (see README.md's Policies section) --- */
+/* Orchestration: fit and forecast. */
 
 /* Model-structural hyperparameters: architecture only, must not affect
    anything but the trained model's shape. sizes/hidden_act/out_act are

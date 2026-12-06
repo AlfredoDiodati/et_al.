@@ -114,7 +114,7 @@ static void test_gradient_fd(void) {
     if (getenv("STRESS")) {
         puts("  gradient stress: random architectures");
         /* rand()/srand() here is test-only input randomization (architecture
-           depth/width, x values) - fine and unchanged per README's policy;
+           depth/width, x values) - allowed in tests;
            mlp_init's own Glorot init below draws from a separate Rng. */
         srand(99);
         Rng stress_rng = rng_new(99, 0);
@@ -183,8 +183,8 @@ static void test_adversarial_shapes(void) {
 }
 
 /* Integration test: train and predict XOR (2 inputs, 1 output) end to end
-   using mlp_fit + mlp_forecast, this project's Model fit/forecast API (see
-   README.md's Policies section). XOR is not linearly separable, so this
+   using mlp_fit + mlp_forecast, this project's Model fit/forecast API.
+   XOR is not linearly separable, so this
    genuinely exercises the hidden layer and nonlinearity, not just a
    linear fit a single layer could also solve. */
 static void test_fit_forecast_xor(void) {

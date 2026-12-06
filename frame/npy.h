@@ -6,7 +6,7 @@
    format (NEP 1) - a short ASCII header (dtype, shape, byte order) then
    the raw array bytes, no compression, no parsing needed for the data
    itself (a straight memcpy once the header is validated). Core tier
-   (see README's "Installation tiers" policy), needing only
+   needing only
    frame/frame.h. The interop path this enables: prepare/clean data in
    Python (numpy/pandas), np.save() a numeric array, load it here with
    no re-parsing of text.

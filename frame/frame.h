@@ -7,7 +7,7 @@
 /* DataFrame: a matrix plus optional column and row labels - the shape
    pandas/polars users expect, minus anything this project's actual use
    case (econometrics data, not general tabular data engineering) doesn't
-   need. It is core tier (see README's "Installation tiers" policy): a
+   need. It is core tier: a
    data-loading/wrangling primitive, not a model.
 
    Every numeric column is stored in one contiguous r x n_numeric Mat

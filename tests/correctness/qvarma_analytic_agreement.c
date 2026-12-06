@@ -5,8 +5,8 @@ sd/qvarma.h carries two implementations of the same recursion. _qvarma_filter
 builds it on ad.h's tape and differentiates it by reverse mode;
 qvarma_analytic_log_likelihood runs it and its hand-written adjoint as one loop
 with no tape. The fit uses the second, so the first is now only a reference -
-which is exactly why it needs a test holding the two together. The model policy
-in README.md requires it: a traced and an untraced variant that agree, with a
+which is exactly why it needs a test holding the two together. The model structure requires
+a traced and an untraced variant that agree, with a
 test that checks it.
 
 Four questions, in this order:
@@ -320,7 +320,7 @@ static void test_workspace_reuse(void) {
    float64 as well as float32, since the link exponentiates in double before
    casting. The comparison is MISINF and not == -INFINITY, because this project
    builds with -ffast-math and the compiler is free to fold that test to
-   false - see README.md's pitfall on isnan/isinf. */
+   false. */
 static void test_infeasible_scale(void) {
     printf("an unusable scale returns the sentinel, not an answer\n");
     Rng rng = rng_new(555, 0);

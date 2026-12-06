@@ -45,7 +45,7 @@
    Dependencies: none beyond libc. Sockets, poll, and fork are all in
    libc.so.6 on glibc, so nothing here adds a link flag or a package, the
    same standard frame/gzip.h's from-scratch DEFLATE decoder was held to rather
-   than linking zlib. See README.md's Dependencies policy.
+   than linking zlib.
 
    The one thing C cannot do is ship a function to another machine, so every
    machine runs the same executable, and a task is identified across the

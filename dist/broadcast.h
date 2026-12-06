@@ -3,10 +3,8 @@
 
 /* Shared NumPy-style 2D broadcasting helpers for the element-wise
    distribution files in dist/. Extracted from dist/gauss.h the moment
-   dist/student.h became the second caller - per README.md's "if two
-   headers need the same helper, it belongs in the lower of the two"
-   rule, which docs/GAUSS_DOCUMENTATION.md had flagged as the planned
-   trigger for exactly this extraction.
+   dist/student.h became the second caller, since a helper two headers
+   need belongs in the lower of the two.
 
    The rule implemented is NumPy's actual 2D broadcasting rule, complete
    rather than restricted: two sizes are compatible if they are equal or

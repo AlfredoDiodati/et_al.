@@ -7,8 +7,8 @@
 /* gzip container parsing plus a from-scratch DEFLATE (RFC 1951) decoder
    and encoder. Core tier, general-purpose like json.h/special.h - no
    dependency on linalg/mat.h. The one and only reason this file exists
-   is that the project's dependency policy (README's "Dependencies"
-   section) allows nothing beyond OpenBLAS and whatever ships with GCC,
+   is that the project's dependency policy
+   allows nothing beyond OpenBLAS and whatever ships with GCC,
    and zlib is neither: it is a separate package (libz-dev) that happens
    to be installed on most machines, exactly the kind of undeclared
    dependency the policy calls out by name (LAPACKE, OpenMP).

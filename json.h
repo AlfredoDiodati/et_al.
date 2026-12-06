@@ -5,8 +5,8 @@
 #include <stdio.h>
 #include <ctype.h>
 
-/* Minimal JSON value tree: parse, build, write. Core tier (see README's
-   "Installation tiers" policy) - a general-purpose serialization utility,
+/* Minimal JSON value tree: parse, build, write. Core tier -
+   a general-purpose serialization utility,
    not tied to any model. Written for this project's stated use case -
    saving/loading parameters (hyperparameters, fit diagnostics, config) -
    not as a DataFrame data-loading format the way frame/csv.h etc. are;

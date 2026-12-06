@@ -1010,7 +1010,7 @@ static void test_mcs_adversarial(void) {
        finiteness of the statistic are asserted there. MISNAN/MISINF
        rather than isnan/isinf: this test builds with -ffast-math like
        the rest of the project, where the libm predicates may be
-       optimized to always-false (see the README pitfall). */
+       optimized to always-false under -ffast-math. */
     {
         int n = 40;
         double *vals = (double *)malloc((size_t)n * 3 * sizeof *vals);

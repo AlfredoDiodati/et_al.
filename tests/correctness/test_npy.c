@@ -250,7 +250,7 @@ static void test_malformed_npy_aborts(void) {
        check let the v2.0 branch read its 4-byte header-length field off
        the end of the buffer. The one-byte overread is what a sanitizer
        build reports (make CFLAGS="-fsanitize=address,undefined ..."
-       test, per README's Testing requirements); an ordinary build
+       test); an ordinary build
        aborts on either check, so this case pins the length requirement
        rather than the symptom. */
     {
@@ -314,8 +314,8 @@ static void test_write_read_roundtrip(void) {
 }
 
 /* --- STRESS=1: fixed-seed randomized write/read round-trip fuzzing, same
-   technique as tests/correctness/test_json.c/test_csv.c/test_txt.c (see
-   README's Testing requirements) - applied here to
+   technique as tests/correctness/test_json.c/test_csv.c/test_txt.c
+   - applied here to
    df_write_npy/df_read_npy. Since .npy write/read is a raw binary copy
    with no text formatting involved at all (unlike CSV/TXT's %.9g/%.17g
    round trip), exact equality is not just permissible here but the

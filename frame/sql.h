@@ -31,9 +31,9 @@
    "A note on missing values"), so COUNT(x) and COUNT(*) are identical -
    both just count rows in the group.
 
-   Needs only frame/frame.h. Installation tier: core (see README's
-   "Installation tiers" policy - a data-loading/wrangling concern, same
-   tier as frame/csv.h/frame/txt.h/frame/npy.h, not a model). */
+   Needs only frame/frame.h. Installation tier: core, a data-loading and
+   wrangling concern like frame/csv.h, frame/txt.h and frame/npy.h, not a
+   model. */
 
 /* ---------------------------------------------------------------------
    Error handling

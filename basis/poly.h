@@ -84,8 +84,8 @@
 
    Missing values. R's poly refuses them ("missing values are not allowed
    in 'poly'"); so does this file, through the same assert every sorting
-   or verdict-returning function in this project uses - see README's
-   pitfall on holes in a sample. A caller holding data that might have
+   or verdict-returning function in this project uses.
+   A caller holding data that might have
    holes checks mat_all_finite first.
 
    Every Mat returned from this file is an owner. A PolyBasis is released
