@@ -1,24 +1,24 @@
 # ET_AL. - EconomeTrics (&) ALgebra
 
-ET_AL. is a C11 econometrics and machine learning library, built to reach the performance JAX, NumPy, and numba while being able to keep C's low level control.
+ET_AL. is a C11 econometrics and machine learning library, built to reach the performance of JAX, NumPy and numba while being able to keep C's low level control.
 
-It includes commonly used tools in machine learning and statistics development, (linear algebra engine, automatic differentiation, probability distributions, gradient-based optimizers, DataFrame tools, ...), all written in a simple, coherent, functional API.
+It includes commonly used tools in machine learning and statistics development (linear algebra engine, automatic differentiation, probability distributions, gradient-based optimizers, DataFrame tools, ...), all written in a simple, coherent, functional API.
 
 The only dependencies required are OpenBLAS and GCC; everything else is C with no further external libraries.
 
 ## What can I do with this software?
 
-Build Machine Learning or Econometrics models with full low level control. With the current implementation you can expect a peformance increase to sequentially compiled numpy/scipy models on CPU with limited cores, with JAX / numba on GPU as upper bounds of performance for Deep Learning models or other computationally intensive operations.
+Build Machine Learning or Econometrics models with full low level control. With the current implementation you can expect a performance increase over sequentially compiled numpy/scipy models on CPU with limited cores, with JAX / numba on GPU as upper bounds of performance for Deep Learning models or other computationally intensive operations.
 
 ### Motivation
 
 To make efficient models in Machine Learning and Econometrics one often has to create very efficient implementations, which may require low level control. While most sequential linear algebra routines (e.g. numpy) are written in C/assembly, they often have a lot of general purpose steps in their higher level language, adding overhead to the low-level computations.
 
-Furthermore, these general purpuse packages often have very complex implementations and abstractions that do not integrate with each other, making them more suitable for being used as they are rather than developing upon them.
+Furthermore, these general purpose packages often have very complex implementations and abstractions that do not integrate with each other, making them more suitable for being used as they are rather than developing upon them.
 
 JIT-compilation engines often solve the overhead problem with the tradeoff of forcing restrictive syntax, and making the underlying computation engine a black-box. Due to this, optimizing the implementations becomes challenging.
 
-Instead, this project builds a set of tools to reduce overhead in implementation of statistical models, and that are easy to optimize if assisted by an LLM, which can easily understand the low-level mechanism of the implementation with few examples and design choices.
+Instead, this project builds a set of tools that reduce overhead in the implementation of statistical models and are easy to optimize if assisted by an LLM, which can easily understand the low-level mechanism of the implementation with few examples and design choices.
 
 ### AI full disclosure
 
@@ -44,8 +44,8 @@ cc myproject.c $(pkg-config --cflags --libs et_al.-core) -o myproject
 ```c
 #include <linalg/mat.h>
 #include <inference/unit_root.h>
+/* for example: */
 #include <nn/mlp.h>     /* only after installing the model tier */
-/* for example:*/
 #include <sd/qvarma.h>  /* likewise */
 ```
 

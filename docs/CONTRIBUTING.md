@@ -90,27 +90,27 @@ Each header has one documentation file. A new file is created only for a new hea
 
 Cite a paper with its full reference, and code with its name, author, link and version. Give each number together with the experiment that produced it: what was varied and what was fixed, the data and its size, the units, the number of repetitions and the seed, and the command that reproduces it. Report all measured cases, including those where this library is slower or less accurate. Describe what was done and what was measured without adjectives that judge the result, do not use names invented during the work, and define terms that are not standard in the field.
 
-Code comments should never refer to other files, as they tend to be overlooked as the repository structure changes, which creates internal contradictions. Instead, the code comments should just be used to simplify the reading of the code, with meaningful information or side notes. 
+Code comments should never refer to other files, as such references are not updated when the repository structure changes, which creates internal contradictions. This does not apply to includes, build rules and paths the code reads or writes. Instead, the code comments should just be used to simplify the reading of the code, with meaningful information or side notes.
 
 ## Working with LLMs
 
 Contributions can be written with the help of a large language model. However, the contributor should be careful that the coding agent respects the policies and conventions of the repo. The points that follow address the mistakes models make most often in this repository, and can be given to the model as instructions, or directly as context to be read before any change is made.
 
-Be skeptical of initiatives by the LLM that are not asked for. Though the code is not directly written by a human, the code changes should reflect the intentions of the human who made the prompt. The changes and choices taken should be clear and explainable by the developer himself. Changes that cannot be clearly explained to the right level of detail without the assist of the LLM are a sign of vague intention of the developer, which result in vague instructions for the LLM and often, to poor outcomes.
+Be skeptical of initiatives by the LLM that are not asked for. Though the code is not directly written by a human, the code changes should reflect the intentions of the human who made the prompt. The changes and choices taken should be clear and explainable by the developer. Changes that cannot be clearly explained to the right level of detail without the LLM's help are a sign of vague intention of the developer, which results in vague instructions for the LLM and often in poor outcomes.
 
 This implies the following rules:
 
-1) The LLM should be instructed to report and openly discuss about the changes or additions that were not asked for, and should be included only after a confirmation by the human, who should understand the reasoning behind those changes.
+1) The LLM should be instructed to report and openly discuss the changes or additions that were not asked for; such changes are included only after a confirmation by the human, who should understand the reasoning behind those changes.
 
-2) If a request made by the developer can be read in more than one way, the LLM should be instructed to ask for clarification first. For a doubt that comes up during the work, assumption taken should be stated and what would change if such assumptions are wrong.
+2) If a request made by the developer can be read in more than one way, the LLM should be instructed to ask for clarification first. For a doubt that comes up during the work, the assumption taken should be stated, together with what would change if it is wrong.
 
-3) If the LLM does not know something, it should explicitly say so, instead of inventing a narrative. Explanations constructed to fit an observed result as an established fact are dangerous and a form of deception that should not be tolerated, because it could lead the developer on taking critical decisions over that assumption. The developer should be made aware if the reason for an outcome is not known. 
+3) If the LLM does not know something, it should explicitly say so, instead of inventing a narrative. Explanations constructed to fit an observed result and presented as established fact are dangerous and a form of deception that should not be tolerated, because they could lead the developer to take critical decisions based on that assumption. The developer should be made aware if the reason for an outcome is not known.
 
 4) When asked whether something should change, the change should be judged based on its merits by both the human and the LLM. Keeping the current version is not an argument by itself. The LLM should disagree when the contributor is wrong, and keep that position unless given a reason to change it.
 
-Furthermore, the LLM should respect the following practical rules when it writes Code:
+Furthermore, the LLM should respect the following practical rules when it writes code:
 
-- Read the documentation before writing code against them, and use their functions instead of writing private copies. If a general routine is missing from the library, say so; it is added to the library, not to the code that needs it.
+- Read the documentation of the headers involved before writing code against them, and use their functions instead of writing private copies. If a general routine is missing from the library, say so; it is added to the library, not to the code that needs it.
 - Checks written during the work are added to the repository as tests with a Makefile target, not left as temporary scripts. Their output goes in `out/`.
 - Run Makefile targets and `check.sh` directly.
 - Do not claim that code cannot be made faster. If no improvement was found, report what was measured and what was tried.
@@ -138,4 +138,4 @@ Invalid input from the caller, such as a wrong shape, stops the program with an 
 
 A function is public only if callers need to call it, and its arguments are public types. It takes the values it uses as arguments instead of a larger structure that contains them. A result does not contain placeholder values that could be mistaken for results, and any length, shape or flag returned with it is computed from the result. Values that no code reads are not computed.
 
-Quantities named in a paper keep the paper's name, spelled out where the paper uses a symbol, for example `Psi_star`. Code is not padded with spaces to align tokens on consecutive lines. Comments explain the reason for the code, use only ASCII, contain no banners or lines of repeated characters, and do not reply to review comments or describe the history of the file. A comment does not send the reader to another file, such as a documentation file or another source file, for an explanation, because such a reference is not updated when the other file changes; it states what the reader needs. This does not apply to includes, build rules and paths the code reads or writes.
+Quantities named in a paper keep the paper's name, spelled out where the paper uses a symbol, for example `Psi_star`. Code is not padded with spaces to align tokens on consecutive lines. Comments explain the reason for the code, use only ASCII, contain no banners or lines of repeated characters, and do not reply to review comments or describe the history of the file.
