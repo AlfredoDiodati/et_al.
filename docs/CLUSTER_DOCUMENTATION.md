@@ -2,13 +2,13 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy).
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
 
 `cluster/cluster.h` runs an embarrassingly parallel map across a few machines on one local network: a batch of independent tasks goes in, one result column per task comes out, and no task is ever handed to more than one machine. It exists for the case where a single PC's cores are already saturated by whatever parallelizes work inside that PC, and the next unit of speedup is another PC on the same wifi or LAN.
 
 It is deliberately narrow. It coordinates *between* machines and does nothing *inside* one: it creates no threads, starts no thread pool, and makes no decision about how a machine uses its own cores. Whatever already spreads work across the cores of one PC keeps doing exactly that, one level below this file.
 
-The only dependency is libc. Sockets, `poll`, and `fork` all resolve to `libc.so.6` on glibc, so nothing here adds a link flag or a package, and the check README's Dependencies section prescribes (`nm --undefined-only`, then confirm the answer is libc or OpenBLAS) passes unchanged.
+The only dependency is libc. Sockets, `poll`, and `fork` all resolve to `libc.so.6` on glibc, so nothing here adds a link flag or a package, and the check `docs/CONTRIBUTING.md`'s Dependencies section prescribes (`nm --undefined-only`, then confirm the answer is libc or OpenBLAS) passes unchanged.
 
 ## Quickstart
 
@@ -203,7 +203,7 @@ Two ordering fixes account for most of that. Both were found by measurement, not
 1. **Service, then dispatch, then compute here.** The loop originally dispatched, polled, and only then computed, which meant a result read during the poll was not handed back out as new work until after the coordinator's next range - leaving the machine that had just reported idle for that whole range. Reordering moved two machines from 0.395 s to 0.335 s.
 2. **Draw single tasks locally, wide ranges remotely.** Even reordered, the coordinator batched its own work into full ranges and so looked at its sockets only once per range, systematically missing a worker that finished at the same moment (the split sat at 30/18 rather than 24/24). Taking one task at a time locally closed it: 0.335 s to 0.174 s, and the split became exactly even.
 
-There is no `tests/performance/bench_cluster.c` and no comparison against an external package. Per README's benchmarking policy the core tier is compared against external equivalents, and there is no dependency-free C equivalent to compare against; MPI and the Python multiprocessing/dask family are both the external dependencies this file exists to avoid.
+There is no `tests/performance/bench_cluster.c` and no comparison against an external package. Per the performance rules in `docs/CONTRIBUTING.md` the core tier is compared against external equivalents, and there is no dependency-free C equivalent to compare against; MPI and the Python multiprocessing/dask family are both the external dependencies this file exists to avoid.
 
 ## Known limitations and future work
 

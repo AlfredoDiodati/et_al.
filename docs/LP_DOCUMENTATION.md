@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** model (see README's [Installation tiers](../README.md#installation-tiers) policy). It exposes fitting procedures and fitted results, and builds on `varima/var.h`.
+**Installation tier:** model (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`). It exposes fitting procedures and fitted results, and builds on `varima/var.h`.
 
 Local projections estimate impulse responses one horizon at a time. At horizon `h` every variable `h` periods ahead is regressed on the lags of every variable, and the coefficients on the first lag, times a shock matrix, are the responses at that horizon.
 

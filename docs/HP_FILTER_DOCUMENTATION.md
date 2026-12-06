@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy). It transforms a series, the `statsmodels.tsa.filters` of this library rather than a model. The one thing it estimates is the smoothing parameter, through `hp_estimate`, a statistic of the series in the way `inference/`'s tests fit a regression internally, with no fitted model coming back.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`). It transforms a series, the `statsmodels.tsa.filters` of this library rather than a model. The one thing it estimates is the smoothing parameter, through `hp_estimate`, a statistic of the series in the way `inference/`'s tests fit a regression internally, with no fitted model coming back.
 
 The Hodrick-Prescott filter splits a series into a smooth trend and a cycle. The trend `tau` of `y_1..y_T` minimises
 

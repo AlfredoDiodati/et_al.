@@ -206,7 +206,7 @@ fifteen digits where their difference is the answer.
 
 The fit runs on the analytic one. The traced one stays as the reference it is
 checked against, because a hand derivation can be wrong in a way reverse mode
-cannot, and because the model policy in `README.md` requires a traced and an
+cannot, and because `docs/IMPLEMENTING_A_MODEL.md` requires a traced and an
 untraced variant that agree with a test that checks it -
 `tests/correctness/qvarma_analytic_agreement.c`.
 

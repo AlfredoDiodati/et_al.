@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — a general-purpose statistical tool with no model implementation in it, the analogue of `numpy`'s `mean`/`var`/`corrcoef` plus `statsmodels`' `acovf` family.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a general-purpose statistical tool with no model implementation in it, the analogue of `numpy`'s `mean`/`var`/`corrcoef` plus `statsmodels`' `acovf` family.
 
 `stats.h` computes descriptive statistics of observed data: sample mean, variance, Pearson correlation, autocorrelation, per-column (vector) means, lag-k autocovariance matrices, and the HAC (Newey-West) long-run variance. It is a standalone root-level header directly above `linalg/mat.h` — the same "extend upward" move as every other layer, needing only the `Mat` type and views, no factorizations. For the matrix-valued statistics, rows are observations and columns are components, matching `dist/mv/`'s convention.
 

@@ -1,6 +1,6 @@
 # stats.h - selection performance
 
-How `stats_quickselect`, the selection behind `stats_median`, `stats_quantile`, `stats_quantile_inplace` and `stats_medae`, performs on repeated values, on distinct values in random order and on sorted input; which versions of it were measured; and why the shipped one was chosen. Extracted from `docs/STATS_DOCUMENTATION.md` on the size rule in README's "Documentation structure": it is read when changing the selection, not when calling it.
+How `stats_quickselect`, the selection behind `stats_median`, `stats_quantile`, `stats_quantile_inplace` and `stats_medae`, performs on repeated values, on distinct values in random order and on sorted input; which versions of it were measured; and why the shipped one was chosen. Extracted from `docs/STATS_DOCUMENTATION.md` on the size rule in `docs/CONTRIBUTING.md`'s Documentation section: it is read when changing the selection, not when calling it.
 
 ## The versions
 
@@ -31,7 +31,7 @@ Same for every run below unless the run says otherwise.
 - Every returned median is checked against the one the construction implies before timing; the candidate runs also check every arm against a full sort on 20,000 short samples (length 1 to 200, `rng_new(31, 0)`, half from 1 to 8 integer values, half standard normal). No run disagreed.
 - Measured: ms per call while all 4 threads each run one call on the same read-only sample. The clock is read once per batch; `calls` doubles until a batch takes at least 20 ms.
 - Rounds: best of up to 9 timed rounds after one discarded warm-up. A cell stops taking rounds once it has used 30 s (run 2) or 60 s (runs 3 to 6), keeps at least one, and skips the warm-up when one call exceeds 1 s; `rounds` is the count behind each cell. In the candidate runs a round is one batch of every arm, the arm order reversed every other round.
-- Speedup: `previous` time over the arm's time, from the best round and from the median round (`best/med`). A speedup whose side of 1 differs between the two is noise, by README's rule.
+- Speedup: `previous` time over the arm's time, from the best round and from the median round (`best/med`). A speedup whose side of 1 differs between the two is noise, by the rule in `docs/CONTRIBUTING.md`, Performance.
 - Absolute times are not comparable across runs: the same cells measured about twice as fast in runs 4 to 6 as in runs 2 and 3 (the all-equal cell at 2,000,000 took 2,030 s in run 2 and 1,119 s in run 5), for a reason not identified. Ratios within a run are paired and unaffected.
 
 ## Run 1: even level counts, `previous` alone (discarded)

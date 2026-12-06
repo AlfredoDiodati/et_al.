@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — a hypothesis test on numbers a model already produced, with no fitting procedure of its own, the same reason `inference/mcs.h` is core.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a hypothesis test on numbers a model already produced, with no fitting procedure of its own, the same reason `inference/mcs.h` is core.
 
 The quasi-likelihood ratio test of
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as `dist/gauss.h`.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — pdf/log-pdf/derivatives only, no fitting procedure, same reasoning as `dist/gauss.h`.
 
 `dist/mv/gauss.h` implements the multivariate Gaussian (normal) distribution: pdf, log-pdf, and the log-pdf's derivatives with respect to the mean vector and the covariance matrix. For an observation that is a whole matrix rather than a vector, and therefore carries one covariance per axis, see `dist/mv/matgauss.h` and `docs/MATGAUSS_DOCUMENTATION.md`. It is the first file in `dist/mv/`, the subfolder of `dist/` for multivariate distributions — distributions whose density couples the components of a vector-valued observation, as opposed to the element-wise scalar distributions of `dist/` itself (`dist/gauss.h`). The split is not cosmetic: the two kinds of file sit at different layers. An element-wise distribution needs only `linalg/mat.h`; a multivariate one needs a matrix factorization (here, the Cholesky of the covariance for the Mahalanobis quadratic form and the log-determinant), so `dist/mv/` files include `linalg/decomp.h`. This is exactly the future `dist/gauss.h`'s doc anticipated ("a multivariate Gaussian would need them"), now concrete.
 
@@ -30,7 +30,7 @@ Mat mvgauss_sample(Rng *rng, Mat loc, Mat cov, int n)  /* n x d */
 
 All four return a new owner; caller must `mat_free()`. None of the inputs are modified. Strided views are accepted for `x` and `loc` (inputs are read through `AT`, then repacked contiguously before any BLAS call).
 
-The precondition check (`mvgauss_check`) and the observation-repacking helper (`mvgauss_diff_t`) are shared infrastructure for `dist/mv/`: `dist/mv/student.h` reuses both (this file being the lower of the two headers, per the root README's shared-helper rule), so their signatures should be treated as a within-`dist/mv/` contract, not private implementation detail.
+The precondition check (`mvgauss_check`) and the observation-repacking helper (`mvgauss_diff_t`) are shared infrastructure for `dist/mv/`: `dist/mv/student.h` reuses both (this file being the lower of the two headers, per the shared-helper rule in `docs/CONTRIBUTING.md`), so their signatures should be treated as a within-`dist/mv/` contract, not private implementation detail.
 
 ### `mvgauss_logpdf` / `mvgauss_pdf`
 

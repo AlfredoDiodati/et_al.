@@ -2,11 +2,11 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy).
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
 
 This file covers the part of `ad.h` that differentiates expressions over `linalg/tensor.h`'s `Tensor`. The matrix and scalar half of the same header - `Node`, `Tape`, `ad_add`, `ad_matmul`, the solve and determinant adjoints, `Criterion`, `Activation` - is in [`AD_DOCUMENTATION.md`](AD_DOCUMENTATION.md), and everything it says about tape lifetime, creation order and `tape_backward` applies here unchanged. Every forward operation an adjoint here calls is the one `linalg/tensor.h` ships, so a backward pass is threaded on exactly the terms [`TENSOR_PERFORMANCE_DOCUMENTATION.md`](TENSOR_PERFORMANCE_DOCUMENTATION.md) sets out. The split is by what a reader arrives with: this file is for differentiating an objective whose intermediate quantities are stacks of matrices rather than matrices.
 
-It is one header rather than two because reverse-mode automatic differentiation is `ad.h`'s subject, and README's [Adding files and headers](../README.md#adding-files-and-headers) says a header that duplicates an existing one's role merges into it - the same call that put eigendecomposition in `linalg/decomp.h` rather than in a file of its own.
+It is one header rather than two because reverse-mode automatic differentiation is `ad.h`'s subject, and [Where code goes](CONTRIBUTING.md#where-code-goes) in `docs/CONTRIBUTING.md` says a header that duplicates an existing one's role merges into it - the same call that put eigendecomposition in `linalg/decomp.h` rather than in a file of its own.
 
 ## The type
 

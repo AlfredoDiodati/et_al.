@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — a data-loading concern, not a model.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a data-loading concern, not a model.
 
 `frame/csv.h` reads and writes CSV files as a `DataFrame` (see `frame/frame.h`/`docs/FRAME_DOCUMENTATION.md`). Both directions honor RFC4180 quoting: a field wrapped in `"..."` may contain the delimiter or a literal newline, and `""` inside a quoted field is an escaped double-quote (`df_write_csv` quotes a field only when it actually needs it — a delimiter, a quote, or a newline in the value — not unconditionally). This is a deliberate step up from a bare split-on-comma parser — real econometrics CSVs routinely have quoted string fields (country names, formatted dates, free-text notes), and a non-quote-aware parser would silently corrupt any of them that happen to contain a comma.
 

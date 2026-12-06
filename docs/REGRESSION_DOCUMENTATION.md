@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy).
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
 
 `regression.h` holds `ols`, ordinary least squares that does not stop at a collinear design. When the design has full column rank by the package's rank rule it solves by QR; when the rule finds a column numerically dependent on the ones before it, it returns the minimum-norm least-squares solution `x^+ y` instead of failing or dropping the column, and says so in the fit it returns. That treats the collinearity as a property of the sample in hand, which is what a batch of estimations over simulated data wants: a draw in which a series never moves is still estimated, and the caller learns which draws that happened in.
 
@@ -51,7 +51,7 @@ It is a function the caller runs when it wants the answer, not a field `ols` fil
 
 - `0`: `x` has full column rank. The coefficients are `mat_lstsq`'s QR solution, bit for bit, and `rank` is `n`.
 - `k > 0`: column `k` (counted from 1) was the first numerically dependent on the ones before it. The coefficients are `mat_lstsq_rd`'s minimum-norm solution and `rank` is the number of singular values it kept.
-- `-1`: `x` or `y` holds a NaN or an infinity. Nothing is computed and nothing is allocated. This is checked on the data itself through `mat_all_finite`, because nothing computed from it can be trusted to carry the value; see README's Pitfalls on `-ffast-math`.
+- `-1`: `x` or `y` holds a NaN or an infinity. Nothing is computed and nothing is allocated. This is checked on the data itself through `mat_all_finite`, because nothing computed from it can be trusted to carry the value; see `docs/CONTRIBUTING.md`, Memory and numerical conventions.
 
 A shape violation (`m < n`, mismatched rows, an empty matrix) is a contract violation and asserts.
 

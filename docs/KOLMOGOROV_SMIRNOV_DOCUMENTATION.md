@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy): a statistic and a verdict about data somebody already has, with no fitted model coming back, like the rest of `inference/`.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`): a statistic and a verdict about data somebody already has, with no fitted model coming back, like the rest of `inference/`.
 
 Two tests of distribution. The one-sample test asks whether a sample comes from a given continuous distribution, supplied as a distribution function; the two-sample test asks whether two samples come from the same distribution, whatever it is. Both return the largest gap between the distribution functions compared, where it occurs, and a p-value.
 
@@ -52,7 +52,7 @@ The reference distribution must be fully specified. Estimating its parameters fr
 
 ## Contract
 
-- A sample holding a NaN asserts, as every verdict-returning function in this project does (README, "Do not hand a sample with a hole in it to anything above `frame/`"): a NaN fails every comparison, and the branch it falls into is the one that says nothing is wrong. An empty sample asserts. Infinite values are allowed and sort to the ends.
+- A sample holding a NaN asserts, as every verdict-returning function in this project does (`docs/CONTRIBUTING.md`, Memory and numerical conventions): a NaN fails every comparison, and the branch it falls into is the one that says nothing is wrong. An empty sample asserts. Infinite values are allowed and sort to the ends.
 - The distribution function must return values in `[0, 1]`; one that does not asserts.
 - Both functions allocate and free their own scratch; nothing in the result points into it.
 - Everything is computed in `double` whatever `mreal` is: the sample is widened on read, and a sorted order of 50 values is the same at either precision.

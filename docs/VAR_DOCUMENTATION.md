@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** model (see README's [Installation tiers](../README.md#installation-tiers) policy). It exposes a fitting procedure and a fitted model, which is what separates the model tier from `regression.h`'s bare least squares.
+**Installation tier:** model (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`). It exposes a fitting procedure and a fitted model, which is what separates the model tier from `regression.h`'s bare least squares.
 
 A `K`-variable vector autoregression of order `p` with an intercept,
 

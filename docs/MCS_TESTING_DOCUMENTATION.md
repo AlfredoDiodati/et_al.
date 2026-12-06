@@ -2,7 +2,7 @@
 
 `docs/MCS_DOCUMENTATION.md` is the header's reference, read while writing a call; `docs/MCS_PERFORMANCE_DOCUMENTATION.md` is read while changing the implementation; `docs/MCS_RELIABILITY_DOCUMENTATION.md` while deciding whether to believe a set. This file is read before changing the header, or when a suite fails, to find what each check is holding in place and why it is written the way it is.
 
-It was the largest section of the reference file and took that file past the size `README.md`'s documentation-structure policy allows, and it splits off on the policy's own criterion: a caller writing a call does not need to know how the report writer's column alignment is asserted, and someone changing the header does.
+It was the largest section of the reference file and took that file past the size `docs/CONTRIBUTING.md`'s documentation rule allows, and it splits off on the policy's own criterion: a caller writing a call does not need to know how the report writer's column alignment is asserted, and someone changing the header does.
 
 ## The suites
 

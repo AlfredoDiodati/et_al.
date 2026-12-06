@@ -19,7 +19,7 @@ no Adam state touched. Partly, not fully - an integration test drives a
 function through a real caller, which is not the same as the direct
 known-output call this file asks for, so none of the three boxes is checked.
 
-Coverage bar, from `README.md`'s "Testing requirements": every function
+Coverage bar, from `docs/CONTRIBUTING.md`'s Tests section: every function
 needs at minimum a known-output case or invariant check, a view/strided-input
 case, and one adversarial input. "Test the public API, not `static inline`
 internals" - internal (`_`-prefixed) helpers are out of scope here except
@@ -190,7 +190,7 @@ targets the function itself.
       `mat_lstsq_rd`) all meet known-output + view + single-element
       adversarial coverage, but none is tested against a near-singular or
       badly-scaled input (condition number ~1e6-1e8) - the adversarial
-      category README calls out as most relevant to factorizations and
+      category most relevant to factorizations and
       solves. Needs a Hilbert-like or rank-1-perturbed matrix at that
       condition number, checked against a size-scaled tolerance.
       Partly covered for `mat_chol` and `mat_lstsq`:

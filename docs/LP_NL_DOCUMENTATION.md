@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** model (see README's [Installation tiers](../README.md#installation-tiers) policy). It exposes fitting procedures and fitted results, and builds on `lp/lp.h` and `filter/hp.h`.
+**Installation tier:** model (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`). It exposes fitting procedures and fitted results, and builds on `lp/lp.h` and `filter/hp.h`.
 
 State-dependent local projections split the lags of every variable between two states with a weight between 0 and 1, and give one set of impulse responses per state. Everything the two models share is `lp/lp.h`'s and documented in `docs/LP_DOCUMENTATION.md`: the shock matrix `d`, the regressions of every horizon and how they are solved, the bands, the fit notes and the fields of the cache file. This file covers what is particular to `lp_nl`. The speed of `lp_lin` and `lp_nl` is measured in `docs/LP_PERFORMANCE_DOCUMENTATION.md`.
 

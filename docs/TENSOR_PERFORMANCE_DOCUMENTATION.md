@@ -5,7 +5,7 @@
 the memory model, the API and the contracts. The split is by what a reader
 arrives with: that file is for writing a call, this one is for changing a
 kernel or deciding whether to trust a number. What holds across both is
-README's rule that a benchmark is a record of what was tried and why it
+`docs/CONTRIBUTING.md`'s rule that a benchmark is a record of what was tried and why it
 worked, so the mechanisms below are written up whether or not they survived.
 
 ### How the traversal is built

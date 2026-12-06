@@ -85,11 +85,11 @@ The fits agree to what two optimizers with different stopping rules leave, not t
 
 ## Performance
 
-A whole fit is not benchmarked against the source: this is model tier, which the README's benchmarking policy compares only between versions of this package. The evaluation a fit repeats is benchmarked, on this model's systems, as part of `filter/kalman.h`'s benchmark; see `docs/KALMAN_DOCUMENTATION.md`. A whole fit is compared between versions of this package by `make bench-kalman_candidates`: at n = 2000, N = 100, p = 5 a fit took 1.936 s, then 1.767 s after the observations were reduced once per fit, then 1.154 s after the derivatives were computed over all coordinates at once, then 0.838 s after the diagonal B was applied entry by entry, always in 72 iterations; the record is in that doc's Changes measured.
+A whole fit is not benchmarked against the source: this is model tier, which the performance rules in `docs/CONTRIBUTING.md` compare only between versions of this package. The evaluation a fit repeats is benchmarked, on this model's systems, as part of `filter/kalman.h`'s benchmark; see `docs/KALMAN_DOCUMENTATION.md`. A whole fit is compared between versions of this package by `make bench-kalman_candidates`: at n = 2000, N = 100, p = 5 a fit took 1.936 s, then 1.767 s after the observations were reduced once per fit, then 1.154 s after the derivatives were computed over all coordinates at once, then 0.838 s after the diagonal B was applied entry by entry, always in 72 iterations; the record is in that doc's Changes measured.
 
 ## Simplifications
 
-This header was reviewed under the README's design principle 8, in two steps: commit 5d45d6b, and commit 73a9665 for the simulation. Every output stayed identical to the last bit; how that was checked, and the timing, is item 4 of `docs/KALMAN_DOCUMENTATION.md`'s Changes measured.
+This header was reviewed under the API and implementation rules of `docs/CONTRIBUTING.md`, in two steps: commit 5d45d6b, and commit 73a9665 for the simulation. Every output stayed identical to the last bit; how that was checked, and the timing, is item 4 of `docs/KALMAN_DOCUMENTATION.md`'s Changes measured.
 
 Changed for a caller:
 

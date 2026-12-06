@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — a distribution function with no fitting procedure, like every `dist/` file.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a distribution function with no fitting procedure, like every `dist/` file.
 
 `dist/chi_squared.h` holds the chi-squared distribution's upper tail, which is the p-value of a Wald, likelihood ratio or portmanteau statistic. It is one function:
 

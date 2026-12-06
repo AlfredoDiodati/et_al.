@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — a data-loading concern, not a model.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a data-loading concern, not a model.
 
 `frame/npz.h` reads and writes NumPy `.npz` archives as a `DataFrame`. A `.npz` is a zip archive whose members are `.npy` files, one per named array — which is the shape a `DataFrame` already has, a set of named columns. That correspondence is the whole reason this file exists: it is the first binary format here that round-trips **column names, string columns and row labels**, none of which `frame/npy.h` can carry, because `.npy` is one anonymous array.
 
@@ -19,7 +19,7 @@ It sits above `frame/npy.h`, whose header parsing and header writing it reuses, 
 
 `docs/NPY_DOCUMENTATION.md` used to rule `.npz` out on the ground that it "reintroduces the deflate-decompression problem that ruled out Parquet". That was true when it was written and stopped being true when `frame/gzip.h` was written for `frame/rdata.h`: a real RFC 1951 decoder, from scratch, no zlib. A zip entry's payload is a raw DEFLATE stream, which is exactly what `gzip_inflate_raw` already takes. What was left to write was the zip container itself, and a zip container is a fixed-layout record format with no compression in it — three record types, all little-endian integers at fixed offsets.
 
-So the "no new dependency, actually simple" bar that ruled out Parquet and Arrow is still met, checked the way README's Dependencies section prescribes rather than assumed. A translation unit referencing both entry points, compiled and linked with no flag beyond the ones already in use, resolves to libc alone and pulls in no further shared object — not even BLAS:
+So the "no new dependency, actually simple" bar that ruled out Parquet and Arrow is still met, checked the way `docs/CONTRIBUTING.md`'s Dependencies section prescribes rather than assumed. A translation unit referencing both entry points, compiled and linked with no flag beyond the ones already in use, resolves to libc alone and pulls in no further shared object — not even BLAS:
 
 ```
 aligned_alloc calloc malloc realloc free memcpy memset
@@ -28,7 +28,7 @@ strchr strcmp strlen strncmp strstr strtol
 __assert_fail __stack_chk_fail
 ```
 
-Every one of those is either already in the README's list or reached through `frame/frame.h`'s existing file loading. Nothing new, and nothing outside libc.
+Every one of those is either in libc, which `docs/CONTRIBUTING.md`'s Dependencies section allows, or reached through `frame/frame.h`'s existing file loading. Nothing new, and nothing outside libc.
 
 ## Scope
 
@@ -40,7 +40,7 @@ Matching `frame/npy.h`'s deliberately narrow bar:
 - **Numeric members follow `frame/npy.h`'s dtype rule** for a bare `.npy`: `<f4` in the default float build; `<f8` and `<f4` under `-DMAT_DOUBLE`, a `<f4` member widened exactly (see `docs/NPY_DOCUMENTATION.md`, "Reading float32 into a double build").
 - **String members are numpy's fixed-width UCS-4 dtype** (`<U7` and so on), converted to and from UTF-8. Byte-string (`|S`) and object (`|O`, pickled) dtypes are rejected; `np.array(x).astype(str)` produces the `<U` form from either.
 
-Every rejection is an `assert`, this project's "fail loudly on a contract violation" convention (README design principle 7), not an error code.
+Every rejection is an `assert`, this project's "fail loudly on a contract violation" convention (`docs/CONTRIBUTING.md`, Memory and numerical conventions), not an error code.
 
 ## API reference
 

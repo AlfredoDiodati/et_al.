@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** model (see README's [Installation tiers](../README.md#installation-tiers) policy). It is post-estimation of `lp/lp.h`, `lp/lp_nl.h` and `lp/lp_nl_causal.h`, and builds on the resampled-row least squares of `regression.h` and on `random/block_bootstrap.h`.
+**Installation tier:** model (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`). It is post-estimation of `lp/lp.h`, `lp/lp_nl.h` and `lp/lp_nl_causal.h`, and builds on the resampled-row least squares of `regression.h` and on `random/block_bootstrap.h`.
 
 The impulse responses a local projection estimates are biased in finite samples. This header estimates that bias for the responses of `lp_lin` and of both states of the state-dependent model, in two ways:
 

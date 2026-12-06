@@ -15,7 +15,7 @@ both for the same reason: the next person to reach for either should find out
 what it cost before writing it again. Both are here because this is where an open performance question is
 looked for, and a second file would only split that search.
 
-Per the root `README.md`'s "Testing and benchmarking" policy, benchmarking
+Per the performance rules in `docs/CONTRIBUTING.md`, benchmarking
 exists to build a reusable record of what has already been tried and why it
 worked, not just to produce a pass/fail speed check - so every entry here
 carries a *why it's slow* diagnosis (and, once fixed, a *why the fix works*
@@ -1797,7 +1797,7 @@ across the level range and is exactly equal at level 9.
 
 ## 12. The model tier has no performance harness at all (`nn/`, `sd/`)
 
-Per the root `README.md`'s "Benchmarking policy across installation tiers",
+Per the performance rules in `docs/CONTRIBUTING.md`,
 the model tier is deliberately not benchmarked against external packages: a
 fitted model's wall-clock is dominated by training-procedure choices (epochs,
 optimizer, per-sample versus batched passes) that differ structurally between
@@ -2062,8 +2062,8 @@ cubic that is 2 subdiagonals and 2 superdiagonals whatever n is.
 
 **Why it stayed that way for a while.** `linalg/solver.h` had no banded
 factorization, and a banded solve is a general linear algebra primitive
-rather than a spline concern - per the root README's "do not duplicate a
-lower layer" pitfall it belongs in `linalg/`, and a private copy inside
+rather than a spline concern - per `docs/CONTRIBUTING.md` (do not duplicate a
+lower layer) it belongs in `linalg/`, and a private copy inside
 `basis/spline.h` would have been the wrong place for it with no other caller.
 
 **What fixed it.** Three pieces, in dependency order.

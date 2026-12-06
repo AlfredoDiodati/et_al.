@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — a data-loading concern, sitting next to `frame/csv.h`/`frame/npy.h`. Needs `frame/frame.h` (for `DataFrame`/`Mat` conversion) and this project's own `frame/gzip.h` (R's `save()` gzip-compresses by default, and zlib is not an allowed dependency — see `frame/gzip.h`'s own documentation).
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a data-loading concern, sitting next to `frame/csv.h`/`frame/npy.h`. Needs `frame/frame.h` (for `DataFrame`/`Mat` conversion) and this project's own `frame/gzip.h` (R's `save()` gzip-compresses by default, and zlib is not an allowed dependency — see `frame/gzip.h`'s own documentation).
 
 `frame/rdata.h` reads R's binary serialization format directly — the format behind both `.RData` (a saved workspace, `save()`) and `.rds` (a single object, `saveRDS()`), documented in R's own "R Internals" manual, "Serialization Formats" chapter. There is no reference implementation to link against (R itself is not a C library this project could call into, and the format is a fully specified, independently-parseable byte stream), so this is a from-scratch reader against the documented layout, verified against a real file produced by R (see Testing below) rather than against a synthetic guess.
 

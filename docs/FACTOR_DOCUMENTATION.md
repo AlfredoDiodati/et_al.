@@ -98,7 +98,7 @@ comparison itself.
 
 Every routine replaced, and its worst case over the shapes its benchmark
 covers. All measured with `OPENBLAS_NUM_THREADS=1`, on the machine each
-section names, before README's rule that performance is measured at full
+section names, before `docs/CONTRIBUTING.md`'s rule that performance is measured at full
 capacity, and not re-measured since — see "Measuring on this machine" below.
 Reproduce with `make lapack-comparison-bench`; each benchmark exits nonzero
 if its replacement is slower anywhere.
@@ -440,7 +440,7 @@ a scratch buffer, run the column-major kernel, and transpose back — for
 
 ## Measuring on this machine: OpenBLAS threading
 
-**The benchmarks here run at OpenBLAS's full thread count**, per README's
+**The benchmarks here run at OpenBLAS's full thread count**, per `docs/CONTRIBUTING.md`'s
 rule that performance is measured at full capacity, and each report records
 the count it ran with. They used to be pinned to one thread, for the reason
 below, and every number in the Results table above was taken that way.
@@ -1384,7 +1384,7 @@ The trailing update at each step is a rank-one update of at most `kl` by
 than by `n`. At the bandwidth of 2 a natural cubic spline produces, that is
 an eight-multiplication update; a `cblas_?ger` call around it would cost
 more than the arithmetic inside it. `_getf2_base` writes out its inner loops
-for the same reason, and design principle 3 in the root `README.md` is the
+for the same reason, and `docs/CONTRIBUTING.md`'s Dependencies section is the
 policy: OpenBLAS gets the operations it has kernels for *at a size worth
 calling it at*. No new BLAS symbol enters the dependency audit through this
 group — the kernels are plain C.
@@ -1523,8 +1523,8 @@ The written-out loop is faster at `n = 100000` for every `kd` from 1 to
 1.33x at `kd = 1`); `?tbsv` is faster at `n = 2000` from `kd = 96` to 400
 (1.03x to 1.07x), and the two are within 2 per cent at `kd = 2`. No
 bandwidth separates them, so there is no dispatch and the loop is used
-throughout. This departs from design principle 3 in the root
-`README.md`, on the strength of that benchmark, which is the one to rerun
+throughout. This departs from the rule in `docs/CONTRIBUTING.md`
+that OpenBLAS gets the operations it has kernels for, on the strength of that benchmark, which is the one to rerun
 on a different machine or OpenBLAS build.
 
 ### Verification

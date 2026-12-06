@@ -46,7 +46,7 @@ What does not belong here:
 - Anything testing one header's own contract, however many headers the file
   happens to include to set up its input.
 - Timing. `tests/performance/` answers that question, and mixing the two
-  obscures both — see the README's pitfall on it.
+  obscures both; see `docs/CONTRIBUTING.md`, Tests.
 - A module's adversarial and boundary cases. Those are the correctness suite's
   job and duplicating them here means two places to update.
 
@@ -134,7 +134,7 @@ holds** — `docs/INTEGRATION_STRUCTURE_SEAMS_DOCUMENTATION.md`:
 | `header_composition.c` / `_reverse.c` | every header in one translation unit, both orders | no collision found |
 
 The split is by when a reader needs the content rather than by size alone, the
-same criterion `README.md`'s documentation-structure policy applies to
+same criterion `docs/CONTRIBUTING.md`'s documentation rule applies to
 `inference/unit_root.h`'s break tests and `sd/qvarma.h`'s reliability limits. What is
 below stays here because it is read alongside the rules above: what this
 directory has already changed in the library, and what it still does not cover.

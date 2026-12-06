@@ -2,9 +2,9 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy).
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`).
 
-`solver/optimizer.h` defines the shape every gradient-based optimizer in this project can be used through: a small vtable-style interface (a `void*` state plus `step`/`free` function pointers), not a concrete algorithm. It exists so a model's training loop can run any optimizer - Adam today, SGD or RMSprop later - without being rewritten when a new one is added: `nn/mlp.h`'s `mlp_fit_with_optimizer` takes one through this interface, and `mlp_fit` builds Adam through it, since README's "Model fitting API" policy has a model's `fit` build its optimizer itself.
+`solver/optimizer.h` defines the shape every gradient-based optimizer in this project can be used through: a small vtable-style interface (a `void*` state plus `step`/`free` function pointers), not a concrete algorithm. It exists so a model's training loop can run any optimizer - Adam today, SGD or RMSprop later - without being rewritten when a new one is added: `nn/mlp.h`'s `mlp_fit_with_optimizer` takes one through this interface, and `mlp_fit` builds Adam through it, since `docs/IMPLEMENTING_A_MODEL.md` has a model's `fit` build its optimizer itself.
 
 This is the lowest file in `solver/`'s own small internal chain: `solver/optimizer.h` (interface) `<-` `solver/adam.h` (implementation), mirroring the same "interface below, implementation above" shape as `linalg/mat.h <- linalg/decomp.h <- linalg/solver.h` at the top level, just at a smaller scale and one level up.
 

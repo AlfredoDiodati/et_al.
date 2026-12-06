@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy): a general optimizer with no model in it.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`): a general optimizer with no model in it.
 
 `brent_bounded` minimises a function of one variable over a closed interval with Brent's method: golden-section steps, replaced by a parabola through the three best points whenever the parabola is trustworthy, and no derivatives. It is a port of scipy's `_minimize_scalar_bounded` (scipy 1.18.0, `scipy/optimize/_optimize.py`), the algorithm behind `minimize_scalar(method="bounded")` and `fminbound`. That code follows the `fmin` routine of Forsythe, Malcolm and Moler, *Computer Methods for Mathematical Computations* (1977), which is Brent's *Algorithms for Minimization Without Derivatives* (1973), chapter 5. The variable names are scipy's, so a line can be checked against a line: `xf` the best point so far, `nfc` the second best, `fulc` the previous `nfc`, `a` and `b` the bracket, `e` the step before last and `rat` the last one.
 

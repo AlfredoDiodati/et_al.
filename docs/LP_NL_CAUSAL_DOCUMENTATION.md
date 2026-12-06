@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** model (see README's [Installation tiers](../README.md#installation-tiers) policy). It exposes fitting procedures and fitted results, and builds on `lp/lp_nl.h`.
+**Installation tier:** model (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`). It exposes fitting procedures and fitted results, and builds on `lp/lp_nl.h`.
 
 `lp/lp_nl.h`'s state-dependent local projections split the lags between two states with a weight built from the Hodrick-Prescott cycle of a switching series. That weight at period `t` depends on periods after `t` in two ways: the two-sided filter, `mat_hp_cycle`, uses the whole sample for the trend at `t`, and the cycle is standardised with its mean and standard deviation over all `T` periods. This header is the same model with a weight at `t` computed from periods `1..t` only. The cycle comes from `filter/hp.h`'s causal filter, `mat_hp_cycle_causal`, and is standardised with the mean and standard deviation of the cycle up to `t`.
 

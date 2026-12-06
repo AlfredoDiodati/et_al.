@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Installation tier:** core (see README's [Installation tiers](../README.md#installation-tiers) policy) — a general-purpose numerical tool, the analogue of `numpy.random`'s bit-generator core.
+**Installation tier:** core (see [Installation tiers](CONTRIBUTING.md#installation-tiers) in `docs/CONTRIBUTING.md`) — a general-purpose numerical tool, the analogue of `numpy.random`'s bit-generator core.
 
 `random/random.h` is the general randomization engine every `dist/` sampler draws from: an explicit-state generator plus the variate primitives (uniform, standard normal, gamma, and a uniform random permutation) that distribution-shaped sampling is built out of. It is the base file of `random/`, the directory holding the bit generator and the sampling schemes built on it, and it depends on nothing at all — not even `linalg/mat.h` — and the `Mat`-valued, parameterized samplers (`gauss_sample`, `student_sample`, `mvgauss_sample`, `mvstudent_sample`) live in the `dist/` files, which call down into this one: the same include direction as every other layer, and the same split as "the engine knows nothing about `loc`/`scale`/`cov`". The `Rng` type with `rng_*` function prefixes follows `ad.h`'s `Tape`/`tape_*` precedent of naming functions after the type they operate on.
 
