@@ -287,8 +287,8 @@ static inline Mat stats_vec_mean(Mat x) {
 }
 
 /* Above this many columns, the hand-rolled O((n-lag)*d^2) loop below
-   loses to a BLAS gemm formulation of the same computation - measured
-   (docs/PERFORMANCE_BACKLOG.md item 4): the loop wins below d~8, is
+   loses to a BLAS gemm formulation of the same computation - measured:
+   the loop wins below d~8, is
    ~3x slower than the gemm path at d=32, ~9x slower at d=128. */
 #define STATS_AUTOCOV_GEMM_MIN_D 16
 
@@ -300,10 +300,8 @@ static inline Mat stats_vec_mean(Mat x) {
    separate (n-lag) x d buffers (one per gemm operand) instead of one
    shared n x d buffer - a real, if short-lived, performance defect
    (never a wrong-output bug, so no correctness assertion could have
-   caught it: both versions produced identical results, see
-   docs/PERFORMANCE_BACKLOG.md item 4 for the measured regression this
-   caused) that doubles this exact count. See test_stats.c's
-   test_autocov_gemm_single_centering_pass. */
+   caught it: both versions produced identical results)
+   that doubles this exact count. */
 #ifdef STATS_TEST_INSTRUMENT
 long stats_test_autocov_centering_writes = 0;
 #define STATS_TEST_COUNT_CENTER() (stats_test_autocov_centering_writes++)
@@ -385,7 +383,7 @@ static inline Mat stats_autocov(Mat x, int lag) {
    at every call site rather than hidden behind an argument. Exists
    because the double-precision gemm path above, while it uses BLAS
    correctly, is inherently ~2-3.5x slower than an equivalent float32
-   computation (confirmed directly, docs/PERFORMANCE_BACKLOG.md item 4) -
+   computation -
    for callers who want stats_autocov's speed to actually beat NumPy's own
    (float32) reference implementation rather than trail it by ~2.6-2.9x,
    and who accept float32's own accumulation error for doing so (still
@@ -667,8 +665,7 @@ static inline int stats_gather_equal(mreal *arr, int lo, int hi, mreal pivot) {
    pass gathers the run at the front and the selection stops if k is in it.
    On distinct values in random order it measured within noise of the
    selection before it, and on input already sorted 7 to 18 per cent slower,
-   which was accepted for removing the collapse. Measured in
-   docs/STATS_PERFORMANCE_DOCUMENTATION.md. */
+   which was accepted for removing the collapse. */
 static inline void stats_quickselect(mreal *arr, int lo, int hi, int k) {
     int lower_bound_known = 0;
     while (lo < hi) {

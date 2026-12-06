@@ -29,8 +29,7 @@ Four things are checked, and the first is the one that only works here:
   4. zlib accepts what frame/gzip.h's DEFLATE encoder produces. The C suite can
      only round-trip the encoder through the decoder beside it, which
      proves the two halves agree but not that what they agree on is
-     DEFLATE. This is also where the ratio-against-zlib figures in
-     docs/GZIP_DOCUMENTATION.md come from.
+     DEFLATE.
 """
 
 import os
@@ -242,8 +241,7 @@ def check_zlib_accepts_our_deflate(tmp):
 
     tests/correctness/gzip_deflate.c can only round-trip its output through the
     decoder beside it, which proves the two halves agree but not that what they
-    agree on is DEFLATE. zlib is the arbiter, and it is also the reference the
-    ratio figures in docs/GZIP_DOCUMENTATION.md are measured against.
+    agree on is DEFLATE. zlib is the arbiter.
     """
     print("zlib accepts what gzip_deflate_raw produced, and at what ratio")
     src = os.path.join(tmp, "deflate_in.bin")

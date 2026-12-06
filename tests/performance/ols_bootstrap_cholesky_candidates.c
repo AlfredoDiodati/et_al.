@@ -12,9 +12,9 @@ Three versions of one draw, identical up to the part named:
   _potrf and solved by _potrs (blocked, through ?syrk, ?gemm and ?trsm, with
   the scratch _potrf_unblocked allocates), the pivot rule applied to the
   factor afterwards;
-- original: the code this was ported from (scoredriven_validation's
-  montecarlo/lp_regressions.h), whose accumulation copies the four rows into
-  fixed-size stack arrays rather than into the object's heap scratch.
+- original: an earlier version of the accumulation, copied into this file,
+  which copies the four rows into fixed-size stack arrays rather than into
+  the object's heap scratch.
 
 Data: per thread j, a K = 5 series of T = 397 periods, every variable an
 AR(1) with coefficient 0.5 and standard normal errors, rng_new(20261207, j),

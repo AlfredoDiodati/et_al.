@@ -475,7 +475,7 @@ static void test_vs_reference(void) {
 
 /* run_ref_comparison above only ever exercises d in 1..4 - never large
    enough to reach STATS_AUTOCOV_GEMM_MIN_D, so it gives zero coverage of
-   stats_autocov's gemm formulation (docs/PERFORMANCE_BACKLOG.md item 4).
+   stats_autocov's gemm formulation.
    Exercised here directly: d at, just above, and well above the
    threshold, through a strided view (the gemm path's own centering copy
    reads through AT() same as the loop path, but is worth checking
@@ -524,7 +524,7 @@ static void test_autocov_gemm_path(void) {
    value used), which is exactly why no assertion on stats_autocov's
    *output* - including the reference comparison above - could ever have
    caught it; it was only caught by re-measuring wall-clock time and then
-   profiling (see docs/PERFORMANCE_BACKLOG.md item 4). This checks the
+   profiling. This checks the
    actual algorithmic property that regression violated: the gemm path
    performs exactly one centering write per element of the n x d input,
    via the STATS_TEST_INSTRUMENT counter (see stats.h) - a bug in the
@@ -581,7 +581,7 @@ static void test_autocov_f32_views(void) {
 }
 
 /* stats_autocov_f32 trades stats_autocov's double-accumulation guarantee
-   for speed (docs/PERFORMANCE_BACKLOG.md item 4), so comparing it
+   for speed, so comparing it
    against an independent DOUBLE reference needs a looser, float32-
    appropriate tolerance instead of this file's usual TOL=1e-5f - the
    discrepancy here is the accepted precision cost, not a bug. Combined

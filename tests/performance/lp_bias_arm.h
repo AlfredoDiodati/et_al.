@@ -6,8 +6,7 @@
    headers are static inline behind #pragma once, so the two trees cannot
    share a translation unit; only plain scalars and arrays cross here. */
 
-/* The shape of every series: a local projection as the scoredriven_validation
-   calibration fits it. */
+/* The shape of every series: 5 variables, 4 lags, 15 horizons, 400 periods. */
 enum { LP_BIAS_ARM_K = 5, LP_BIAS_ARM_LAGS = 4, LP_BIAS_ARM_HOR = 15, LP_BIAS_ARM_T = 400 };
 
 /* Values one call writes: both states' b_d (the linear model fills the first

@@ -271,7 +271,7 @@ static inline DataFrame df_read_npy(const char *path) {
    assume it, and interop with real numpy is the actual point of writing
    .npy at all (see the file-level comment above). Verified against real
    numpy.load() during development, not just against this file's own
-   reader - see docs/NPY_DOCUMENTATION.md.
+   reader.
 
    frame/npz.h builds its archive members through this same function, so
    the alignment convention lives in one place rather than in each

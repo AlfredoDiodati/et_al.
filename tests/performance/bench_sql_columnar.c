@@ -4,10 +4,8 @@
    per column, no row-major storage at all during evaluation), with NO
    caching heuristics, no touch counting, no threshold - every column
    reference just reads its own contiguous array, unconditionally,
-   exactly like a Polars/Arrow ChunkedArray. See bench_sql_hybrid.c for
-   the earlier, heuristic-based prototype this is a contrasting design
-   to, and docs/PERFORMANCE_BACKLOG.md item 5 / bench_storage_layout.c
-   for the measurements both are built on.
+   exactly like a Polars/Arrow ChunkedArray, in contrast to the earlier
+   heuristic-based prototype in bench_sql_hybrid.c.
 
    Two modes, bracketing the amortization question bench_storage_layout.c
    raised but couldn't answer with the real evaluator:

@@ -6,7 +6,7 @@
 A dynamic factor model with time-varying loadings, the state space model of
 models/_ss_nobucket.py in the repository
 github.com/AlfredoDiodati/volatility_surface (author Alfredo Diodati), on
-filter/kalman.h. See docs/DYNAMIC_FACTOR_DOCUMENTATION.md.
+filter/kalman.h.
 
 With N = max_n cross-sectional entries per period and p loadings,
 
@@ -41,8 +41,7 @@ Every function the source file defines has its counterpart, under this
 file's prefix: dynamic_factor_fit, dynamic_factor_fit_collapsed,
 dynamic_factor_forecast, dynamic_factor_forecast_rolling_h,
 dynamic_factor_forecast_h and dynamic_factor_simulation. A fit is cached and
-resumed through dynamic_factor_fit_cached, as docs/IMPLEMENTING_A_MODEL.md
-describes.
+resumed through dynamic_factor_fit_cached.
 */
 
 typedef struct {

@@ -228,8 +228,8 @@ static void test_against_the_paper(void) {
     /* One break is where this can be pinned to the paper, and there it agrees:
        the search is a single pass and there is nothing left to differ about. At
        two or more the simulated values run further below the table than sample
-       size explains, which is a real difference in procedure and is recorded in
-       docs/COINTEGRATION_DOCUMENTATION.md rather than tuned away. The second
+       size explains, which is a real difference in procedure and is left
+       rather than tuned away. The second
        sample size is here to show that it is not sample size. */
     MakiCritical single = maki_critical(2, 300, MAKI_LEVEL, 1, 1, (mreal)0.05, 400, 8201);
     CHECK_NEAR(single.critical[1], table_five_percent[0], 0.25,

@@ -45,8 +45,8 @@
       likelihood, so the score is zero identically and not merely small. It is both
       asserted and reported.
 
-   Both estimators inherit the scale redundancy documented in
-   docs/MATGAUSS_DOCUMENTATION.md: only the Kronecker product
+   Both estimators inherit the scale redundancy of the matrix normal:
+   only the Kronecker product
    colcov (kron) rowcov is identified, so (rowcov, colcov) and
    (a*rowcov, colcov/a) are indistinguishable in any sample. The moment
    estimator is therefore compared against the two identified targets
@@ -159,8 +159,7 @@ static void symmetrize(double *a, int d) {
 }
 
 /* Position of entry (i,j) inside the column-stacked vectorization, the
-   ordering docs/MATGAUSS_DOCUMENTATION.md states the Kronecker identity
-   in. */
+   ordering in which the Kronecker identity holds. */
 static int vec_index(int i, int j) { return j * N_ROWS + i; }
 
 /* out[a][b] = v[j][l] * u[i][k] with a = vec_index(i,j) and

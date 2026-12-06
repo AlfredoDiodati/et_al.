@@ -7,8 +7,8 @@
    This does not benchmark against pandas/NumPy - that is what
    bench_frame.py is for. This benchmarks our own three storage-layout
    candidates against *each other*, across the access patterns df_sql
-   actually performs, so a real redesign decision (see
-   docs/PERFORMANCE_BACKLOG.md item 5) can be made from measurement
+   actually performs, so a real redesign decision
+   can be made from measurement
    instead of intuition. Not wired into bench.sh/bench_report.txt (those
    are specifically for the "do we beat the Python reference" suites,
    ctypes-loaded .so files) - this is a plain executable, run directly:
@@ -21,8 +21,7 @@
                  straight into mat_mul/gemm for the numerical/regression
                  side of this library with zero copy.
      COL_MAJOR - ncols separate contiguous buffers, one per column. What
-                 Polars/Arrow do (see docs/PERFORMANCE_BACKLOG.md item 5's
-                 research notes) - "at rest", no per-scenario gather.
+                 Polars/Arrow do - "at rest", no per-scenario gather.
      CACHED    - starts from the same ROW_MAJOR buffer; each scenario
                  first gathers only the column(s) it touches into a
                  scratch contiguous buffer (the query-time-cache
@@ -357,8 +356,7 @@ int main(void) {
 
     printf("bench_storage_layout: ROW_MAJOR (current DataFrame) vs COL_MAJOR\n");
     printf("(Polars/Arrow-style) vs CACHED (query-time columnar cache on top\n");
-    printf("of row-major) - see this file's header comment and\n");
-    printf("docs/PERFORMANCE_BACKLOG.md item 5 for what each scenario means.\n");
+    printf("of row-major) - see this file's header comment for what each scenario means.\n");
     printf("mreal = %s\n", sizeof(mreal) == sizeof(double) ? "double (MAT_DOUBLE)" : "float");
 
     header("filter (WHERE col > 0, single pass)");

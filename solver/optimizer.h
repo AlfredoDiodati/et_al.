@@ -19,8 +19,7 @@
    state is heap-allocated by whichever *_init function builds it (it must
    outlive that call), and owned by the Optimizer value until freed via
    .free(state). solver/adam.h's adam_optimizer_init is the reference
-   implementation; see docs/OPTIMIZER_DOCUMENTATION.md for a worked example
-   of implementing a new one. */
+   implementation. */
 
 typedef struct Optimizer {
     void *state;

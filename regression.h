@@ -374,8 +374,7 @@ static inline Mat lag_matrix(Mat y, int p) {
 }
 
 /* Least squares on resampled rows, and the second-order bias of least squares
-   from independent replications. See docs/REGRESSION_DOCUMENTATION.md,
-   "Resampled rows and replication bias".
+   from independent replications.
 
    A bootstrap draw that takes row i of the data counts[i] times has the
    normal equations x' W x beta = x' W y, W = diag(counts), so it is solved
@@ -395,7 +394,7 @@ static inline Mat lag_matrix(Mat y, int p) {
    own strides: called with the constants of _ols_frequency_accumulate's stack
    path, a whole bias bootstrap of lp/lp_bias.h took 0.86 to 0.94 of the time
    on each horizon's own rows; left to the compiler, which did not specialize
-   it, 0.98 to 1.00 (docs/REGRESSION_DOCUMENTATION.md). */
+   it, 0.98 to 1.00. */
 static inline __attribute__((always_inline)) void _ols_frequency_accumulate_rows(Mat x, Mat y, int q, const int *counts,
     double *restrict gram, double *restrict cross, double *restrict plain, double *restrict counted, double *restrict targets,
     const int sx, const int sy) {
@@ -566,8 +565,7 @@ static inline Mat ols_frequency_weighted(Mat x, Mat y, const int *counts, int *s
 
 /*
 The draws of a bootstrap that resamples the rows of one least squares fit,
-together with each draw's first-order term, eqs. (6.1) and (6.2) of the
-procedure docs/REGRESSION_DOCUMENTATION.md cites.
+together with each draw's first-order term.
 
 ols_bootstrap_new fits y (m x q) on x (m x n) by ols and keeps the
 coefficients beta_hat, the residuals u = y - x beta_hat, the Cholesky factor
@@ -774,9 +772,12 @@ static inline int ols_bootstrap_draw_rows(OlsBootstrap *b, const int *counts, Ma
 
 /*
 The second-order bias of least squares coefficients from M independent
-replications of the same regression: the least squares case of eq. (5.10) of
-the procedure docs/REGRESSION_DOCUMENTATION.md cites, after Rilstone,
-Srivastava and Ullah (1996) and Bao and Ullah (2007). The estimating equation
+replications of the same regression: the least squares case of the
+second-order bias of P. Rilstone, V. K. Srivastava and A. Ullah, "The
+second-order bias and mean squared error of nonlinear estimators", Journal of
+Econometrics 75(2), 1996, 369-395, and Y. Bao and A. Ullah, "The second-order
+bias and mean squared error of estimators in time-series models", Journal of
+Econometrics 140(2), 2007, 650-669. The estimating equation
 is s_T(beta) = (1/T) sum_t x_t (x_t' beta - y_t), so its Jacobian
 H_T = x'x / T does not depend on beta and its second derivative is zero, and
 the bias of the coefficients to order 1/T is

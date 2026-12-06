@@ -77,9 +77,6 @@
    HAC computed on the data; under MCS_VARIANCE_HAC_RESAMPLE that
    inflates every bootstrap t-statistic, raises the p-value, and returns
    a larger confidence set. The other two agree closely with each other.
-   tests/correctness/test_mcs_variance.c measures both statements on
-   this code path and writes out/mcs_variance_size.txt;
-   docs/MCS_DOCUMENTATION.md quotes the table.
 
    dm_test has a lag window of its own and its own default, the
    rectangular window at truncation h-1 that Diebold and Mariano
@@ -105,9 +102,7 @@
      that count, about 0.02 at 1000 draws and 0.01 at 3000; how well the
      procedure covers does not move with it at all. What coverage does
      depend on is the sample length against the number of models, and it
-     wants roughly two hundred observations per model. See
-     docs/MCS_RELIABILITY_DOCUMENTATION.md before trusting a set over a
-     wide field.
+     wants roughly two hundred observations per model.
    - One set of resamples serves every elimination round rather than a
      fresh set per round, which is what the paper and the common
      implementations do. The resampling is of observations, and an
@@ -121,7 +116,7 @@
      redrew each round; measured over 200 replications the two agree in
      mean MCS p-value to within Monte Carlo error and return the same
      confidence set more often than two runs of one scheme under
-     different streams do. See docs/MCS_PERFORMANCE_DOCUMENTATION.md.
+     different streams do.
    - Every estimated variance is floored at MCS_VAR_FLOOR before its
      square root is taken. Two models with identical losses give a
      differential that is exactly zero at every observation, and 0/0
@@ -475,9 +470,7 @@ static inline int mcs_effective_hac_lag(const DataFrame *losses, MCSOptions opt)
    at all, and the per-model resampled deviations are formed once on the
    first round and read by every later one - under MCS_TR together with
    every pair's spread. That is what makes a thousand models tractable -
-   see mcs_round for why neither quantity changes as the set shrinks,
-   and MCS_DOCUMENTATION.md for what sharing the draws across rounds
-   means for the p-values. */
+   see mcs_round for why neither quantity changes as the set shrinks. */
 typedef struct {
     double *d;
     double *dbar;

@@ -60,8 +60,7 @@
    largest off-diagonal entry of the basis's own cross-product - which is
    zero for a perfectly orthonormal basis - is 3e-16 through the QR at
    every n from 4 to 95, and through the recurrence is 1e-14 at n = 12,
-   1e-12 at n = 20, 1e-9 at n = 30 and 0.4 at n = 60. See
-   docs/POLY_BASIS_DOCUMENTATION.md for the table and what it costs.
+   1e-12 at n = 20, 1e-9 at n = 30 and 0.4 at n = 60.
 
    R's 95-level ceiling on contr.poly is kept for the same reason: past
    it the centred scores raised to the power n - 1 overflow, which is a

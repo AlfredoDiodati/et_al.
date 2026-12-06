@@ -66,10 +66,7 @@ condition is C(theta) <= 1 - delta, delta in (0, 1) a field of the spec, with
     Phi~ = L^-1 diag(b) L,  Psi~_j = r L^-1 A_j L^-T L,  r = sqrt((nu+K)(nu+2)) / nu,
 
 ||.|| the spectral norm and L = Omega_inv. This is a contraction condition
-derived for this model, proved in
-docs/SCORE_DRIVEN_LOCATION_INVERTIBILITY_DERIVATION_DOCUMENTATION.md and
-summarized against this file in
-docs/SCORE_DRIVEN_LOCATION_INVERTIBILITY_DOCUMENTATION.md; the derivation
+derived for this model. The derivation
 writes the update as Psi_j u(v) with u(v) = nu/(nu + q) v, which is this
 file's A_j s_t with Psi_j = r A_j L^-T, and this file's diagonal b is its
 Remark 2 with Phi_1 = diag(b). Invertibility is in the sense of F. Blasques

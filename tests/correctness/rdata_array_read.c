@@ -244,8 +244,7 @@ static void test_real_sample_file(void) {
    `1:n`/`seq_along`/`seq_len`-derived vector, both standalone and inside
    a data.frame, including a negative step) and factor columns (an
    integer-coded vector plus a 'levels' attribute, which must resolve to
-   the category labels, not the raw codes). See docs/RDATA_DOCUMENTATION.md's
-   Testing section for how these fixtures were derived. */
+   the category labels, not the raw codes). */
 static void test_real_altrep_and_factor_fixture(void) {
     puts("real rdata_altrep_and_factor.RData: ALTREP compact sequences and factor columns resolve correctly");
 
@@ -366,7 +365,7 @@ static void test_one_shot_convenience_api_contract_violations(void) {
    ("compact_intseq"/"base") after the first one, the one ALTREP-specific
    REFSXP path the other fixtures never reach (confirmed independently by
    grepping the decompressed stream for a single occurrence of each
-   string - see docs/RDATA_DOCUMENTATION.md's Testing section). */
+   string). */
 static void test_real_edge_cases_fixture(void) {
     puts("real rdata_edge_cases.RData: empty vectors, NA in every type, nested lists, and repeated ALTREP objects all parse correctly");
 

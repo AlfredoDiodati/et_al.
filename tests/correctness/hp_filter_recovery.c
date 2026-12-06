@@ -50,7 +50,7 @@ which moves the mean trend by far less than a Monte Carlo standard error. Checke
 
 float64 only: the conditioning of I + lambda D'D (about 25600 at lambda =
 1600) leaves float32 with three or four digits, which is a property of the
-problem documented in docs/HP_FILTER_DOCUMENTATION.md rather than something
+problem rather than something
 to measure here. The numbers go to out/hp_filter_recovery_report.txt.
 */
 #include "../../filter/hp.h"

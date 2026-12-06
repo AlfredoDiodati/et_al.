@@ -1,13 +1,13 @@
 """lp_lin against lpirfs 0.2.5. bench_lp_nl.py does the same for lp_nl.
 
-Setup: the calibration's specification, 5 variables, 4 lags, horizon 15,
+Setup: 5 variables, 4 lags, horizon 15,
 shock_type 1 (unit shocks). Data from numpy's default_rng(0): a VAR(1) with
 coefficient 0.5 I + 0.1 N(0, 1) and standard normal errors, at 200 and 500
 observations. Every library at its default thread count on this machine (16
 hardware threads), float64.
 
-lpirfs (the R package, which has to be installed) is called as the
-calibration calls it, through Rscript: default num_cores, which is 1 but still starts a worker
+lpirfs (the R package, which has to be installed) is called
+through Rscript with the default num_cores, which is 1 but still starts a worker
 process per call through parallel::makeCluster. Its time is the best of 3
 batches of at least 2 s, the clock read once per batch, inside R. Starting
 and stopping that one-worker cluster alone is timed the same way and reported

@@ -47,8 +47,7 @@ against the same kernel's own serial time.
 A last table sweeps one left triangular solve over n and the right-hand-side
 count from one caller, with ?trsm, the loop and the shipped _trtrs side by
 side: where OpenBLAS starts handing the call to its threads, and how much work
-the loop still beats it on once it does. docs/PERFORMANCE_BACKLOG.md item 19
-reads it.
+the loop still beats it on once it does.
 
 Not a correctness test - test_mat.c and chol_solve_blas_only.c check the
 kernels against the BLAS routines they dispatch to. This file only reports
@@ -59,9 +58,7 @@ are compared.
 Every number here is one machine's, against one build of OpenBLAS, so this is
 the file to run first on new hardware: the six constants it reports at the
 bottom are what is compiled in, and the table above them says whether they are
-still in the right place. What travels and what does not is written out in
-docs/MATRIX_DOCUMENTATION.md, "The dispatch thresholds are measured on one
-machine".
+still in the right place.
 
 Standalone, no Python driver. Build and run:
   make bench-small_blas_threshold

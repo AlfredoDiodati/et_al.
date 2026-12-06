@@ -31,8 +31,8 @@
    forward implementations for in linalg/decomp.h/linalg/solver.h. The one place this
    file's formula diverges from the paper's table as transcribed is
    ad_chol_solve - see its own comment below for why and how it was
-   re-derived and verified independently. Deferred (see Known limitations
-   in docs/AD_DOCUMENTATION.md): raw LU/Cholesky *factorization* adjoints
+   re-derived and verified independently. Deferred:
+   raw LU/Cholesky *factorization* adjoints
    (getrf/potrf) - the paper's formulae for these are a bottom-up,
    right-to-left triangular back-substitution, not a single BLAS
    call, and are not needed as long as solves/determinant are differentiated
@@ -53,8 +53,7 @@
    broadcasting is a separate, unrelated concern layered on top of plain
    linalg/mat.h calls, not something this file's ops inherit. The one
    deliberate exception is ad_broadcast_mul, for multiplying by a 1x1 node
-   whose own gradient is wanted - see its own comment and
-   docs/AD_DOCUMENTATION.md's Known limitations. */
+   whose own gradient is wanted - see its own comment. */
 
 typedef struct Node {
     Mat val;                 /* forward value - an owner, freed by tape_free */
@@ -325,8 +324,7 @@ static inline Node *ad_scale(Tape *t, Node *a, mreal s) {
    deliberate exception to this file's "no broadcasting" rule, and
    ad_scale's tracked-scalar counterpart: ad_scale's s has no gradient of
    its own because it's a plain mreal with nowhere to carry one, while here
-   s is itself a Node the tape must differentiate through (see
-   docs/AD_DOCUMENTATION.md's Known limitations, and the note at this
+   s is itself a Node the tape must differentiate through (see this
    file's own top comment). y = a*s is bilinear in the pair (a, s), the
    same shape ad_dot's backward has for (x, y): abar += cbar*s (s's
    current value, broadcast to every element), sbar += dot(cbar, a). */
@@ -1123,8 +1121,7 @@ static inline void tape_backward(Tape *t, Node *output) {
    Why here rather than in a file of its own: this is reverse-mode automatic
    differentiation, which is what ad.h is, and a header that duplicates
    an existing one's role merges into
-   it - the same call that put eigendecomposition in linalg/decomp.h. The
-   documentation is split instead, in docs/AD_TENSOR_DOCUMENTATION.md.
+   it - the same call that put eigendecomposition in linalg/decomp.h.
 
    Every adjoint below is the matrix-level rule, not a scalar graph: the
    batched product differentiates into two batched products, an einsum into

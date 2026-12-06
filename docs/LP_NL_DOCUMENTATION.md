@@ -54,14 +54,14 @@ What the fit notes show in the cases particular to this model, measured in `test
 
 ### Both models at once
 
-The calibration fits `lp_lin` and `lp_nl` on the same data, and both need the linear VAR behind `d`. `lp_lin_and_nl(y, switching, spec, bands)` returns both fits and fits that VAR once:
+When `lp_lin` and `lp_nl` are fitted on the same data, both need the linear VAR behind `d`. `lp_lin_and_nl(y, switching, spec, bands)` returns both fits and fits that VAR once:
 
 - **The linear fit** is `lp_lin_with_bands(y, spec.lin, bands)`'s own call, and takes the VAR from its horizon-1 regression.
 - **The state-dependent fit** reuses that `d` and those VAR notes rather than calling `var_fit`.
 
 The state-dependent responses therefore differ from `lp_nl_with_bands`' only through `d`, a QR solve against the horizon-1 solve of the same regression, and agree to rounding. The linear fit equals a separate `lp_lin_with_bands` call bit for bit when both run the same compiled code. In a program that also calls `lp_lin_with_bands` directly, the compiler inlines a separate copy of it into each caller, and under `-ffast-math` the copies may contract into fused multiply-adds differently: in `lp_nl_correctness.c` they differ by `1.2e-17` relative, and are equal with `-ffp-contract=off`, with `-fno-inline` or without `-ffast-math`.
 
-At the calibration's specification it is 7 to 10 per cent faster than the two separate calls (`docs/LP_PERFORMANCE_DOCUMENTATION.md`). The two parts are cached with `lp_lin_save_fit` and `lp_nl_save_fit` as usual.
+At 5 variables, 4 lags and horizon 15 it is 7 to 10 per cent faster than the two separate calls (`docs/LP_PERFORMANCE_DOCUMENTATION.md`). The two parts are cached with `lp_lin_save_fit` and `lp_nl_save_fit` as usual.
 
 ### The cache
 
@@ -103,7 +103,7 @@ LpNlFit  lp_nl_fit_cached(Mat y, Mat switching, LpNlSpec spec, LpBands bands, co
 - `y` is `K x T` and may be a strided view. The switching series is `T x 1`. Neither is modified.
 - The last horizon's regression needs at least as many rows as regressors, for the VAR as in `lp_lin`, `T - lags_endog_lin - hor + 1 >= 1 + K lags_endog_lin`, and for the state-dependent design `T - first - hor + 1 >= 1 + 2 K lags_endog_nl`, with `first = max(lags_endog_nl, lag_switching)`. Fewer is a contract violation and asserts, as are `lags_endog_nl` below 1, `gamma <= 0` with `use_logistic`, and `lambda < 0` with `use_hp`.
 
-The calibration's settings are `LpNlSpec { lin, 4, 1, 1, 1600, 2, 1 }` with `lin` the `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }` of `docs/LP_DOCUMENTATION.md`, and the 4-period moving average of GDP as the switching series.
+For example, `LpNlSpec { lin, 4, 1, 1, 1600, 2, 1 }` with `lin` the `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }` of `docs/LP_DOCUMENTATION.md`, with the 4-period moving average of GDP as the switching series, is a state-dependent specification.
 
 ## Discrepancies with the reference R code
 
@@ -137,7 +137,7 @@ The reference is `lpirfs` 0.2.5 on R 4.6.1. Every difference `docs/LP_DOCUMENTAT
 
 `tests/correctness/lp_nl_recovery.c`, a Monte Carlo study, in `make test` (float64), with the setup of `lp_recovery.c` (Gaussian shocks `u_t = P e_t`, `P = [1 0 0; 0.5 0.8 0; -0.3 0.2 0.6]`, 200 burn-in periods, unit shocks, 400 draws per case, 2000 under `STRESS=1`, nothing excluded). The pass criteria were fixed before running; the default run's numbers:
 
-1. **State dependent on linear data.** The VAR(2) of `lp_recovery.c` with an exogenous switching series, an AR(1) with coefficient 0.9 driven by its own shocks, through `lp_nl` with the calibration's weight settings (`use_hp`, `lambda` 1600, `gamma` 2, `lag_switching`) and 2 lags, draw `r` from `rng_new(2007, r)` and its switching series from `rng_new(3007, r)`. The data do not depend on the state, so both states tend to the linear truth. `T = 1600`, horizons 0 to 6, within 4 Monte Carlo standard errors plus `10 / T_e`; the largest bias is 0.452 of that allowance.
+1. **State dependent on linear data.** The VAR(2) of `lp_recovery.c` with an exogenous switching series, an AR(1) with coefficient 0.9 driven by its own shocks, through `lp_nl` with the weight settings (`use_hp`, `lambda` 1600, `gamma` 2, `lag_switching`) and 2 lags, draw `r` from `rng_new(2007, r)` and its switching series from `rng_new(3007, r)`. The data do not depend on the state, so both states tend to the linear truth. `T = 1600`, horizons 0 to 6, within 4 Monte Carlo standard errors plus `10 / T_e`; the largest bias is 0.452 of that allowance.
 2. **State dependent data.** `y_t = nu + (1 - w_{t-1}) B_1 y_{t-1} + w_{t-1} B_2 y_{t-1} + u_t`, with `w_t` the logistic of an exogenous AR(1), estimated by `lp_nl` with the weight `w` itself (`use_logistic` off), lagged, and 1 lag, so the regressors are the ones the data were made from, draw `r` from `rng_new(2008, r)` and `rng_new(3008, r)`. At horizon 1 the two states tend to `B_1 d` and `B_2 d`. `T = 1600`; the largest mean gap is 0.332 of the same allowance.
 
 The numbers go to `out/lp_nl_recovery_report.txt`.
@@ -153,22 +153,22 @@ Mutations, as the number of failing checks, were run on commit `59cc9d0`, when `
 | `lp_nl` using `lags_endog_lin` for its own lags | 836 (abort on the length check) | 0 |
 | the HP cycle standardised with divisor `T` | 159 | 0 |
 
-`tests/correctness/lp_nl_reference_agreement.py` (`make test-lp-nl-python PYTHON=...`, outside `make test` because it needs R with the `lpirfs` package installed) compares with `lpirfs` 0.2.5 itself, in both precisions, on the simulated data sets of `lp_reference_agreement.py` (`default_rng(2026)`), with `lambda` 1600 and `gamma` 2: on the `K = 3` and `K = 5` sets, the HP filter on a random walk around 100 with `lags_endog_nl` equal to, one below and one above `lags_endog_lin`, with one standard deviation shocks, with `lag_switching` off, and `use_hp` off on an AR(1) around zero; on the calibration-shaped set, the calibration's settings with the 4-period moving average of the first series as the switching series.
+`tests/correctness/lp_nl_reference_agreement.py` (`make test-lp-nl-python PYTHON=...`, outside `make test` because it needs R with the `lpirfs` package installed) compares with `lpirfs` 0.2.5 itself, in both precisions, on the simulated data sets of `lp_reference_agreement.py` (`default_rng(2026)`), with `lambda` 1600 and `gamma` 2: on the `K = 3` and `K = 5` sets, the HP filter on a random walk around 100 with `lags_endog_nl` equal to, one below and one above `lags_endog_lin`, with one standard deviation shocks, with `lag_switching` off, and `use_hp` off on an AR(1) around zero; on the set of 5 series near 460, 0.9 and 0.02, the settings above with the 4-period moving average of the first series as the switching series.
 
 Every response of both states, every band and `fz` is compared, with the tolerance of `docs/LP_DOCUMENTATION.md` built from the larger of the VAR's and the state-dependent design's `cond(X'X)`, and with `e`, the larger of the unit roundoff and the largest gap measured in `fz`, in place of the unit roundoff. `fz` itself must agree within the HP filter's tolerance carried through the standardisation and the logistic.
 
 All 60 comparisons pass, 15 settings with one `fz` comparison and one of the responses each, in 2 precisions. The numbers below were measured on commit `59cc9d0`, when one script compared both models; the `lp_nl` comparisons are the same cases on the same data with the same tolerance. In float64:
 
-- with `use_hp`: `fz` differs by `1.0e-11` to `7.3e-11`, from `lpirfs`' dense HP inverse, and the largest response gap is at most 0.012 of its bound. On the calibration-shaped data that is about `1.3e-8` relative.
+- with `use_hp`: `fz` differs by `1.0e-11` to `7.3e-11`, from `lpirfs`' dense HP inverse, and the largest response gap is at most 0.012 of its bound. On the 5 series near 460, 0.9 and 0.02 that is about `1.3e-8` relative.
 - without `use_hp`: `fz` differs by `5.6e-16`, and responses reach 0.036 of their bound.
 
 Swapping the two states fails 23 comparisons.
 
-In float32 the HP weights differ by `3.5e-3`, the filter's conditioning at `lambda = 1600`. Six comparisons with the HP filter, and all three on the calibration-shaped data, have a bound of one or more and are checked for shape only. A float64 build is the one to use for these data and for `lp_nl` with `use_hp`.
+In float32 the HP weights differ by `3.5e-3`, the filter's conditioning at `lambda = 1600`. Six comparisons with the HP filter, and all three on the 5 series near 460, 0.9 and 0.02, have a bound of one or more and are checked for shape only. A float64 build is the one to use for these data and for `lp_nl` with `use_hp`.
 
 ## Speed
 
-`docs/LP_PERFORMANCE_DOCUMENTATION.md`. In short, at the calibration's specification and 200 observations a single `lp_nl` call takes 0.61 ms without bands and 1.14 ms with the bands `lpirfs` always computes, about 1600 times less than `lpirfs`' 1807 ms.
+`docs/LP_PERFORMANCE_DOCUMENTATION.md`. In short, at 5 variables, 4 lags, horizon 15 and 200 observations a single `lp_nl` call takes 0.61 ms without bands and 1.14 ms with the bands `lpirfs` always computes, about 1600 times less than `lpirfs`' 1807 ms.
 
 ## Known limitations and future work
 

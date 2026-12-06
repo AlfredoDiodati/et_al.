@@ -3,8 +3,8 @@ What happens to a statistic when the data reaching it has a hole in it.
 
 frame/join.h is the one place in this project that writes a real NaN into a
 numeric column: a JOIN_LEFT or JOIN_FULL output row with no match on one side
-has no other honest value to carry (docs/JOIN_DOCUMENTATION.md, and the note on
-missing values in docs/FRAME_DOCUMENTATION.md). frame/sql.h then handles NaN
+has no other honest value to carry.
+frame/sql.h then handles NaN
 deliberately at eighteen separate places. Above that layer nothing does:
 inference/unit_root.h, inference/cointegration.h, inference/mcs.h and
 nn/mlp.h contain no NaN handling at all between them.

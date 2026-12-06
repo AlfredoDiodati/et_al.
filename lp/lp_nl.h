@@ -29,9 +29,6 @@ VAR with lags_endog_lin lags, as in lpirfs.
 The fit is built in two internal steps, _lp_nl_start before the weight and
 _lp_nl_estimate after it, so that lp/lp_nl_causal.h can fit the same model
 with a weight of its own; the fit's causal_hp records which weight was used.
-
-See docs/LP_NL_DOCUMENTATION.md, which also lists where this differs from
-lpirfs.
 */
 
 typedef struct {
@@ -289,7 +286,7 @@ static inline LpNlFit lp_nl_with_bands(Mat y, Mat switching, LpNlSpec spec, LpBa
 /* lp_nl_with_bands without bands. */
 static inline LpNlFit lp_nl(Mat y, Mat switching, LpNlSpec spec) { return lp_nl_with_bands(y, switching, spec, (LpBands){0}); }
 
-/* Both models on the same data, as the calibration fits them. */
+/* Both models on the same data. */
 typedef struct {
     LpLinFit lin;
     LpNlFit nl;

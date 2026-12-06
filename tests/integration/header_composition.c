@@ -9,10 +9,9 @@ text, or a header that only compiles because whatever included it first
 happened to pull in <string.h>, are all invisible today and all land on the
 first user who includes two modules together.
 
-docs/IMPLEMENTING_A_MODEL.md's policy already anticipates the first of
-those: "the prefix comes back when the file moves into a shared library,
-because C has one flat namespace and two models cannot both export fit."
-Nothing enforced it until this file.
+The first of those is why model functions carry the model's name as a prefix
+in this library: C has one flat namespace, and two models cannot both export
+fit.
 
 There are two translation units on purpose. This one includes every header in
 declaration order; header_composition_reverse.c includes them in the opposite

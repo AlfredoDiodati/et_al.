@@ -46,8 +46,7 @@ int main(void) {
     /* FULL: every order AND every customer, including "c4" (Dave, who
        has never ordered) - his row's "amount" comes back NaN, the
        genuine missing-value marker JOIN_LEFT/JOIN_FULL introduce for
-       numeric columns (see docs/JOIN_DOCUMENTATION.md, "What the output
-       looks like"). */
+       numeric columns. */
     DataFrame full = df_join(&orders, &customers, "customer_id", JOIN_FULL);
     printf("FULL join (orders, customers):\n"); df_print(&full);
 

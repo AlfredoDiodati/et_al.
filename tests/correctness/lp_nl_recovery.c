@@ -15,7 +15,7 @@ rank-deficient regression or a rejected Cholesky factor is a failure.
    tests/correctness/var_recovery.c uses: nu = (1, -0.5, 0.3), A_1, A_2
    listed below) with an exogenous switching series, an AR(1) with
    coefficient 0.9 driven by its own independent shocks, through lp_nl with
-   the calibration's settings (use_hp, lambda = 1600, gamma = 2,
+   the weight settings (use_hp, lambda = 1600, gamma = 2,
    lag_switching, 2 lags). The weights of the two states sum to one and the
    data do not depend on the state, so both states' responses tend to the
    same linear truth, var_impulse_responses of the true model with the true

@@ -75,8 +75,7 @@ and one progress line per range on stderr.
 The error of a fit is the largest absolute difference between estimate and
 truth over the parameters other than the intercepts c and nu, on the paper's
 scale: c is a level the I(1) block identifies slowly and nu is a flat
-direction past the Gaussian limit, both documented in
-docs/QVARMA_RELIABILITY_DOCUMENTATION.md, and either would hide the rest. nu
+direction past the Gaussian limit, and either would hide the rest. nu
 is reported on its own as |log(nu_hat / nu)|. The summary gives, per length
 and start, how many fits converged, how many perturbed-start fits ended below
 the likelihood at the truth, and the median, the 90th percentile and the

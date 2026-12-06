@@ -1,9 +1,7 @@
 """Comparative benchmark: production df_sql vs. all three session
 prototypes (v2 hybrid cache, v3 Polars-style columnar cold/warm, v4
 faithful Polars-technique port) vs. real pandas vs. real Polars, on
-identical data and equivalent queries. See docs/PERFORMANCE_BACKLOG.md
-item 5 and tests/performance/bench_sql_compare.c's header for the full
-narrative behind each variant. Not part of bench.sh/bench_report.txt
+identical data and equivalent queries. Not part of bench.sh/bench_report.txt
 (this compares our own candidates plus two external libraries, not the
 project's usual "do we beat the Python reference" single-library
 comparison) - run directly:

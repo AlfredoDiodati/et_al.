@@ -378,8 +378,8 @@ static void test_malformed_input_aborts(void) {
    under a hard timeout (a hang is a bug the same as a crash is - guard
    against an infinite loop the same way a wrong answer is guarded
    against), and accepts a normal exit or SIGABRT; any other signal
-   (SIGSEGV, SIGBUS, ...) fails the test. Run under ASan/UBSan
-   (see docs/GZIP_DOCUMENTATION.md's Testing section) this is what would
+   (SIGSEGV, SIGBUS, ...) fails the test. Run under ASan/UBSan,
+   this is what would
    actually catch a leak or an out-of-bounds access that happens not to
    crash outright - a crash-only check would miss it. --- */
 

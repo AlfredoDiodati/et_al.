@@ -24,7 +24,7 @@ left is between 1.15x and 1.5x at one thread, unreliable at full width. The
 probe gave every lane the same parameters, so its innermost loop read a
 broadcast scalar; a batch of fits is B fits at B different points, and a real
 batched filter has to carry B parameter sets. It also timed the forward pass
-alone. Both cost most of the gain. See docs/QVARMA_DOCUMENTATION.md.
+alone. Both cost most of the gain.
 
 What is timed. One value-and-gradient evaluation per series, which is what a
 fit asks for: 99.2% of a fit's wall time is inside the filter and every call a

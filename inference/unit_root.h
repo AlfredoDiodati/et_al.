@@ -14,8 +14,7 @@ Dickey-Fuller, KPSS, DF-GLS and Otto, plus the union-of-rejections strategies
 that combine them when the trend or the initial condition is uncertain. Three
 more allow the trend to break once at an unknown date: Zivot-Andrews, the
 Harvey, Leybourne and Taylor trend break test, and the Harris, Harvey,
-Leybourne and Taylor unit root test. See docs/UNIT_ROOT_DOCUMENTATION.md and
-docs/BREAK_TESTS_DOCUMENTATION.md.
+Leybourne and Taylor unit root test.
 
 ADF and KPSS have opposite null hypotheses, which is why running both is worth
 more than running either twice. ADF's null is a unit root, so rejecting is

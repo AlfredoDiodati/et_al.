@@ -50,8 +50,8 @@ typedef float mreal;
    version of this file's own Pitfalls guidance recommended
    __builtin_isnan/__builtin_isinf as "immune to the flag" - that turned
    out to be wrong for the actual -ffast-math superset this project's
-   CFLAGS uses; discovered while adding frame/csv.h's missing-value
-   handling, see docs/FRAME_DOCUMENTATION.md.) These bypass floating-point
+   CFLAGS uses.)
+   These bypass floating-point
    comparison semantics entirely: memcpy the value's bits into an integer
    and inspect the IEEE754 exponent/mantissa fields directly - the
    compiler has no floating-point-specific optimization to apply to plain
@@ -252,9 +252,7 @@ static inline Mat mat_sub(Mat a, Mat b) {
    Both, and linalg/factor.h's two, were measured on one machine against one
    build of OpenBLAS. They are the only constants in this library chosen that
    way, and a wider vector unit or a better-tuned BLAS moves them down. Run
-   make bench-small_blas_threshold on new hardware before trusting them; what
-   carries and what does not is in docs/MATRIX_DOCUMENTATION.md's "The four
-   dispatch thresholds are measured on one machine". */
+   make bench-small_blas_threshold on new hardware before trusting them. */
 #define MAT_GEMM_SMALL 8
 #define MAT_GEMM_VECTOR 64
 

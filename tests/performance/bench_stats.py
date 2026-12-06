@@ -1,6 +1,6 @@
 """stats.h vs NumPy: scalar statistics on long vectors, the lag-k
 autocovariance matrix against numpy's gemm-based formulation - the
-direct answer to STATS_DOCUMENTATION.md's open question of whether
+direct answer to the question of whether
 stats_autocov should switch to a mat_mul formulation as d grows - rank/
 spearman, and the prediction-quality metric family (mae/mse/rmse/medae/
 mape/rmsle/r2/huber_loss) added in the two most recent commits, which
@@ -121,7 +121,7 @@ for n, d in [(200_000, 2), (200_000, 8), (200_000, 32), (50_000, 128)]:
     npms = bench(lambda: np_autocov(x, 1))
     print(f"{f'{n}x{d}':>18}  {ours:>9.3f}  {npms:>9.3f}  {ours / npms:>7.2f}  {err:>9.2e}")
 
-    # verification only (docs/PERFORMANCE_BACKLOG.md item 4): float32
+    # verification only: float32
     # counterpart of stats_autocov's gemm path, measured here in the same
     # run as production (double) and NumPy above, for a same-execution
     # comparison of what a float32 build would cost

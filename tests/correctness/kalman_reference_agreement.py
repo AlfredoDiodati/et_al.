@@ -7,8 +7,8 @@ needs jax. The reference is a verbatim copy, in
 tests/correctness/kalman_reference/models/, of three files of the repository
 github.com/AlfredoDiodati/volatility_surface (author Alfredo Diodati):
 models/_kalman.py and models/_solver.py as of commit
-9407a5f44dbc2d6533f942e556e89ce2b4c72467, and models/_ss_nobucket.py as its
-author supplied it, which differs from that commit only in not adding 1e-8 I
+9407a5f44dbc2d6533f942e556e89ce2b4c72467, and models/_ss_nobucket.py as copied
+into tests/correctness/kalman_reference/models/, which differs from that commit only in not adding 1e-8 I
 to Z_t'Z_t before inverting it. Nothing is imported from outside the
 repository. JAX runs at float64.
 

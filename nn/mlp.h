@@ -109,7 +109,7 @@ static inline void mlp_free(MLP *net) {
 
 /* --- persistence: save/load a fitted MLP's architecture and weights via
    json.h, this project's designated layer for parameter (as opposed to
-   bulk-data) persistence (see docs/JSON_DOCUMENTATION.md). Only sizes/W/b
+   bulk-data) persistence. Only sizes/W/b
    are serialized - hidden_act/out_act are function pointers with no
    portable JSON representation, so mlp_from_json/mlp_load take them as
    arguments, the same way mlp_init does, rather than trying to round-trip
@@ -251,9 +251,7 @@ typedef struct {
    unchanged - the caller's own way to reach a validation set, a
    best-so-far checkpoint, etc. without global state. Return nonzero to
    stop training after this epoch; the returned MLPFit's epochs_run then
-   reflects how many epochs actually ran, not opts.epochs. This is what
-   closes the gap this file's own "Known limitations" used to note (no
-   early stopping / validation-set monitoring) - see docs/MLP_DOCUMENTATION.md. */
+   reflects how many epochs actually ran, not opts.epochs. */
 typedef int (*MLPEpochCallback)(int epoch, mreal train_loss, const MLP *net, void *user_data);
 
 /* Training-procedural options: must never affect the trained model's

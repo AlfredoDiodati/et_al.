@@ -2296,11 +2296,11 @@ changes followed, each measured on its own:
 - `lp_lin`'s VAR taken from its horizon-1 regression;
 - one-pass column norms in `regression.h`.
 
-At the calibration's specification (5 variables, 4 lags, horizon 15,
+At 5 variables, 4 lags, horizon 15,
 `T = 200`, float64, 16 threads), a single `lp_lin` call takes 0.55 to 0.57 of
 its former time and an `lp_nl` call 0.45. With many draws fitted at once,
 each on one thread, a draw with both fits takes about 0.48. The price is
-accuracy: on calibration-shaped data the responses are about 3 times
+accuracy: on 5 series near 460, 0.9 and 0.02 the responses are about 3 times
 further from the exact ones than QR at every horizon put them, `3.4e-12`
 against `9.6e-13` relative at worst. Every step, the
 setup and the accuracy check are in `docs/LP_DOCUMENTATION.md`, "How the
@@ -2348,9 +2348,9 @@ before either, and times all of them on random, sorted and repeated input; a
 new candidate is added there as another arm.
 
 
-## 24. The bootstrap draw's accumulation behind the code it was ported from (`regression.h`, `_ols_frequency_accumulate`) - fixed
+## 24. The bootstrap draw's accumulation behind an earlier version (`regression.h`, `_ols_frequency_accumulate`) - fixed
 
-`ols_bootstrap_draw` accumulates `x' W x` and `x' W u` four drawn rows per pass, copying the rows first into scratch the object allocated on the heap. The code it was ported from (scoredriven_validation's `montecarlo/lp_regressions.h`) copied them into stack arrays sized at compile time, for at most 41 regressors and 5 targets. On a local projection's state-dependent design, 41 regressors, 15 horizons of 393 to 379 rows, 16 threads each running 400 draws side by side, the original took 0.92 to 0.95 of the port's time in all 6 pairs, both orders; on the 21-regressor linear design, 0.98 to 1.01 (`make bench-ols_bootstrap_cholesky_candidates`, float64, 2026-11-28; setup in `docs/REGRESSION_DOCUMENTATION.md`).
+`ols_bootstrap_draw` accumulates `x' W x` and `x' W u` four drawn rows per pass, copying the rows first into scratch the object allocated on the heap. An earlier version, kept as the arm `original` of `tests/performance/ols_bootstrap_cholesky_candidates.c`, copied them into stack arrays sized at compile time, for at most 41 regressors and 5 targets. On a local projection's state-dependent design, 41 regressors, 15 horizons of 393 to 379 rows, 16 threads each running 400 draws side by side, the original took 0.92 to 0.95 of the port's time in all 6 pairs, both orders; on the 21-regressor linear design, 0.98 to 1.01 (`make bench-ols_bootstrap_cholesky_candidates`, float64, 2026-11-28; setup in `docs/REGRESSION_DOCUMENTATION.md`).
 
 What was tried: laying the heap scratch out as the original lays its arrays, no change; a variable-length array on the stack, about 3 per cent faster for both designs measured through the original as the common reference, not kept (no variable-length arrays elsewhere, size unbounded on the stack).
 

@@ -6,7 +6,7 @@
    executed directly against a single DataFrame: df_sql(&df, "SELECT ...").
 
    This is real SQL text, not a C expression-builder API - deliberately
-   chosen (see docs/SQL_DOCUMENTATION.md for the full rationale) because
+   chosen because
    the goal is a query surface anyone who already knows SQL can pick up
    immediately, and because the grammar is meant to grow toward joins and
    subqueries later. That growth path is exactly why this file is a
@@ -27,8 +27,8 @@
    genuinely user-typed query text - see "Error handling" right below.
 
    No NULL/missing-value semantics: this project does not represent
-   missing numeric values as NaN by default (see docs/CSV_DOCUMENTATION.md's
-   "A note on missing values"), so COUNT(x) and COUNT(*) are identical -
+   missing numeric values as NaN by default,
+   so COUNT(x) and COUNT(*) are identical -
    both just count rows in the group.
 
    Needs only frame/frame.h. Installation tier: core, a data-loading and
@@ -61,7 +61,7 @@
    sql_validate and the evaluator do not - by the time the evaluator
    runs, sql_validate has already proven every precondition its own
    asserts check holds, so it needs no changes of its own to support
-   this. See docs/SQL_DOCUMENTATION.md for the full design writeup. */
+   this. */
 
 typedef enum { SQL_OK, SQL_ERR_SYNTAX, SQL_ERR_DATA } SqlErrKind;
 typedef struct { SqlErrKind kind; char message[160]; } SqlError;
@@ -468,7 +468,7 @@ static SqlExpr *sql_parse_or(SqlParser *p) {
    FROM <ident> [WHERE expr] [GROUP BY ident (, ...)] [ORDER BY ident [ASC|DESC] (, ...)].
    FROM's table name is parsed and discarded - df_sql always operates on
    exactly the one DataFrame passed to it, so there is nothing to resolve
-   a table name against yet (see docs/SQL_DOCUMENTATION.md).
+   a table name against yet.
 
    ectx is NULL for df_sql's hard-crash mode (any grammar violation
    aborts immediately, via sql_fail -> assert), or a live SqlErrCtx for
@@ -874,7 +874,7 @@ static SqlEvalResult sql_eval(const SqlExpr *e, const DataFrame *df) {
    re-copies every previously added column), not O(n * n_cols), exactly
    the misuse df_add_numeric_col's own comment warns about. Measured via
    tests/performance/bench_frame.py and a controlled split of the
-   benchmarked query (see docs/PERFORMANCE_BACKLOG.md item 5): this
+   benchmarked query: this
    was the dominant cost in what had looked like a residual `ORDER BY`
    gap. Now builds out->numeric in one n x n_numeric allocation and
    writes each column directly into its final slot. */
@@ -906,8 +906,7 @@ static DataFrame sql_select_rows(const DataFrame *df, const int *rows, int n) {
    ported from two specific techniques in Polars' real source (crates/
    polars-compute/src/comparisons/simd.rs and crates/polars-arrow/src/
    bitmap/utils/slice_iterator.rs, tag py-1.38.1) rather than an
-   approximation of "columnar storage" - see docs/PERFORMANCE_BACKLOG.md
-   item 5 for the full investigation (three earlier redesigns that tried
+   approximation of "columnar storage" (three earlier redesigns that tried
    to make WHERE/SELECT columnar all came back negative end-to-end;
    profiling showed the actual bottleneck was never the comparison
    itself but sql_select_rows's row-major-agnostic scattered gather
@@ -1565,8 +1564,8 @@ static DataFrame sql_apply_where(const SqlExpr *where, const DataFrame *df) {
 /* --- GROUP BY: bucket rows sharing identical group-column values ---
 
    Ported from Polars' real source (tag py-1.38.1, read directly from
-   GitHub, not from memory) - see docs/PERFORMANCE_BACKLOG.md item 2 for
-   the full investigation this was built against (a sequence of
+   GitHub, not from memory), and built against
+   (a sequence of
    prototypes in tests/performance/bench_sql_groupby.c, each measured
    against production, real pandas, and real Polars before being
    trusted, and two real bugs found and fixed along the way - see that
@@ -2585,8 +2584,7 @@ static void sql_radix_sort_pairs(SqlNumPair *a, int n, int desc, int *order) {
    itself as key_source in that case instead.
 
    Three fixes stacked on top of each other here, in the order they were
-   found (see docs/SQL_DOCUMENTATION.md / docs/FRAME_DOCUMENTATION.md's
-   Benchmark results for the full measured history):
+   found:
    1. O(n^2) hand-rolled insertion sort -> O(n log n) stable merge sort -
       306x/1500x slower than pandas at n=10,000/30,000 (confirmed
       quadratic), the single largest gap found in this project's entire
@@ -2850,7 +2848,7 @@ static DataFrame sql_execute(const SqlQuery *q, const DataFrame *df) {
        mutates its input. Measured directly: ~7ms of a 26.47ms total
        query at n=1,000,000/cardinality=10 (ncols=3), roughly 27% of
        the whole query, for a copy whose result is read once and thrown
-       away - see docs/PERFORMANCE_BACKLOG.md item 2. Skipped entirely
+       away. Skipped entirely
        when there's no WHERE clause at all, aliasing df directly
        instead; only the genuinely-filtered (where != NULL) case still
        pays for - and needs - a real copy. */
@@ -2901,8 +2899,7 @@ static DataFrame sql_execute(const SqlQuery *q, const DataFrame *df) {
 
 /* Parses query as SQL and executes it against df, returning a new,
    independent DataFrame the caller must df_free(). df itself is never
-   modified. See docs/SQL_DOCUMENTATION.md for the supported grammar,
-   known limitations, and why malformed queries are only ever caught at
+   modified. Malformed queries are only ever caught at
    runtime (assert), never at compile time. Use df_sql_try instead for a
    non-crashing counterpart that classifies the failure. */
 static inline DataFrame df_sql(const DataFrame *df, const char *query) {
@@ -2920,8 +2917,7 @@ static inline DataFrame df_sql(const DataFrame *df, const char *query) {
    - valid SQL that doesn't fit this DataFrame's columns/types, or
    violates a GROUP BY rule). On success, returns 1 with *out set to a
    new DataFrame the caller must df_free(); *out is left untouched on
-   failure. See the file's opening Error handling section and
-   docs/SQL_DOCUMENTATION.md for the full design. */
+   failure. See the file's opening Error handling section. */
 static inline int df_sql_try(const DataFrame *df, const char *query, DataFrame *out, SqlError *err) {
     assert(out && err && "df_sql_try: out and err must both be non-NULL");
 

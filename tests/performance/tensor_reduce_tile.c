@@ -23,8 +23,7 @@ five times alternating between two builds of tests/performance/bench_tensor.c
 so the machine's own drift could not account for it. The innermost case is
 the one already ahead of NumPy and the more common of the two, so the tiling
 is not in linalg/tensor.h. This file is kept as the record of what was tried
-rather than as a benchmark of shipped code; see item 15 in
-docs/PERFORMANCE_BACKLOG.md.
+rather than as a benchmark of shipped code.
 
 The cost is not the tiled loop itself but the extra code in a macro that
 every reduction expands: more inline code per function changes what the

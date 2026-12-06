@@ -7,8 +7,7 @@
    version of v4 (v5, bench_sql_v5.c), and the OpenMP-parallelized
    version of v5 (v6, bench_sql_v6.c) - side by side, so
    bench_sql_compare.py can time all of them against each other AND
-   against real pandas/Polars on identical data and queries. See
-   docs/PERFORMANCE_BACKLOG.md item 5 for the full narrative.
+   against real pandas/Polars on identical data and queries.
 
    This file has no main() and no correctness checks of its own - each
    prototype was already correctness-verified against production in its

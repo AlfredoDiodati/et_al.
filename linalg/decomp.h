@@ -508,8 +508,8 @@ static inline int mat_rank(Mat a) {
 /* Eigenvalues of square a (possibly non-symmetric).
    Eigenvectors are not computed: a real non-symmetric matrix can have
    complex eigenvectors, and this library has no complex type (mreal is
-   real-only) to hold them - see the Known limitations section in
-   docs/DECOMP_DOCUMENTATION.md. *wr_out and *wi_out receive new n x 1
+   real-only) to hold them.
+   *wr_out and *wi_out receive new n x 1
    Vecs - the real and imaginary parts of each eigenvalue. A real eigenvalue has
    the corresponding wi entry == 0. Complex eigenvalues always occur in
    conjugate pairs at adjacent indices, per LAPACK convention: (wr[j],

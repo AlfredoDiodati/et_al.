@@ -25,7 +25,7 @@ and p lags of every variable by regression.h's ols, which returns the
 minimum-norm solution instead of failing when the design is rank deficient.
 A fit therefore has no convergence report but fit notes: ols's status and
 rank, whether each equation's residuals are exactly zero, and mat_chol's
-status on the estimated Sigma_u. See docs/VAR_DOCUMENTATION.md.
+status on the estimated Sigma_u.
 
 The shock matrix follows the lpirfs package (P. Adammer, version 0.2.5,
 https://github.com/AdaemmerP/lpirfs, R/get_mat_chol.R, shock_type = 1): each
@@ -213,8 +213,7 @@ Sigma_u built from such residuals is singular in exact arithmetic, and
 model.chol_status says whether mat_chol rejected it. So is a Sigma_u from
 fewer residual dimensions (T_e minus the rank of the design) than variables,
 and that is reported without asking mat_chol: chol_status is then that
-dimension plus 1, the first pivot that vanishes in exact arithmetic. See
-docs/REGRESSION_DOCUMENTATION.md for what ols decides and why.
+dimension plus 1, the first pivot that vanishes in exact arithmetic.
 */
 static inline VarFit var_fit(Mat y, VarSpec spec) {
     _var_check_data(y, &spec);

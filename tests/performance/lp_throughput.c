@@ -1,7 +1,7 @@
 /*
-How fast are lp_lin and lp_nl when many draws are fitted at once, as a
-calibration fits them: an OpenMP loop over 320 data sets on every thread,
-each draw fitted with lp_lin and lp_nl at the calibration's specification
+How fast are lp_lin and lp_nl when many draws are fitted at once, as in a
+Monte Carlo study: an OpenMP loop over 320 data sets on every thread,
+each draw fitted with lp_lin and lp_nl at the specification
 (5 variables, 4 lags, horizon 15, unit shocks; lp_nl with 4 lags, the HP
 weight at lambda 1600 and gamma 2, lagged). Data set d from rng_new(9, d):
 independent AR(1) series with coefficient 0.5 and standard normal errors,

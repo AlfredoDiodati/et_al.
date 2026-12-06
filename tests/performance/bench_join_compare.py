@@ -1,8 +1,6 @@
 """Comparative benchmark: production df_join (frame/join.h) vs. real
 Polars .join(), on identical CSV data and equivalent INNER/LEFT/FULL
-joins, at several sizes and key cardinalities. See
-tests/performance/bench_join_compare.c's header and
-docs/JOIN_DOCUMENTATION.md's Benchmark results section. Not part of
+joins, at several sizes and key cardinalities. Not part of
 bench.sh/bench_report.txt, the same reasoning as bench_sql_compare.py -
 run directly:
     PYTHON=/path/to/venv/bin/python python tests/performance/bench_join_compare.py

@@ -36,8 +36,6 @@ with it by the corrected semi-normal equations (see _lp_horizons). The rank
 rule is ols's, and a rank-deficient horizon goes through regression.h's ols,
 which carries on with the minimum-norm solution and says so; the fit notes
 carry the status and rank at every horizon and the VAR's own notes.
-See docs/LP_DOCUMENTATION.md, which also lists where this differs from
-lpirfs.
 */
 
 typedef enum { LP_SHOCK_STANDARD_DEVIATION = 0, LP_SHOCK_UNIT = 1 } LpShockType;
@@ -161,8 +159,8 @@ static inline Mat _lp_shock_matrix(const Var *model, LpShockType shock_type) {
    rows of X_h end where the shifted responses do. Each horizon then solves
    R' R b = X_h' Y_h and takes one correction step, b += solve(R' R, X_h' r)
    with r the residuals, which brings the solution to within a small
-   multiple of a QR solve's error, about 3 times it on the data in
-   docs/LP_DOCUMENTATION.md (the corrected semi-normal equations, A. Bjorck, "Stability
+   multiple of a QR solve's error
+   (the corrected semi-normal equations, A. Bjorck, "Stability
    analysis of the method of seminormal equations for linear least squares
    problems", Linear Algebra and its Applications 88/89, 1987, 31-48). The
    rank rule is mat_lstsq's, read off the same R; a horizon it flags, or

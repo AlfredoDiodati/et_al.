@@ -37,7 +37,7 @@ The horizon-1 regression is the VAR's own regression, so the responses at horizo
 
 The responses are `K x (hor + 1) x K` tensors indexed `[response][horizon][shock]`, the layout `var_impulse_responses` uses.
 
-**Output order against R.** `lpirfs` stores the same numbers in a `K x (hor + 1) x K` array indexed `[response, horizon, shock]`, and the calibration flattens it with `as.vector`, which runs through responses fastest, then horizons, then shocks. So R's element `k + K h + K (hor + 1) j` (from 0) is `TAT3(irf, k, h, j)` here, and a row-major walk of the tensor is not R's order.
+**Output order against R.** `lpirfs` stores the same numbers in a `K x (hor + 1) x K` array indexed `[response, horizon, shock]`, and `as.vector` flattens it in the order that runs through responses fastest, then horizons, then shocks. So R's element `k + K h + K (hor + 1) j` (from 0) is `TAT3(irf, k, h, j)` here, and a row-major walk of the tensor is not R's order.
 
 There is no `Params` type, no `link` and no `unlink`, since a closed-form estimator steps nothing (see `docs/IMPLEMENTING_A_MODEL.md`, "Closed-form estimators").
 
@@ -52,13 +52,13 @@ The regressions of all horizons share one design: at horizon `h` it is the first
 5. **The flags.** The design's column norms come from `R`, whose columns have the same norms, rather than from all `m` rows.
 6. **The VAR.** The VAR behind `d` is the regression at horizon 1, so `lp_lin` builds it from that regression (`_var_fit_from_regression` in `varima/var.h`) rather than fitting it again.
 
-What the shared factor costs in accuracy, against QR at every horizon, is measured in `docs/LP_PERFORMANCE_DOCUMENTATION.md`: about 3 times the error, at the `1e-12` level, on calibration-shaped data.
+What the shared factor costs in accuracy, against QR at every horizon, is measured in `docs/LP_PERFORMANCE_DOCUMENTATION.md`: about 3 times the error, at the `1e-12` level, on 5 series near 460, 0.9 and 0.02.
 
 ### Bands
 
 `lp_lin_with_bands`, and `lp_nl_with_bands` in `lp/lp_nl.h`, also return bands around the responses, as `lpirfs`' `R/lp_lin.R`, `R/lp_nl.R` and `R/get_std_err.R` build them. `lp_lin` is the same function with `(LpBands){0}`, no bands, which costs nothing. The settings carry `lpirfs`' names:
 
-- `confint`: the multiple of the standard error, 1.96 in the calibration's `lp_lin` call and 1.67 in its `lp_nl` call;
+- `confint`: the multiple of the standard error, for example 1.96;
 - `use_nw`: Newey-West standard errors (`lpirfs`' default) or classical ones;
 - `nw_lag`: `-1` for the horizon `h`, `lpirfs`' default `nw_lag = NULL`, or a fixed lag;
 - `adjust_se`: multiply every variance by `m / (m - n)`, as `lpirfs` does with `adjust_se = TRUE` (its `nrow(yy) / (nrow(yy) - ncol(xx) - 1)`, whose `xx` has no intercept column).
@@ -134,7 +134,7 @@ void lp_regressions_free(LpRegressions *regressions);
 - The last horizon's regression needs at least as many rows as regressors: `T - p - hor + 1 >= 1 + K p`. Fewer is a contract violation and asserts, as are `K`, `lags_endog_lin` or `hor` below 1.
 - A load needs `fit` zeroed or holding a fit, since a successful load releases what it held.
 
-The calibration's settings are `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }`.
+For example, 5 variables, 4 lags, horizon 15 and unit shocks are `LpSpec { 5, 4, 15, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON }`.
 
 ## Discrepancies with the reference R code
 
@@ -148,7 +148,7 @@ The reference is `lpirfs` 0.2.5 on R 4.6.1, with Armadillo 15.6 from RcppArmadil
 - **One variable.** `lpirfs` 0.2.5 stops on a single variable with "incorrect number of dimensions"; `lp_lin` accepts `K = 1`.
 - **A VAR with fewer residual dimensions than variables.** When `T_e` minus the rank of the VAR's design is below `K`, `Sigma_u` is singular in exact arithmetic. R's `chol` may accept its rounding and `lpirfs` then divides by a pivot of rounding size. `var_fit` rejects it, so there is no `d` (see `docs/VAR_DOCUMENTATION.md`).
 - **Undefined standard errors.** Where `lpirfs` stops with an error or returns `NaN` from `0 / 0` (a singular `x^T x`, no residual degree of freedom, a Newey-West lag beyond the sample), the band here is NaN and the rest of the fit stands.
-- **Not implemented:** prewhitened Newey-West (`nw_prewhite`), a trend, exogenous variables, contemporaneous data, lag-length selection by information criterion (`lags_criterion`), and the panel and instrumental-variable versions. The calibration reads only the mean responses.
+- **Not implemented:** prewhitened Newey-West (`nw_prewhite`), a trend, exogenous variables, contemporaneous data, lag-length selection by information criterion (`lags_criterion`), and the panel and instrumental-variable versions.
 
 ## Testing
 
@@ -217,18 +217,18 @@ Changing only the stacked right-hand sides, not the targets, is not a mutation t
 `tests/correctness/lp_reference_agreement.py` (`make test-lp-python PYTHON=...`, outside `make test` because it needs R with the `lpirfs` package installed) compares with `lpirfs` 0.2.5 itself, run through `Rscript` on the same numbers, in both precisions. What it shares with `lp_nl_reference_agreement.py`, the `Rscript` call, the simulated data sets and the tolerance, is in `tests/correctness/lpirfs_comparison.py`. The cases, simulated with `default_rng(2026)`, each with both shock types:
 
 - a VAR(1)-like process with `K = 3`, 2 lags, and `K = 5`, 4 lags, `T = 200`, horizon 12;
-- a calibration-shaped data set: 5 series on the calibration's scales (two at `100 log(100 + cumulated growth)`, near 460, one near 0.9, two near 0.02), 4 lags, horizon 15, `T = 200`;
+- 5 series (two at `100 log(100 + cumulated growth)`, near 460, one near 0.9, two near 0.02), 4 lags, horizon 15, `T = 200`;
 - the Jorda (2005) data, read from `lpirfs` itself, 4 lags, horizon 24.
 
 There is no case with one variable, since `lpirfs` cannot estimate one.
 
-Every response and every band is compared; this library's bands are computed with `lpirfs`' defaults for the `confint` of 1.96 the script passes, Newey-West at lag `h`. The tolerance for the responses is `16 cond(X'X) u` times the size of each response-shock pair, its largest response over the horizons, since the pairs are in different units. `cond(X'X)` is computed in float64 by SVD after dividing every column of the design by its norm, since neither solver's error depends on the columns' units. `u` is the unit roundoff of the build. A one standard deviation shock is compared after the `sqrt(T_e / (T_e - 1))` rescaling above. The bands' scale is multiplied by `sqrt(m)`, since their standard errors are sums of `m` scores in both implementations; without it the calibration-shaped case failed at 1.19 times its bound, a relative gap of `1.4e-7`. A bound of one or more says nothing, and such a comparison checks only the shape.
+Every response and every band is compared; this library's bands are computed with `lpirfs`' defaults for a `confint` of 1.96, Newey-West at lag `h`. The tolerance for the responses is `16 cond(X'X) u` times the size of each response-shock pair, its largest response over the horizons, since the pairs are in different units. `cond(X'X)` is computed in float64 by SVD after dividing every column of the design by its norm, since neither solver's error depends on the columns' units. `u` is the unit roundoff of the build. A one standard deviation shock is compared after the `sqrt(T_e / (T_e - 1))` rescaling above. The bands' scale is multiplied by `sqrt(m)`, since their standard errors are sums of `m` scores in both implementations; without it the case of 5 series near 460, 0.9 and 0.02 failed at 1.19 times its bound, a relative gap of `1.4e-7`. A bound of one or more says nothing, and such a comparison checks only the shape.
 
-All 16 comparisons pass: 4 data sets, 2 shock types, 2 precisions. The numbers below were measured on commit `59cc9d0`, when one script compared both models; the `lp_lin` comparisons are the same cases on the same data with the same tolerance. In float64 the largest gap is 0.017 to 0.40 of its bound, the 0.40 on the `K = 3` data, where the bound is `8.9e-15`. On the calibration-shaped data, with `cond(X'X)` `6.6e7`, it is 0.039 of the bound, about `4.5e-9` relative.
+All 16 comparisons pass: 4 data sets, 2 shock types, 2 precisions. The numbers below were measured on commit `59cc9d0`, when one script compared both models; the `lp_lin` comparisons are the same cases on the same data with the same tolerance. In float64 the largest gap is 0.017 to 0.40 of its bound, the 0.40 on the `K = 3` data, where the bound is `8.9e-15`. On the 5 series near 460, 0.9 and 0.02, with `cond(X'X)` `6.6e7`, it is 0.039 of the bound, about `4.5e-9` relative.
 
 ## Speed
 
-Measured against `lpirfs`, and how the current algorithm was reached, with every step's setup and the rejected alternatives: `docs/LP_PERFORMANCE_DOCUMENTATION.md`. In short, at the calibration's specification and 200 observations a single `lp_lin` call takes 0.27 ms without bands and 0.46 ms with the bands `lpirfs` always computes, about 3000 times less than `lpirfs`' 1373 ms.
+Measured against `lpirfs`, and how the current algorithm was reached, with every step's setup and the rejected alternatives: `docs/LP_PERFORMANCE_DOCUMENTATION.md`. In short, at 5 variables, 4 lags, horizon 15 and 200 observations a single `lp_lin` call takes 0.27 ms without bands and 0.46 ms with the bands `lpirfs` always computes, about 3000 times less than `lpirfs`' 1373 ms.
 
 ## Known limitations and future work
 

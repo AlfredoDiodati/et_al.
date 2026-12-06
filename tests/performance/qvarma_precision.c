@@ -6,8 +6,7 @@ numbers rather than on a preference.
 Times the same three phases tests/performance/qvarma_performance.c does, at one
 sample size and four values of K. Run it twice, once built with MODEL_CFLAGS
 and once with STAT_CFLAGS; each run reports which build it is. Nothing here
-checks a result, and the reported numbers go in
-docs/QVARMA_DOCUMENTATION.md's Building section.
+checks a result.
 
 Method as in qvarma_performance.c: every phase is timed several times,
 interleaved with the others, and the best run is reported, because each phase

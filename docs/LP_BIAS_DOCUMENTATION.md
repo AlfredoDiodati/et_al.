@@ -11,31 +11,30 @@ The impulse responses a local projection estimates are biased in finite samples.
 
 References:
 
-- "Bias-corrected IRF matching in the Model Confidence Set", `docs/bias_expansion_requirements.md` of the scoredriven_validation project, revision of 2026-11-28, Sections 5 and 6. This is the procedure implemented here, and the names `b_d`, `beta_d`, `L*`, `W`, `l`, `B` and `H_T` are its own.
 - P. Rilstone, V. K. Srivastava and A. Ullah, "The second-order bias and mean squared error of nonlinear estimators", *Journal of Econometrics* 75(2), 1996, 369-395; and Y. Bao and A. Ullah, "The second-order bias and mean squared error of estimators in time-series models", *Journal of Econometrics* 140(2), 2007, 650-669, for the second-order bias.
 - S. N. Lahiri, *Resampling Methods for Dependent Data*, Springer, 2003, Sections 4.3 and 5, for the block bootstrap of an M-estimator and of its bias; D. N. Politis and H. White, "Automatic block-length selection for the dependent bootstrap", *Econometric Reviews* 23(1), 2004, 53-70, for the block length (see `docs/BLOCK_BOOTSTRAP_DOCUMENTATION.md`).
 
 ## The two estimates
 
-At horizon `h >= 1` the response of variable `k` to shock `j` in state `s` is `sum_m beta_h[first lag of m in s][k] d[m][j]`: the first-lag coefficients of that horizon's regression times the shock matrix `d`. At horizon 0 it is `d` itself. Write `g` for this map from coefficients to responses. Section 1 of the procedure takes each response to be a function of its own horizon's coefficients only, so `d` is held as given. Then `g` is linear, no derivative is needed, the bias at horizon 0 is 0, and the bias of `d`, and of the response through `d`, is not estimated.
+At horizon `h >= 1` the response of variable `k` to shock `j` in state `s` is `sum_m beta_h[first lag of m in s][k] d[m][j]`: the first-lag coefficients of that horizon's regression times the shock matrix `d`. At horizon 0 it is `d` itself. Write `g` for this map from coefficients to responses. Each response is taken to be a function of its own horizon's coefficients only, so `d` is held as given. Then `g` is linear, no derivative is needed, the bias at horizon 0 is 0, and the bias of `d`, and of the response through `d`, is not estimated.
 
-**Simulation bias** (Section 5). For each horizon, `ols_replication_bias` (`regression.h`) takes the `M` replications' `H_T = x'x / T_h`, the Jacobian of the least squares estimating equation on that horizon's `T_h` rows, and their coefficients, and returns the coefficients' bias `b_beta = -H_hat^-1 C_hat`. `H_hat` is the mean of the replications' `H_T`, and `C_hat` the sample covariance between `H_T` and the coefficients written out in `docs/REGRESSION_DOCUMENTATION.md`; this is eq. (5.10) in the least squares case, where the second derivative of the estimating equation is zero. The response bias is `g` applied to `b_beta`, with `d` at `d_bar`, the mean of the replications' `d`.
+**Simulation bias.** For each horizon, `ols_replication_bias` (`regression.h`) takes the `M` replications' `H_T = x'x / T_h`, the Jacobian of the least squares estimating equation on that horizon's `T_h` rows, and their coefficients, and returns the coefficients' bias `b_beta = -H_hat^-1 C_hat`. `H_hat` is the mean of the replications' `H_T`, and `C_hat` the sample covariance between `H_T` and the coefficients written out in `docs/REGRESSION_DOCUMENTATION.md`; this is the second-order bias of Rilstone, Srivastava and Ullah in the least squares case, where the second derivative of the estimating equation is zero. The response bias is `g` applied to `b_beta`, with `d` at `d_bar`, the mean of the replications' `d`.
 
-**Bias of one series** (Section 6, eqs. (6.1) and (6.2)). `beta_d` denotes the coefficients fitted on the series.
+**Bias of one series.** `beta_d` denotes the coefficients fitted on the series.
 
 1. Every horizon's regression is fitted again by `ols`, on exactly the rows the bootstrap resamples, keeping its residuals `u` and the rows of `(x'x)^-1` of the first-lag coefficients (`regression.h`'s `OlsBootstrap`). The state-dependent model's weight is the fit's `fz`, computed once on the series and carried with each row.
 2. The block length `l` is the median, a half rounded up, of the Politis-White length (`politis_white_circular_block_length`) of every series `q_(t,a) = x_(t,a) (x_t' beta_d - y_(t,k)) = -x_(t,a) u_(t,k)`, the contribution of row `t` to the estimating equation of coefficient `a` in equation `k`. It runs over every horizon, every equation and every first-lag coefficient, each series on its horizon's rows. A series with no variance is left out; if all are, `l = 1`.
-3. A draw is a circular block bootstrap sample of the rows at length `l`, described by `W`, the diagonal matrix of how many times it takes each row. It gives the draw's coefficients `beta*` and its first-order term `L* = beta_d + (x'x)^-1 x' W u`. The summand of eq. (6.2), `g(beta*) - g(L*)`, is `g` applied to their difference, since `g` is linear. A draw whose `x' W x` has no Cholesky factor is drawn again and counted in `redrawn`.
-4. `b_d` is the mean of the summand over `B` draws. `B` starts at `options.step` and grows by `options.step` until, for every response, the Monte Carlo standard error `r / sqrt(B)` is at most `options.tolerance` times `s`, or `B` reaches `options.max_draws`. Here `r` is the standard deviation of the summand over the draws and `s` that of `g(beta*)`, both with divisor `B - 1`. `rule_met` records which of the two ended it. The procedure sets no largest `B`; the default cap is 100,000.
+3. A draw is a circular block bootstrap sample of the rows at length `l`, described by `W`, the diagonal matrix of how many times it takes each row. It gives the draw's coefficients `beta*` and its first-order term `L* = beta_d + (x'x)^-1 x' W u`. The summand, `g(beta*) - g(L*)`, is `g` applied to their difference, since `g` is linear. A draw whose `x' W x` has no Cholesky factor is drawn again and counted in `redrawn`.
+4. `b_d` is the mean of the summand over `B` draws. `B` starts at `options.step` and grows by `options.step` until, for every response, the Monte Carlo standard error `r / sqrt(B)` is at most `options.tolerance` times `s`, or `B` reaches `options.max_draws`. Here `r` is the standard deviation of the summand over the draws and `s` that of `g(beta*)`, both with divisor `B - 1`. `rule_met` records which of the two ended it. The default cap is 100,000.
 
-The subtracted term `g(L*) - g(beta_d)` has bootstrap mean exactly zero, so it lowers the variance of the estimate without changing its mean. This needs the two conditions of Section 6: every row's expected count is 1, which the circular block bootstrap gives, and `beta_d` is the least squares fit on exactly the rows resampled, which step 1 gives.
+The subtracted term `g(L*) - g(beta_d)` has bootstrap mean exactly zero, so it lowers the variance of the estimate without changing its mean. This needs two conditions: every row's expected count is 1, which the circular block bootstrap gives, and `beta_d` is the least squares fit on exactly the rows resampled, which step 1 gives.
 
 ## Which rows
 
 `LpSpec.rows` (`lp/lp.h`) chooses the rows of every horizon for the fits, the regressions and the bootstrap alike:
 
 - `LP_ROWS_PER_HORIZON`, 0, the default and `lpirfs`' convention: horizon `h` uses every period whose target exists, `T - p - h + 1` rows. The bootstrap draws each horizon separately on its own rows, the horizons one after another from the same random stream.
-- `LP_ROWS_COMMON`: every horizon uses the last horizon's `T - p - hor + 1` rows, and the VAR behind `d` uses those rows too, `y` up to period `T - hor`. One draw serves every horizon, as Section 6 states it, through `ols_bootstrap_draw_rows`, which computes only the first-lag rows and never forms `x' W u` for the `K hor` targets.
+- `LP_ROWS_COMMON`: every horizon uses the last horizon's `T - p - hor + 1` rows, and the VAR behind `d` uses those rows too, `y` up to period `T - hor`. One draw serves every horizon, through `ols_bootstrap_draw_rows`, which computes only the first-lag rows and never forms `x' W u` for the `K hor` targets.
 
 On common rows the last horizon's regression is the same as on its own rows, since the rows coincide.
 
@@ -119,8 +118,8 @@ Review of 2026-11-29, against the code as first integrated. Every output of ever
 
 ## Known limitations
 
-- `d` is held fixed, as Section 1 of the procedure takes it; the bias of `d`, and of the response through `d`, is not estimated.
-- The sensitivity check of the procedure, `b_d` reported at block lengths `l - 2` to `l + 2`, is not implemented. It needs the bootstrap at a given block length, which the API does not offer: `l` is always the rule's.
+- `d` is held fixed; the bias of `d`, and of the response through `d`, is not estimated.
+- A sensitivity check, `b_d` reported at block lengths `l - 2` to `l + 2`, is not implemented. It needs the bootstrap at a given block length, which the API does not offer: `l` is always the rule's.
 - Built and tested at float64 only (`STAT_CFLAGS`), like the other `lp/` suites. The sums are accumulated in double whatever `mreal` is, but the outputs of each draw are `mreal`.
 - The block length rule needs at least 8 rows at every horizon.
 - With each horizon on its own rows, the bootstrap keeps one copy of the design, which every horizon's regression reads through a view of its leading rows, and one set of residuals and draw buffers per horizon. On common rows it keeps one of each.

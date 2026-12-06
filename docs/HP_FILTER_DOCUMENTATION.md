@@ -88,7 +88,7 @@ Each filter returns an owner of the input's shape. The input may be a strided `M
 
 ## Discrepancies with the reference code
 
-- **lpirfs 0.2.5**, `src/hp_filter.cpp`, the implementation the calibration scripts use through `lp_nl`:
+- **lpirfs 0.2.5**, `src/hp_filter.cpp`, the implementation that package's `lp_nl` uses:
   - it builds dense `T x T` matrices and inverts the dense `(T - 2) x (T - 2)` matrix `I + lambda Q'Q`, with `Q = D'`;
   - it returns the cycle as `lambda Q (I + lambda Q'Q)^-1 Q' y`.
 

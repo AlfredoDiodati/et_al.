@@ -3,9 +3,7 @@ group construction only) vs. v2 (+ direct per-group aggregation against
 raw columns, no per-group sub-DataFrame - ports Polars' agg_sum/agg_mean
 technique, crates/polars-core/src/frame/group_by/aggregations/mod.rs,
 tag py-1.38.1) vs. real pandas .groupby().agg() vs. real Polars
-.group_by().agg(), on identical data and equivalent queries. See
-tests/performance/bench_sql_groupby.c's header and
-docs/PERFORMANCE_BACKLOG.md item 2 for the full narrative. Not part of
+.group_by().agg(), on identical data and equivalent queries. Not part of
 bench.sh/bench_report.txt (this compares our own candidates plus two
 external libraries, not the project's usual "do we beat the Python
 reference" single-library comparison) - run directly:

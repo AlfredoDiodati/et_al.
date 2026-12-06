@@ -29,8 +29,8 @@ gradient differences, applied by Nocedal's two-loop recursion without ever
 forming H. The step length comes from backtracking until the Armijo condition
 holds, halving from `initial_step` each time.
 
-Two guards matter and both are in the reference this was ported from. A pair
-whose curvature s'y is not comfortably positive gets rho = 0, which makes it
+Two guards matter. A pair whose curvature s'y is not comfortably positive
+gets rho = 0, which makes it
 contribute nothing rather than corrupting the approximation. And the best point
 seen is tracked separately from the current one, so a line search that fails, or
 a step into a region where the objective is not finite, still returns the best
@@ -63,8 +63,7 @@ parameter has settled. Measured on sd/qvarma.h: the objective moved from 589.9 t
 component swung between 10^3 and 3*10^5. Waiting for that to reach any fixed
 tolerance would never terminate.
 
-This is a departure from the reference implementation, which tests the squared
-norm alone; that test does not terminate on this objective.
+A test on the squared norm alone does not terminate on this objective.
 */
 typedef struct {
     int max_iterations;

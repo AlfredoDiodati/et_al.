@@ -1,8 +1,8 @@
 #include <sys/stat.h>
 #include "lp/lp_nl.h"
 
-/* State-dependent local projections as the calibration runs them: lp_lin and
-   lp_nl on the same draw, with the calibration's settings. lp_example.c
+/* State-dependent local projections: lp_lin and
+   lp_nl on the same draw. lp_example.c
    shows the linear model on its own, the flattening into R's order and the
    bands.
 
@@ -36,7 +36,7 @@ int main(void) {
         switching.d[t] = (mreal)level;
     }
 
-    /* 1. Both models, the calibration's settings. */
+    /* 1. Both models. */
     LpSpec lin = { K, 4, HOR, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpNlSpec nl = { lin, 4, 1, 1, 1600, 2, 1 };
     LpLinNlFit fit = lp_lin_and_nl(y, switching, nl, (LpBands){0});

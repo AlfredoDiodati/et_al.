@@ -12,7 +12,7 @@ Cases, each a data set this script simulates and hands to both sides as the
 same numbers (written to a CSV at full precision), each with unit and one
 standard deviation shocks:
 - VAR(2)-like data, K = 3 and K = 5, T = 200, lags 2 and 4, hor 12;
-- a calibration-shaped data set: 5 series on the calibration's scales (two
+- 5 series (two
   at 100 log(100 + cumulated growth), one near 0.9, two near 0.02), 4 lags,
   hor 15, T = 200;
 - the Jorda (2005) data lpirfs ships, interest_rules_var_data, 4 lags,

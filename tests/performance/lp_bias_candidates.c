@@ -1,7 +1,6 @@
 /*
 A candidate version of lp/lp_bias.h's bootstrap (and of the regression.h and
-random/block_bootstrap.h code under it) against a baseline source tree, on
-the shape of local projection the scoredriven_validation calibration fits.
+random/block_bootstrap.h code under it) against a baseline source tree.
 
 Each tree is compiled into its own copy of tests/performance/lp_bias_arm.c.
 Series j, one per hardware thread: 5 variables over 400 periods, each an

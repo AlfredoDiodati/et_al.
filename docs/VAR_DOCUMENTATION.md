@@ -128,7 +128,7 @@ VarFit var_fit_cached(Mat y, VarSpec spec, const char *cache_path, int force_ref
 
 ## Discrepancies with the reference R code
 
-The reference is `lpirfs` 0.2.5 on R 4.6.1, the code used to compute local projections for the calibration this file was written for. Its VAR exists to produce the shock matrix, in `R/get_resids_ols.R` and `R/get_mat_chol.R`. All of the following differences are deliberate.
+The reference is `lpirfs` 0.2.5 on R 4.6.1. Its VAR exists to produce the shock matrix, in `R/get_resids_ols.R` and `R/get_mat_chol.R`. All of the following differences are deliberate.
 
 - **Covariance.** `lpirfs` takes `stats::cov` of the residuals, which centres them and divides by `T_e - 1`. `var_fit` divides the uncentred cross product by `T_e` or by `T_e - K p - 1`. With an intercept in every equation the residuals already have mean zero, so centring changes only rounding. The divisor rescales `Sigma_u` and `P`, but not the unit shock matrix, which is invariant to a common scale.
 - **When the regression fails.** `lpirfs` computes `solve(crossprod(X))`. That fails on a reciprocal condition number of `X'X` below `2.2e-16`, from a condition number of `X` of roughly `1e8`, and it depends on the units of the columns. `var_fit` never fails on the design: it uses the minimum-norm solution and reports it in `ols_status`. See `docs/REGRESSION_DOCUMENTATION.md`, "Discrepancies with the reference R code".

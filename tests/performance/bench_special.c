@@ -2,8 +2,8 @@
 
 /* Flat-pointer wrapper for ctypes benchmarking (see bench_special.py) -
    the one benchmark pair for special.h. special_digamma is scalar and
-   double-native regardless of the library's mreal build (see
-   docs/SPECIAL_DOCUMENTATION.md's "Double precision by design"), so this
+   double-native regardless of the library's mreal build,
+   so this
    is a plain double loop - no fast/general-path or mreal-precision split
    to preserve, unlike the mat.h/stats.h wrappers elsewhere in this
    directory. */

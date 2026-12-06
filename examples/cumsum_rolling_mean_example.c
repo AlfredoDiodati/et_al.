@@ -5,7 +5,7 @@
 
 /* Running sums and rolling means, on a matrix, a tensor and a frame.
 
-   The calibration turns simulated growth rates into levels and then smooths
+   The example turns simulated growth rates into levels and then smooths
    one of them:
 
      GDP level     = 100 log(100 + cumsum(GDP growth))
@@ -54,7 +54,7 @@ int main(void) {
     fprintf(out, "   t   growth    level      MA4\n");
     for (int t = 0; t < 8; t++)
         fprintf(out, "%4d %8.4f %8.4f %8.4f\n", t, (double)growth.d[t], (double)level.d[t], (double)smoothed.d[t]);
-    fprintf(out, "   ... rows 0 to 2 of MA4 are NaN, which the calibration drops\n\n");
+    fprintf(out, "   ... rows 0 to 2 of MA4 are NaN and are dropped\n\n");
 
     /* 2. Fifty samples at once: a samples x periods x series tensor, summed
        and smoothed along the periods axis (axis 1). */

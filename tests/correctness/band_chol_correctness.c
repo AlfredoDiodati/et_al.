@@ -428,7 +428,7 @@ static void test_hodrick_prescott(void) {
                         AT(full, j, 2 + d) = v;
                     }
                 Vec x_lu = vec_band_solve(full, 2, 2, y);
-                /* the conditioning bound of docs/HP_FILTER_DOCUMENTATION.md,
+                /* the conditioning bound of the HP filter's banded system,
                    64 (1 + 16 lambda) u max|y| */
                 double ymax = 0;
                 for (int i = 0; i < n; i++) if (MABS(AT(y, i, 0)) > ymax) ymax = MABS(AT(y, i, 0));

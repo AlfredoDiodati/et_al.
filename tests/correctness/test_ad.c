@@ -111,9 +111,7 @@ static void test_dense_ops(void) {
 static void test_exp_tanh(void) {
     puts("ad_exp / ad_tanh (elementwise activations)");
 
-    /* ad_exp: known output/gradient. f(a) = sum(exp(a)) -> df/da = exp(a).
-       Previously untested/unused anywhere in this project - see
-       docs/AD_DOCUMENTATION.md. */
+    /* ad_exp: known output/gradient. f(a) = sum(exp(a)) -> df/da = exp(a). */
     {
         Tape *t = tape_new();
         Mat av = mat_lit(4, 1, -2.f, -0.3f, 0.f, 1.5f);
@@ -192,8 +190,7 @@ static void test_swish(void) {
 static void test_dot(void) {
     puts("ad_dot");
 
-    /* known output: f = dot(x,y) -> df/dx = y, df/dy = x. Previously
-       untested/unused anywhere in this project - see docs/AD_DOCUMENTATION.md. */
+    /* known output: f = dot(x,y) -> df/dx = y, df/dy = x. */
     {
         Tape *t = tape_new();
         Mat xv = mat_lit(3, 1, 1.f, 2.f, 3.f);

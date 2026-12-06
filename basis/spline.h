@@ -83,8 +83,7 @@
    natural cubic, which makes the solve linear in the number of points
    rather than cubic; R reaches the same algorithm through Matrix when
    asked for sparse = TRUE, and names it in the commented-out banded branch
-   of its own interpSpline. What it is worth is measured in
-   docs/BASIS_PERFORMANCE_DOCUMENTATION.md.
+   of its own interpSpline.
 
    Arithmetic is in mreal throughout, unlike basis/poly.h next to it.
    Nothing here accumulates over the sample: every recurrence runs over

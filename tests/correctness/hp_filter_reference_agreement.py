@@ -4,7 +4,7 @@
 
 Outside make test, like the other *_reference_agreement.py scripts. numpy
 and polars have no Hodrick-Prescott filter, so the references are the two
-implementations the calibration work met:
+implementations below:
 - statsmodels.tsa.filters.hpfilter (statsmodels 0.14.6), which builds
   I + lambda K'K as a scipy sparse matrix and solves it with spsolve;
 - lpirfs' src/hp_filter.cpp (lpirfs 0.2.5,

@@ -5,26 +5,28 @@
 /*
 The finite-sample bias of local projection impulse responses, for the linear
 model of lp/lp.h and both states of the state-dependent model of lp/lp_nl.h
-and lp/lp_nl_causal.h, by the procedure of "Bias-corrected IRF matching in
-the Model Confidence Set", docs/bias_expansion_requirements.md of the
-scoredriven_validation project, Sections 5 and 6; the papers it builds on
-are cited in docs/LP_BIAS_DOCUMENTATION.md.
+and lp/lp_nl_causal.h. The bias of the coefficients is the second-order bias
+of P. Rilstone, V. K. Srivastava and A. Ullah, "The second-order bias and mean
+squared error of nonlinear estimators", Journal of Econometrics 75(2), 1996,
+369-395, and Y. Bao and A. Ullah, "The second-order bias and mean squared
+error of estimators in time-series models", Journal of Econometrics 140(2),
+2007, 650-669. The procedure is written out in full below.
 
 At horizon h >= 1 the response of variable k to shock j in state s is
 sum_m beta_h[first lag of m in s][k] d[m][j], the first-lag coefficients of
 that horizon's regression times the shock matrix d; at horizon 0 it is d.
-Write g for this map from coefficients to responses. Section 1 of the
-document takes each response to be a function of its own horizon's
-coefficients only, so d is held as given: g is then linear, no derivative is
+Write g for this map from coefficients to responses. Each response is taken
+to be a function of its own horizon's coefficients only, so d is held as
+given: g is then linear, no derivative is
 needed, the bias at horizon 0 is 0, and the bias of d is not estimated.
 
-The simulation bias (Section 5) comes from M independent replications of one
+The simulation bias comes from M independent replications of one
 model at the sample length. At every horizon, regression.h's
 ols_replication_bias gives the bias of the coefficients, b_beta =
 -H_hat^-1 C_hat, from each replication's LpRegressions; the response bias is
 g(b_beta) with d at d_bar, the mean of the replications' d.
 
-The bias of one series, b_d (Section 6), comes from the circular block
+The bias of one series, b_d, comes from the circular block
 bootstrap of that series alone, beta_d being its fitted coefficients.
 
 - Every horizon's regression is fitted again on exactly the rows resampled,
@@ -38,7 +40,7 @@ bootstrap of that series alone, beta_d being its fitted coefficients.
   horizon's rows. A series with no variance is left out.
 - A draw, with W the diagonal matrix of how many times it takes each row,
   gives the coefficients beta* and the first-order term
-  L* = beta_d + (x'x)^-1 x' W u of eq. (6.1). The summand of eq. (6.2) is
+  L* = beta_d + (x'x)^-1 x' W u. The summand is
   g(beta*) - g(L*). A draw whose x' W x has no Cholesky factor is drawn
   again and counted.
 - b_d is the summand's mean over B draws. B starts at options.step and grows
@@ -58,12 +60,10 @@ The rows convention of the spec decides the draws:
 - LP_ROWS_PER_HORIZON: each horizon is drawn separately on its own rows, the
   horizons one after another from the same random stream;
 - LP_ROWS_COMMON: every horizon is on the last horizon's rows, and one draw
-  serves every horizon, as Section 6 of the document states it.
+  serves every horizon.
 
-Not implemented: the document's sensitivity check at block lengths l - 2 to
+Not implemented: a sensitivity check at block lengths l - 2 to
 l + 2.
-
-See docs/LP_BIAS_DOCUMENTATION.md.
 */
 
 typedef struct {
@@ -136,7 +136,7 @@ static inline int _lp_compare_int(const void *a, const void *b) {
     return (x > y) - (x < y);
 }
 
-/* The median of count integers, a half rounded up, the document's rule for
+/* The median of count integers, a half rounded up, the rule used here for
    combining the block lengths of many series. Sorts values. */
 static inline int _lp_block_length_median(int *values, int count) {
     assert(count >= 1);

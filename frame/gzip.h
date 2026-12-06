@@ -578,8 +578,8 @@ static inline int gzip_is_gzip(const unsigned char *buf, size_t len) {
    What it produces: dynamic-Huffman, fixed-Huffman or stored blocks,
    whichever is smallest for each block, from an LZ77 pass with hash
    chains and one-position lazy matching. Not a competitor to zlib on
-   ratio or speed - see docs/GZIP_DOCUMENTATION.md for what it actually
-   achieves against it - but a real encoder rather than a stored-block
+   ratio or speed,
+   but a real encoder rather than a stored-block
    passthrough. */
 
 #define GZIP_WINDOW 32768
@@ -601,8 +601,7 @@ static inline int gzip_is_gzip(const unsigned char *buf, size_t len) {
    Levels 1-3 are greedy: they take the first match they find. Levels 4-9
    are lazy, checking whether the position after a match yields a longer
    one and emitting a literal if so. Level 0 does not compress at all and
-   emits stored blocks, matching zlib. Measured ratio and speed at each
-   level are in docs/GZIP_DOCUMENTATION.md.
+   emits stored blocks, matching zlib.
 
    zlib's fourth knob, max_lazy, is deliberately absent. It gates whether
    its deflate_slow searches at all, given how long the match it is
@@ -700,8 +699,7 @@ static inline void gzip_bw_align(GzipBitWriter *w) {
    every axis rather than trading one for another: optimal instead of
    approximate, and 288 * 15 rather than 288^2 operations, since the tree
    it replaced was built by repeated linear scans for the two lightest
-   nodes. What the old approximation cost is recorded in
-   docs/GZIP_DOCUMENTATION.md.
+   nodes.
 
    The reference is:
      J. Katajainen, A. Moffat, A. Turpin, "A fast and space-economical

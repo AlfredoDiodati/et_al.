@@ -6,7 +6,7 @@ Tier: model. `ss/` holds state space models built on `filter/kalman.h`; this is 
 
 ## Source
 
-`models/_ss_nobucket.py` of [github.com/AlfredoDiodati/volatility_surface](https://github.com/AlfredoDiodati/volatility_surface) (author Alfredo Diodati), a JAX implementation, in the version its author supplied. It differs from commit `9407a5f44dbc2d6533f942e556e89ce2b4c72467` of that repository in one place: the commit adds `1e-8 * I` to `Z_t'Z_t` before inverting it in `fit_collapsed`, and the supplied version does not. A byte-for-byte copy is in `tests/correctness/kalman_reference/models/`. The collapse is that of B. Jungbacker and S. J. Koopman, "Likelihood-based dynamic factor analysis for measurement and forecasting", *The Econometrics Journal* 18(2), 2015, C1-C21.
+`models/_ss_nobucket.py` of [github.com/AlfredoDiodati/volatility_surface](https://github.com/AlfredoDiodati/volatility_surface) (author Alfredo Diodati), a JAX implementation, as copied into `tests/correctness/kalman_reference/models/`. The copy differs from commit `9407a5f44dbc2d6533f942e556e89ce2b4c72467` of that repository in one place: the commit adds `1e-8 * I` to `Z_t'Z_t` before inverting it in `fit_collapsed`, and the copy does not. The collapse is that of B. Jungbacker and S. J. Koopman, "Likelihood-based dynamic factor analysis for measurement and forecasting", *The Econometrics Journal* 18(2), 2015, C1-C21.
 
 ## The model
 

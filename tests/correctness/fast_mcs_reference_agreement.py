@@ -30,7 +30,7 @@ downstream of the draws is each side's own code. Then:
    position; the change takes them in ranking order, which is Eq. (18) of
    the paper. That version must agree with fast_mcs() exactly as the
    control does. The reference's other three departures from the printed
-   equations (docs/FAST_MCS_DOCUMENTATION.md) are left in: in the order
+   equations are left in: in the order
    the one-pass algorithm adds models they cannot act, and this checks
    that too.
 4. The reference's two-pass algorithm against mcs(), reported.

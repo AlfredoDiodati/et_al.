@@ -14,8 +14,7 @@
    read.csv(na.strings = ...) and pandas' read_csv(na_values = ...) do; a
    field equal to one of them does not make its column a string column. The
    array is borrowed, not copied, and must outlive the call. None by
-   default, so a marker makes its column a string column, as the note on
-   missing values in docs/FRAME_DOCUMENTATION.md explains. */
+   default, so a marker makes its column a string column. */
 typedef struct { int has_header; char delimiter; const char *const *na_values; int n_na_values; } CsvReadOptions;
 
 /* has_header = 1 (first row is column names), delimiter = ',', no

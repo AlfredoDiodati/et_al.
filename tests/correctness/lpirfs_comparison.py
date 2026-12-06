@@ -132,7 +132,7 @@ def simulated(rng, K, T):
 
 
 def calibration_shaped(rng, T):
-    """Five series on the calibration's scales: 100 log(100 + cumulated
+    """Five series: 100 log(100 + cumulated
     growth) for GDP and energy, 0.9 + cumulated changes for employment, and
     inflation and an interest rate of order 0.02; the switching series is the
     4-period moving average of the first, the first 3 periods dropped."""
@@ -153,8 +153,8 @@ def simulated_data_sets():
     """The simulated data sets, from numpy's default_rng(2026), as
     (name, y, switching series, lags, hor): the switching series are a random
     walk around 100 and an AR(1) around zero for the two VAR-like sets, and
-    the moving average (with None in second place) for the calibration-shaped
-    one. No set has K = 1: lpirfs 0.2.5 stops on one variable with
+    the moving average (with None in second place) for the set
+    calibration_shaped makes. No set has K = 1: lpirfs 0.2.5 stops on one variable with
     "incorrect number of dimensions"; lp_correctness covers it against its
     own reference."""
     rng = np.random.default_rng(2026)

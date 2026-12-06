@@ -103,7 +103,7 @@ Mat ols_replication_bias(const Mat *H_T, const Mat *beta, int M, int *status); /
 
 Throughout, `x` is `m x n`, `y` is `m x q`, and a bootstrap draw is described by `counts`, the number of times it takes each of the `m` rows, with `W = diag(counts)`.
 
-The procedure these implement is "Bias-corrected IRF matching in the Model Confidence Set", `docs/bias_expansion_requirements.md` of the scoredriven_validation project, revision of 2026-11-28; equation numbers below are that document's. Its sources are P. Rilstone, V. K. Srivastava and A. Ullah, "The second-order bias and mean squared error of nonlinear estimators", *Journal of Econometrics* 75(2), 1996, 369-395, and Y. Bao and A. Ullah, "The second-order bias and mean squared error of estimators in time-series models", *Journal of Econometrics* 140(2), 2007, 650-669.
+The bias these estimate is the second-order bias of P. Rilstone, V. K. Srivastava and A. Ullah, "The second-order bias and mean squared error of nonlinear estimators", *Journal of Econometrics* 75(2), 1996, 369-395, and Y. Bao and A. Ullah, "The second-order bias and mean squared error of estimators in time-series models", *Journal of Econometrics* 140(2), 2007, 650-669.
 
 **`ols_frequency_weighted`** regresses every column of `y` on `x` with row `i` counted `counts[i]` times, solving `x' W x beta = x' W y`. This is the regression on a draw's rows without gathering them. The sums are accumulated in double whatever `mreal` is, and `x' W x` is solved scaled to a unit diagonal through a Cholesky factor whose pivots are tested with `mat_chol`'s rule, `L[k][k]^2 <= mat_rank_tolerance(n)` times the scaled diagonal entry. `status` follows `mat_chol`: `NULL` asserts on a rejected pivot; otherwise `*status` is 0, or the 1-based index of the first regressor numerically dependent on the earlier ones over the weighted rows, in which case the result is empty.
 
@@ -112,7 +112,7 @@ The procedure these implement is "Bias-corrected IRF matching in the Model Confi
     beta* - beta_hat = (x' W x)^-1 x' W u
     L* - beta_hat    = (x'x)^-1 x' W u
 
-where `beta*` is the draw's least squares estimate and `L*` its first-order term, eq. (6.1). Write `E*` for the expectation over draws given the data. `E*[L*] = beta_hat` when two conditions hold: `E*[W] = I`, every row drawn once on average, which the circular and the stationary block bootstrap satisfy and the moving block bootstrap does not; and `x'u = 0`, which holds because `beta_hat` is fitted on exactly the rows resampled. A function of `beta*` minus its linear approximation evaluated at `L*` then has the same bootstrap mean as the function itself, with a smaller variance across draws.
+where `beta*` is the draw's least squares estimate and `L*` its first-order term. Write `E*` for the expectation over draws given the data. `E*[L*] = beta_hat` when two conditions hold: `E*[W] = I`, every row drawn once on average, which the circular and the stationary block bootstrap satisfy and the moving block bootstrap does not; and `x'u = 0`, which holds because `beta_hat` is fitted on exactly the rows resampled. A function of `beta*` minus its linear approximation evaluated at `L*` then has the same bootstrap mean as the function itself, with a smaller variance across draws.
 
 - `ols_bootstrap_draw` writes every row of `beta* - beta_hat` into `delta` and the listed rows of `L* - beta_hat` into `linear`.
 - `ols_bootstrap_draw_rows` writes only the listed rows of both. With `E` the `n x f` matrix of unit columns of the listed coefficients, `Z = (x' W x)^-1 E` and `v_t = Z' x_t`, the listed rows of `beta* - beta_hat` are `sum_t W_tt v_t u_t'`, so the `n x q` matrix `x' W u` is never formed. It is the cheaper of the two when `q` is large relative to `f`: in `lp/lp_bias.h` on common rows, `q` is 75 and `f` 5 or 10.
@@ -120,7 +120,7 @@ where `beta*` is the draw's least squares estimate and `L*` its first-order term
 
 The object's `status` is `ols`'s (-1 for a NaN or an infinity in `x` or `y`, `k > 0` for a dependent column), or, when `ols` succeeded, the 1-based index of a rejected pivot of `x'x`. With a status other than 0 nothing is allocated and the object must not be drawn from.
 
-**`ols_replication_bias`** estimates the second-order bias of least squares coefficients from `M` independent replications of one regression, the least squares case of eq. (5.10). For the estimating equation `s_T(beta) = (1/T) sum_t x_t (x_t' beta - y_t)`, the Jacobian `H_T = x'x / T` does not depend on `beta` and the second derivative is zero, so the bias to order `1/T` is
+**`ols_replication_bias`** estimates the second-order bias of least squares coefficients from `M` independent replications of one regression, the least squares case of the second-order bias above. For the estimating equation `s_T(beta) = (1/T) sum_t x_t (x_t' beta - y_t)`, the Jacobian `H_T = x'x / T` does not depend on `beta` and the second derivative is zero, so the bias to order `1/T` is
 
     b_beta = -H_hat^-1 C_hat
     C_hat[a][j] = (1 / (M - 1)) sum_r sum_c (H_T,r[a][c] - H_bar[a][c]) (beta_r[c][j] - beta_bar[c][j])
@@ -133,9 +133,7 @@ All timings in this section are float64, on an AMD Ryzen 7 4800H (8 cores, 16 ha
 
 **The Cholesky factor and solve** are two internal loops, `_ols_scaled_cholesky` and `_ols_scaled_cholesky_solve`, in double and in the object's own buffers, rather than wrappers of `linalg/factor.h`'s `_potrf` and `_potrs`. `make bench-ols_bootstrap_cholesky_candidates` (`tests/performance/ols_bootstrap_cholesky_candidates.c`) times one draw of every horizon of a local projection: per thread, 5 AR(1) series with coefficient 0.5 over 397 periods; an intercept and 4 lags (21 regressors), or the state-dependent design with a logistic weight (41 regressors); 15 horizons on 393 to 379 rows; 5 targets; circular block draws at length 3; 400 draws per thread. On 2026-11-28, wrapping `_potrf` and `_potrs` (blocked, through `?syrk`, `?gemm` and `?trsm`, with the scratch `_potrf_unblocked` allocates) on the same scaled matrix took 1.13 to 1.17 times the loops' time in all 12 pairs, with outputs agreeing to `8e-14`.
 
-The same benchmark also times the code the functions were ported from, scoredriven_validation's `montecarlo/lp_regressions.h`, whose four-row scratch is a stack array of fixed size. On 2026-11-28 it took 0.98 to 1.01 of the port's time at 21 regressors and 0.92 to 0.95 at 41. On 2026-11-29, after the change below that makes the horizons share one design, it took 0.78 to 0.81 and 0.88 to 0.90. That gap led to the fixed-size stack scratch the accumulation now uses.
-
-In scoredriven_validation, a version that gathered the drawn rows and solved through `mat_chol` and `mat_triangular_solve`, allocating about 120 KB and calling BLAS several times per draw, made each of 16 side-by-side bootstraps about 8 times slower than one alone. Whether the allocations, the BLAS calls or the memory traffic caused this was not isolated.
+The same benchmark also times an earlier version of the accumulation, copied into the benchmark as the arm `original`, whose four-row scratch is a stack array of fixed size. On 2026-11-28 it took 0.98 to 1.01 of the port's time at 21 regressors and 0.92 to 0.95 at 41. On 2026-11-29, after the change below that makes the horizons share one design, it took 0.78 to 0.81 and 0.88 to 0.90. That gap led to the fixed-size stack scratch the accumulation now uses.
 
 **Changes measured on the whole bias bootstrap.** `make bench-lp_bias_candidates LP_BIAS_BASELINE=<tree>` (`tests/performance/lp_bias_candidates.c`) runs the bootstrap of `lp/lp_bias.h` from two source trees, a baseline and the working tree, on 16 series side by side, one per thread. Each series has 5 variables over 400 periods, each an AR(1) with 0.5 on its own lag and 0.1 on the previous variable's lag. The models are `lp_lin` and `lp_nl_causal`, with 4 lags and 15 horizons, each horizon on its own rows and on common rows, and exactly 600, 300, 1500 and 800 draws in the four cases. Every estimate from the two trees is compared byte for byte before they are timed. The baseline timed against itself gave ratios of 0.96 to 1.04, which bounds what can be told from noise. The time-stamp counter read around each stage, in a copy of the tree, put 83 to 87 per cent of a draw in the accumulation of `x' W x` and `x' W u` when each horizon is on its own rows, and 66 to 69 per cent in the per-row loop of `ols_bootstrap_draw_rows` on common rows. In the list below, "own rows" means each horizon on its own rows; the first range is the linear model (21 regressors), the second the state-dependent one (41). Measured on 2026-11-29.
 
@@ -165,7 +163,7 @@ Both steps use the package's rank rule, `mat_rank_tolerance` (`docs/DECOMP_DOCUM
 
 ## Discrepancies with the reference R code
 
-The reference is the R code that fits local projections for the calibration of agent-based models: the `lpirfs` package, version 0.2.5, on R 4.6.1, with its least squares computed by Armadillo 15.6 (RcppArmadillo 15.6.0-1). `lpirfs` fits least squares in two places, and `ols` differs from both. Each difference below is deliberate.
+The reference is the `lpirfs` package, version 0.2.5, on R 4.6.1, with its least squares computed by Armadillo 15.6 (RcppArmadillo 15.6.0-1). `lpirfs` fits least squares in two places, and `ols` differs from both. Each difference below is deliberate.
 
 **When a regression fails.**
 
@@ -260,10 +258,10 @@ Under `STRESS=1` the ratios are `0.995, 0.975; 0.354, 0.850; 0.491, 0.964`. Remo
 
 `tests/correctness/ols_covariance_reference_agreement.py` (`make test-ols-covariance-python PYTHON=...`, outside `make test` because it needs statsmodels, and R with the `lpirfs` package for that arm) compares with statsmodels 0.14.6 and with `lpirfs:::newey_west`, in both precisions:
 
-- designs from `default_rng(2026)`: `(m, n)` of `(60, 3)`, `(200, 9)`, `(500, 21)` and `(200, 41)` at lags 0, 4 and `m / 4`, and a calibration-shaped design at lags 1 to 15;
+- designs from `default_rng(2026)`: `(m, n)` of `(60, 3)`, `(200, 9)`, `(500, 21)` and `(200, 41)` at lags 0, 4 and `m / 4`, and a design of an intercept and 4 lags of 5 series (two near 460, one near 0.9, two near 0.02) at lags 1 to 15;
 - tolerance `16 cond(x^T x) sqrt(m) e` times the scale above, `cond(x^T x)` by SVD with every column scaled to unit norm, `sqrt(m)` for the rounding of the sums of `m` terms both implementations carry (a first version without it failed at 1 to 3.2 times the bound on well-conditioned designs, gaps of about `1e-14`).
 
-All 172 comparisons pass. Float64 gaps reach at most 0.24 of the bound; in float32 the calibration-shaped design is checked for shape only, its bound being above one.
+All 172 comparisons pass. Float64 gaps reach at most 0.24 of the bound; in float32 the design of 5 series near 460, 0.9 and 0.02 is checked for shape only, its bound being above one.
 
 `tests/performance/bench_ols_covariance.py` (in `bench.sh`) against statsmodels 0.14.6. Setup: float64, 16 threads, best of 5 batches of at least 20 ms, designs from `default_rng(0)`. The covariance of a fitted regression, the fit made outside the timing on both sides:
 

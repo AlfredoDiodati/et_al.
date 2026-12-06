@@ -148,8 +148,7 @@ for (n in c(1000L, 100000L)) for (df in c(7L, 20L)) {
 # storage and solves it with vec_band_solve. R's default is the dense
 # solve, which is what the dense column below is, so the two R columns are
 # the same computation done two ways and the margin over the dense one is
-# expected to grow with n rather than shrink. See
-# docs/SPLINE_BASIS_DOCUMENTATION.md.
+# expected to grow with n rather than shrink.
 for (n in c(50L, 200L, 800L, 3200L, 12800L)) {
     x <- as.double(seq_len(n))
     y <- sin(x / 7) + x / 40

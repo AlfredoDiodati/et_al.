@@ -185,8 +185,8 @@ static void test_order_by_nan_key_does_not_corrupt_real_order(void) {
        differs from production's sort-based one - same downstream
        sql_order_permutation code, a different order feeding into it is
        all it took to expose this. Same class of bug as the WHERE
-       NaN-comparison bug fixed earlier (see sql_safe_cmp and
-       docs/PERFORMANCE_BACKLOG.md item 5), in a different function. */
+       NaN-comparison bug fixed earlier (see sql_safe_cmp),
+       in a different function. */
     Vec x = mat_lit(11, 1, 8.f, 7.f, 1.f, 6.f, 5.f, 0.f, 9.f, (mreal)NAN, 2.f, 3.f, 4.f);
     DataFrame df = df_new(11);
     df_add_numeric_col(&df, "x", x);
@@ -1018,7 +1018,7 @@ static void test_random_combined_pipeline_stress(void) {
            increasing sequence of totals, never a specific relative
            order for two groups whose totals are exactly equal (this
            project's own GROUP BY builds groups via a hash table now,
-           not sorted-by-name - see docs/PERFORMANCE_BACKLOG.md item 2 -
+           not sorted-by-name -
            so a previous version of this test that assumed "alphabetical
            order, stable-sorted" tie-breaking was relying on an
            incidental property of the OLD implementation, not a real
@@ -1146,7 +1146,7 @@ static void test_random_group_by_parallel_stress(void) {
    actually matters here - df_sql_try must never crash and must always
    return a clean SQL_OK/SQL_ERR_SYNTAX/SQL_ERR_DATA verdict, regardless
    of how garbled the input is. Run under ASan/UBSan (mandatory for this
-   file - see docs/SQL_DOCUMENTATION.md's Testing section), this is what
+   file), this is what
    actually proves every arena-cleanup path is leak-free: a crash-only
    check would miss a leak that happens not to corrupt anything. */
 

@@ -1,6 +1,6 @@
 """special.h vs scipy.special: digamma throughput. special_digamma is a
-shift-to-x>=6 upward recurrence (at most 6 iterations, by construction -
-see docs/SPECIAL_DOCUMENTATION.md) followed by an asymptotic series; x
+shift-to-x>=6 upward recurrence (at most 6 iterations, by construction)
+followed by an asymptotic series; x
 regimes are swept on both sides of that x=6 threshold (near-pole and
 mid-range, both recurrence-heavy, vs large x, series-only/no recurrence
 at all) to see whether the recurrence loop is actually measurable

@@ -23,8 +23,7 @@ nu = 7.5.
 
 Sample lengths T = 800, 4000 and 20000, REPLICATIONS samples per truth and
 length (default 20), each simulated by sdloc_simulate on the stream
-rng_new(8642 + draw, length index) for the small loadings, the stream of the
-study in docs/SCORE_DRIVEN_LOCATION_INVERTIBILITY_DOCUMENTATION.md, and
+rng_new(8642 + draw, length index) for the small loadings, and
 rng_new(18642 + draw, length index) for the large ones. Each sample is fitted
 twice by sdloc_fit with sdloc_default_fit_options, imposed and checked, both
 started from the truth. The imposed fit restarts from inside the set when it

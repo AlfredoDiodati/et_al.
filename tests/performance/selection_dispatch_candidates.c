@@ -3,8 +3,8 @@ Can stats_quickselect choose between its shipped loop and the branch-free one
 by looking at its input first, and gain the branch-free loop's speed on values
 in random order without losing on ordered ones.
 
-docs/STATS_PERFORMANCE_DOCUMENTATION.md measured the branch-free selection
-(repeat_bl there) about twice as fast as the shipped one on distinct values in
+An earlier measurement found the branch-free selection
+(repeat_bl) about twice as fast as the shipped one on distinct values in
 random order and 7% to 29% slower on input already sorted ascending, and left
 it unshipped. Four arms, each the median of the same sample through
 median_with below, so every arm reaches its selection through a function

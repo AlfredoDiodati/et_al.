@@ -45,7 +45,7 @@ static inline int join_omp_num_threads(void) { return 1; }
    (outer) join is a left (outer) join with the two DataFrames swapped -
    df_join(&right, &left, on, JOIN_LEFT) - since every row/column that
    distinguishes "right" from "left" is just which argument position a
-   DataFrame occupies. See docs/JOIN_DOCUMENTATION.md. */
+   DataFrame occupies. */
 typedef enum { JOIN_INNER, JOIN_LEFT, JOIN_FULL } JoinHow;
 
 /* Growable list of row indices into the build-side DataFrame that share
@@ -569,8 +569,8 @@ static int join_name_collides(const DataFrame *left, const char *name, const cha
    match, where right_row is always valid). A cell whose source row is
    -1 becomes NaN (numeric) or "NA" (string): this project's DataFrame
    has had no missing-value sentinel for numeric columns until now
-   (see docs/FRAME_DOCUMENTATION.md's "A note on missing values" - NaN
-   was flagged there as a reasonable future enhancement once MISNAN
+   (NaN
+   was a planned enhancement once MISNAN
    existed to detect it reliably under -ffast-math, just not yet used
    anywhere; JOIN_LEFT/JOIN_FULL is the first caller that has no
    alternative, since some output rows genuinely have no source row on
@@ -665,8 +665,7 @@ static DataFrame join_gather(const DataFrame *left, const DataFrame *right, cons
    JOIN_RIGHT (or "right outer") has no separate entry point: call
    df_join(&right, &left, on, JOIN_LEFT) - swapping which DataFrame is
    "left" is exactly what a right join means, so a second code path
-   would just be this one under a different name. See
-   docs/JOIN_DOCUMENTATION.md for a worked example of both directions. */
+   would just be this one under a different name. */
 static inline DataFrame df_join(const DataFrame *left, const DataFrame *right, const char *on, JoinHow how) {
     assert(df_col_type(left, on) == df_col_type(right, on) && "df_join: on column must have the same type in both frames");
 

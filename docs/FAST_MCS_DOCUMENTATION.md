@@ -207,8 +207,6 @@ Readings are the same in both builds:
 
 The answers were the same on every case: the same set, the same elimination order, no p-value different.
 
-**The Monte Carlo the change was asked for,** on its own data: `irf_loss.csv` from `scoredriven_validation/montecarlo/out/`, 1000 models over 999 observations, 2000 draws, blocks of one, consumer build, 5 seeds. `fast_mcs()` took 355 ms to 491 ms against 160 ms to 206 ms for `mcs()`, 0.42x to 0.58x the speed. Every seed read "mcs faster", and on every seed the two gave the same set, the same order and the same p-values.
-
 **The paper's design:** over 200 replications at each of T = 250 and T = 30, 100 models, with `lambda`, `rho` and `phi` drawn per replication over the paper's ranges, columns shuffled, 1000 draws, blocks of two. No set, no elimination order and no p-value differed from `mcs()`, in either build.
 
 **Why it is not faster.** Two steps are shared with `mcs()` and cost what they cost there: the per-model resampled means ($B N M$ additions) and every pair's bootstrap variance ($B M^2/2$). At a thousand models they are about 95 ms of `mcs()`'s 105 ms (the phase clock in `docs/MCS_PERFORMANCE_DOCUMENTATION.md`, Fix 6).

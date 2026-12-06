@@ -110,7 +110,7 @@ static inline DataFrame df_from_matrix(Mat m, const char *const *col_names) {
    memory" convention). Grows `numeric` by one column via copy-and-replace,
    since Mat has no in-place append; fine for the tens-of-columns scale a
    DataFrame is expected to have, not optimized for adding many columns
-   one at a time (see Known limitations in docs/FRAME_DOCUMENTATION.md). */
+   one at a time. */
 static inline void df_add_numeric_col(DataFrame *df, const char *name, Vec col) {
     assert(col.r == df->r && col.c == 1);
     int old_c = df->numeric.c;
@@ -412,8 +412,7 @@ static inline int frame_is_na_marker(const char *s, const char *const *na_values
    frame_try_parse_numeric: numeric if every value parses as a plain
    number or is exactly one of the n_na_values markers, which become NaN;
    string otherwise. With no markers, a column with an "NA"/empty/etc.
-   marker anywhere in it is a string column - see the note on missing
-   values in docs/FRAME_DOCUMENTATION.md for why that is the default.
+   marker anywhere in it is a string column.
    Shared by frame/csv.h and frame/txt.h - each loader's only job is
    turning its file format into this rows/col_names shape; the inference
    itself is written once. */

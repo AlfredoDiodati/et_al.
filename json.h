@@ -205,7 +205,7 @@ static inline char *json_parse_string_raw(JsonParser *jp) {
    simplification, not a hidden bug: this file's own writer never
    produces anything strtod would accept but JSON wouldn't, so round-trip
    correctness is unaffected; only reading slightly-malformed external
-   JSON differs from a strict-grammar parser. See docs/JSON_DOCUMENTATION.md. */
+   JSON differs from a strict-grammar parser. */
 static inline double json_parse_number_raw(JsonParser *jp) {
     char *end;
     double v = strtod(jp->p, &end);

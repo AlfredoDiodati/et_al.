@@ -1,9 +1,8 @@
 #include <sys/stat.h>
 #include "lp/lp.h"
 
-/* Linear local projections as the calibration runs them, with the
-   calibration's settings, and the responses flattened in the order R's
-   as.vector gives, which is the order rw_estimates uses. lp_nl_example.c
+/* Linear local projections, with the responses flattened in the order R's
+   as.vector gives. lp_nl_example.c
    shows the state-dependent model.
 
    Data: 5 series over 200 quarters, a VAR(1) with coefficient 0.5 on each
@@ -31,7 +30,7 @@ int main(void) {
     for (int t = 0; t < T; t++)
         for (int k = 0; k < K; k++) AT(y, k, t) = (mreal)((t > 0 ? 0.5 * (double)AT(y, k, t - 1) : 0) + rng_normal(&rng));
 
-    /* 1. The calibration's settings. */
+    /* 1. The settings. */
     LpSpec lin = { K, 4, HOR, LP_SHOCK_UNIT, VAR_SIGMA_ML, LP_ROWS_PER_HORIZON };
     LpLinFit fit = lp_lin(y, lin);
 
@@ -53,7 +52,7 @@ int main(void) {
     fprintf(out, "\n\n");
 
     /* 4. Bands as lpirfs builds them: Newey-West at lag h, +- 1.96 standard
-       errors. The calibration does not read them. */
+       errors. */
     LpBands bands = { 1.96, 1, -1, 0 };
     LpLinFit with_bands = lp_lin_with_bands(y, lin, bands);
     fprintf(out, "variable 2 to shock 1, horizons 1 to 4 (low, mean, up):\n");

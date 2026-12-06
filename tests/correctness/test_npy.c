@@ -10,7 +10,7 @@
 /* Hand-writes a valid, minimal .npy file (magic + v1.0 header + raw data)
    matching this build's precision - verified against real numpy output
    during development (np.save, then inspecting the raw bytes) rather than
-   guessed at; see docs/FRAME_DOCUMENTATION.md. No Python dependency for
+   guessed at. No Python dependency for
    the test suite itself - this writer is the round-trip's other half. */
 static void write_test_npy(const char *path, int r, int c, const mreal *data) {
     char header[256];

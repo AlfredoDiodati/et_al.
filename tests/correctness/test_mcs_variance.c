@@ -18,7 +18,7 @@
    copy of it: the design below builds loss differentials, hands them to
    mcs_round, and reads the p-value that function returns.
 
-   The measurement backs two statements in docs/MCS_DOCUMENTATION.md.
+   The measurement backs two statements.
    First, that MCS_VARIANCE_HAC_RESAMPLE does not agree with the other
    two: a moving-block resample carries no dependence across block
    boundaries, so a HAC computed on one is smaller than the same HAC on

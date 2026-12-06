@@ -158,8 +158,8 @@ static void test_no_header(void) {
 
 /* A column with a non-numeric marker anywhere in it (including an "NA"
    missing-value marker) becomes a string column, not a numeric column
-   with NaN standing in for the marker - see the note on missing values in
-   docs/FRAME_DOCUMENTATION.md: this build compiles with -ffast-math
+   with NaN standing in for the marker:
+   this build compiles with -ffast-math
    (-ffinite-math-only), under which NaN cannot be reliably created or
    detected (verified directly: __builtin_isnan silently returns false on
    an actual NaN under this project's own default CFLAGS), so a

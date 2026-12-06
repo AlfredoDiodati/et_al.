@@ -2677,9 +2677,7 @@ float64 and 1e-3 in float32: smaller amplifies the cancellation between two
 nearly equal gradients, larger lets the third derivative into the answer.
 
 A numerical second derivative of a scalar objective is general and belongs in
-a lower layer, which has none. It lives here until a second caller needs it -
-see docs/QVARMA_DOCUMENTATION.md's "General primitives still hand-rolled
-here".
+a lower layer, which has none. It lives here until a second caller needs it.
 */
 static inline Mat _qvarma_hessian(Vec theta, const QvarmaParams *shape, Mat y) {
     int n = theta.r;

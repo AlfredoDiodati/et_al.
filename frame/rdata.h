@@ -34,9 +34,7 @@
    -nrow)), not ALTREP, so this parser already reads it fine. DataFrame's
    row_names is already optional/NULL-able for exactly this "no labels
    carried over" case. R's reference-deduplication (REFSXP) applies only
-   to symbols and environments, never CHARSXP string constants; see
-   docs/RDATA_DOCUMENTATION.md's Scope section for how both of these
-   claims were checked against real R output.
+   to symbols and environments, never CHARSXP string constants.
 
    RValue mirrors JsonValue's design (json.h) as closely as R's object
    model allows: one flat-ish tagged union covering every supported

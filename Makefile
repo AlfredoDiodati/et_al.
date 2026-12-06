@@ -49,8 +49,8 @@ STAT_CFLAGS = -Wall -Wextra -O3 -march=native -ffast-math $(OPENMP_CFLAGS) $(BLA
 # prices; a script whose result depends on the curvature of the likelihood is
 # built with STAT_CFLAGS. Which is which is stated at each target below.
 #
-# What float32 costs, measured on this machine at K=3 and T=600 (see
-# docs/QVARMA_DOCUMENTATION.md's Building section): nothing in speed until the
+# What float32 costs, measured on this machine at K=3 and T=600:
+# nothing in speed until the
 # cross-section grows, 1.87x at K=40, and fits that stop earlier and further
 # from the optimum.
 MODEL_CFLAGS = -Wall -Wextra -O3 -march=native -ffast-math $(OPENMP_CFLAGS) $(BLAS_CFLAGS)
@@ -188,8 +188,8 @@ examples/unit_root_example: examples/unit_root_example.c $(COINTEGRATION_DEPS) f
 
 # Standalone design-space benchmark (no Python/ctypes, no pandas/NumPy
 # comparison) - compares our own row-major/column-major/cached-columnar
-# DataFrame storage candidates against each other. See the file header
-# and docs/PERFORMANCE_BACKLOG.md item 5. Deliberately not part of the
+# DataFrame storage candidates against each other.
+# Deliberately not part of the
 # `test`/`bench.sh` targets (those gate correctness and the pandas/NumPy
 # comparison suites respectively) - run directly:
 #   make tests/performance/bench_storage_layout && ./tests/performance/bench_storage_layout
@@ -250,7 +250,7 @@ bench-lp_bias_candidates: tests/performance/lp_bias_candidates.c tests/performan
 
 # Which Cholesky factor and solve regression.h's ols_bootstrap_draw uses: its
 # scalar loops against linalg/factor.h's _potrf/_potrs, every thread running
-# its own bootstrap; see docs/REGRESSION_DOCUMENTATION.md.
+# its own bootstrap.
 tests/performance/ols_bootstrap_cholesky_candidates: tests/performance/ols_bootstrap_cholesky_candidates.c regression.h random/block_bootstrap.h linalg/factor.h
 	$(CC) $(STAT_CFLAGS) tests/performance/ols_bootstrap_cholesky_candidates.c $(LDLIBS) -o tests/performance/ols_bootstrap_cholesky_candidates
 
@@ -258,7 +258,7 @@ bench-ols_bootstrap_cholesky_candidates: tests/performance/ols_bootstrap_cholesk
 	./tests/performance/ols_bootstrap_cholesky_candidates
 
 # Prototype of the hybrid per-column caching design for frame/sql.h
-# (see the file header and docs/PERFORMANCE_BACKLOG.md item 5) - runs
+# Runs
 # both a correctness check (production df_sql vs. the prototype
 # df_sql_v2, on identical queries) and a benchmark, before any of this
 # is ported into frame/sql.h for real. Not part of `test`/`bench.sh`.
@@ -277,15 +277,15 @@ tests/performance/bench_sql_columnar: tests/performance/bench_sql_columnar.c fra
 # techniques from Polars' real source (bit-packed comparison masks via
 # AVX2, run-based row extraction via a SlicesIterator port), targeting
 # sql_select_rows's scattered row-gather specifically, identified as the
-# real bottleneck by the two prototypes above. See the file header and
-# docs/PERFORMANCE_BACKLOG.md item 5. Not part of `test`/`bench.sh`.
+# real bottleneck by the two prototypes above.
+# Not part of `test`/`bench.sh`.
 tests/performance/bench_sql_faithful: tests/performance/bench_sql_faithful.c frame/sql.h frame/frame.h linalg/mat.h
 	$(CC) $(CFLAGS) tests/performance/bench_sql_faithful.c $(LDLIBS) -o tests/performance/bench_sql_faithful
 
 # v5 - fuses v4's separate run-detection and bulk-copy passes into one,
 # diagnosed via direct phase timing of v4 (not guessed) to be the
-# dominant remaining cost. See the file header and
-# docs/PERFORMANCE_BACKLOG.md item 5. Not part of `test`/`bench.sh`.
+# dominant remaining cost.
+# Not part of `test`/`bench.sh`.
 tests/performance/bench_sql_v5: tests/performance/bench_sql_v5.c frame/sql.h frame/frame.h linalg/mat.h
 	$(CC) $(CFLAGS) tests/performance/bench_sql_v5.c $(LDLIBS) -o tests/performance/bench_sql_v5
 
@@ -293,18 +293,18 @@ tests/performance/bench_sql_v5: tests/performance/bench_sql_v5.c frame/sql.h fra
 # OpenMP (a count-then-scatter pattern for extraction), guarded by a
 # size threshold so small queries stay single-threaded. -fopenmp is
 # already part of $(CFLAGS) via openblas's own pkg-config metadata, not
-# newly added here. See the file header and
-# docs/PERFORMANCE_BACKLOG.md item 5. Not part of `test`/`bench.sh`.
+# newly added here.
+# Not part of `test`/`bench.sh`.
 tests/performance/bench_sql_v6: tests/performance/bench_sql_v6.c frame/sql.h frame/frame.h linalg/mat.h
 	$(CC) $(CFLAGS) tests/performance/bench_sql_v6.c $(LDLIBS) -o tests/performance/bench_sql_v6
 
-# Hash-based GROUP BY prototype (docs/PERFORMANCE_BACKLOG.md item 2) -
+# Hash-based GROUP BY prototype -
 # correctness vs production plus an isolated timing comparison. Not part
 # of `test`/`bench.sh`.
 tests/performance/bench_sql_groupby: tests/performance/bench_sql_groupby.c frame/sql.h frame/frame.h linalg/mat.h
 	$(CC) $(CFLAGS) tests/performance/bench_sql_groupby.c $(LDLIBS) -o tests/performance/bench_sql_groupby
 
-# Many LP fits at once, one per thread, as a calibration runs them; see docs/LP_PERFORMANCE_DOCUMENTATION.md.
+# Many LP fits at once, one per thread, as a Monte Carlo study runs them.
 tests/performance/lp_throughput: tests/performance/lp_throughput.c $(LP_NL_MODEL_DEPS)
 	$(CC) $(STAT_CFLAGS) tests/performance/lp_throughput.c $(LDLIBS) -o tests/performance/lp_throughput
 bench-lp_throughput: tests/performance/lp_throughput
@@ -373,22 +373,20 @@ libnpz.so: tests/performance/bench_npz.c frame/npz.h frame/npy.h frame/frame.h f
 
 # ctypes-loadable .so exposing production df_sql plus all three session
 # prototypes (v2/v3/v4) side by side, for bench_sql_compare.py to time
-# against real pandas AND real Polars on identical data/queries. See
-# tests/performance/bench_sql_compare.c's header and
-# docs/PERFORMANCE_BACKLOG.md item 5.
+# against real pandas AND real Polars on identical data/queries.
 libsqlcompare.so: tests/performance/bench_sql_compare.c frame/sql.h frame/csv.h frame/frame.h linalg/mat.h
 	$(CC) $(CFLAGS) -shared -fPIC tests/performance/bench_sql_compare.c $(LDLIBS) -o libsqlcompare.so
 
 # ctypes-loadable .so exposing production df_sql plus the hash-based
 # GROUP BY prototype (df_sql_v1, see tests/performance/bench_sql_groupby.c),
 # for bench_sql_groupby_compare.py to time against real pandas AND real
-# Polars on identical data/queries. See docs/PERFORMANCE_BACKLOG.md item 2.
+# Polars on identical data/queries.
 libsqlgroupbycompare.so: tests/performance/bench_sql_groupby_compare.c frame/sql.h frame/csv.h frame/frame.h linalg/mat.h
 	$(CC) $(CFLAGS) -shared -fPIC tests/performance/bench_sql_groupby_compare.c $(LDLIBS) -o libsqlgroupbycompare.so
 
 # ctypes-loadable .so exposing production df_join (frame/join.h), for
 # bench_join_compare.py to time against real Polars .join() on identical
-# CSV data. See docs/JOIN_DOCUMENTATION.md's Benchmark results section.
+# CSV data.
 libjoincompare.so: tests/performance/bench_join_compare.c frame/join.h frame/csv.h frame/frame.h linalg/mat.h
 	$(CC) $(CFLAGS) -shared -fPIC tests/performance/bench_join_compare.c $(LDLIBS) -o libjoincompare.so
 

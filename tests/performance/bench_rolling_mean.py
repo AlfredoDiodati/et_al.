@@ -11,7 +11,7 @@ is what a numpy user writes (numpy has no rolling mean), and polars'
 rolling_mean(k), on a Series for a vector and through
 DataFrame.select(pl.all().rolling_mean(k)) for a matrix down its columns,
 which is df_rolling_mean's operation. Along rows polars has no counterpart.
-Windows 4 (the calibration's), 64 (the widest summed window by window along
+Windows 4, 64 (the widest summed window by window along
 one lane) and 1000.
 
 et_al. is timed inside C ("et_al. C") and, for matrices and vectors, as one

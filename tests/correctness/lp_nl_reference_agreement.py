@@ -17,7 +17,7 @@ throughout:
   standard deviation shocks, with lag_switching off; and with use_hp off on
   an AR(1) around zero, since lpirfs then applies the logistic to the raw
   series;
-- a calibration-shaped data set: 5 series on the calibration's scales (two
+- 5 series (two
   at 100 log(100 + cumulated growth), one near 0.9, two near 0.02), 4 lags,
   hor 15, T = 200, the switching series the 4-period moving average of the
   first.
@@ -46,7 +46,7 @@ accounted for:
   and the bands' scale is multiplied by sqrt(m), m the rows at horizon 1,
   since their standard errors are built from sums of m scores in both
   implementations;
-- lpirfs' HP filter inverts a dense matrix (see HP_FILTER_DOCUMENTATION.md),
+- lpirfs' HP filter inverts a dense matrix,
   so its cycle, and with it fz, differs from this library's by rounding
   amplified by up to 1 + 16 lambda. fz is compared first, within
   gamma / 4 (the logistic's largest slope) times 128 (1 + 16 lambda) u

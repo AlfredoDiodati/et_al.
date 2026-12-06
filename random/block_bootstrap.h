@@ -46,8 +46,7 @@
      block-length selection for the dependent bootstrap", Econometric
      Reviews 28(4), 2009, 372-375.
    - S. N. Lahiri, Resampling Methods for Dependent Data, Springer, 2003.
-
-   See docs/BLOCK_BOOTSTRAP_DOCUMENTATION.md. */
+   */
 
 static inline double _block_bootstrap_flat_top(double t) {
     double a = fabs(t);

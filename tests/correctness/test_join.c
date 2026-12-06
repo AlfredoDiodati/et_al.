@@ -122,8 +122,7 @@ static void test_string_key(void) {
        generic "no source row -> NA" case even for the key column
        itself, so a right-only row's own key value never made it into
        the output - it showed "NA" instead of "dave" below. Caught by
-       this exact assertion before the fix existed. See
-       docs/JOIN_DOCUMENTATION.md's Testing section. */
+       this exact assertion before the fix existed. */
     DataFrame left = df_new(3);
     const char *lname[3] = { "alice", "bob", "carol" };
     df_add_string_col(&left, "name", lname);
@@ -188,8 +187,7 @@ static void test_nan_key_never_matches(void) {
        build (right) side was never inserted, so it was also never
        drained, and silently vanished from the FULL output instead of
        surviving as an unmatched row. The `full.r == 4` assertion below
-       failed (got 3) before the fix. See docs/JOIN_DOCUMENTATION.md's
-       Testing section. */
+       failed (got 3) before the fix. */
     DataFrame left = df_new(3);
     Vec lid = mat_new(3, 1);
     lid.d[0] = 1.f; lid.d[1] = (mreal)NAN; lid.d[2] = 2.f;
@@ -625,8 +623,7 @@ static void assert_join_tuples_equal_as_sets(JoinTuples a, JoinTuples b) {
    correctness test is exactly the kind of environment-dependent
    flakiness that pitfall exists to keep out) - the wall-clock
    improvement itself is verified in tests/performance/
-   bench_join_compare.py and documented with real numbers in
-   docs/JOIN_DOCUMENTATION.md's Multithreading section.
+   bench_join_compare.py.
 
    The bug: join_key_hash's numeric path (frame_dirty_hash_u64) is
    documented as having decent entropy only in its TOP bits.
@@ -692,9 +689,7 @@ static void assert_partition_formula_balanced(const DataFrame *df, const char *o
    speed tests are kept apart, the fix belongs here
    as a check on the actual MECHANISM (partition balance), not as a
    wall-clock assertion in this file - the wall-clock improvement
-   itself is verified in tests/performance/bench_join_compare.py and
-   documented with real numbers in docs/JOIN_DOCUMENTATION.md's
-   Multithreading section.
+   itself is verified in tests/performance/bench_join_compare.py.
 
    The bug: join_key_hash's numeric path (frame_dirty_hash_u64) has
    decent entropy only in its TOP bits (documented on that function).

@@ -24,8 +24,6 @@ A fit of these functions has causal_hp set. It is freed with lp_nl_fit_free
 or lp_lin_nl_fit_free and saved with lp_nl_save_fit, which records the
 weight, and lp_nl_load_fit and lp_nl_causal_load_fit each refuse the other's
 files.
-
-See docs/LP_NL_CAUSAL_DOCUMENTATION.md.
 */
 
 /* fz from the causal weight above, NaN in the first period when lagged.

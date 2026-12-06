@@ -6,10 +6,10 @@ The speed of `lp/lp.h`'s `lp_lin` and `lp/lp_nl.h`'s `lp_nl`: against `lpirfs`, 
 
 `tests/performance/bench_lp.py` for `lp_lin` and `tests/performance/bench_lp_nl.py` for `lp_nl` (both in `bench.sh`; they need R with the `lpirfs` package installed). The table was measured on commit `59cc9d0`, when one script timed both models on the same data; `bench_lp.py` now draws no switching series, so its `T = 500` data set is another draw of the same process. Setup:
 
-- the calibration's specification: 5 variables, 4 lags, horizon 15, unit shocks; `lp_nl` with 4 lags in both parts, the HP filter at `lambda` 1600, `gamma` 2 and the lagged weight;
+- the specification: 5 variables, 4 lags, horizon 15, unit shocks; `lp_nl` with 4 lags in both parts, the HP filter at `lambda` 1600, `gamma` 2 and the lagged weight;
 - data from `default_rng(0)`: a VAR(1) with coefficient `0.5 I + 0.1 N(0, 1)` and standard normal errors, and a random walk around 100 as the switching series, at 200 and 500 observations;
 - every library at its default thread count, 16 hardware threads, float64;
-- `lpirfs` called as the calibration calls it: default `num_cores`, which is 1 but still starts one worker process per call through `parallel::makeCluster`; best of 3 batches of at least 2 s, timed inside R;
+- `lpirfs` called with its default `num_cores`, which is 1 but still starts one worker process per call through `parallel::makeCluster`; best of 3 batches of at least 2 s, timed inside R;
 - this library timed inside C, best of 5 batches of at least 20 ms, every call allocating its fit, without bands and with the bands `lpirfs` computes for the `confint` the calls pass (1.96, Newey-West at lag `h`, `LpBands { 1.96, 1, -1, 0 }`); `lpirfs` always computes them, so the second is the like-for-like comparison.
 
 | `T` | routine | this library, no bands | this library, bands | `lpirfs` | `lpirfs` / bands |
@@ -34,9 +34,9 @@ That is 7 to 10 per cent, the `var_fit` `lp_nl` no longer runs.
 
 Rejected: the same variances from `stats_hac_cov` of the `m x count` scaled projections, one call per response, taking the diagonal. It was slower in both orders: `lp_lin` 0.66 against 0.46 ms, `lp_nl` 1.52 against 1.14 ms.
 
-**Many fits at once.** The calibration fits many draws, and in that case the fits run side by side, each on one thread. `tests/performance/lp_throughput.c` measures it:
+**Many fits at once.** A Monte Carlo study fits many draws, and then the fits run side by side, each on one thread. `tests/performance/lp_throughput.c` measures it:
 - 320 data sets from `rng_new(9, d)`, independent AR(1) series with coefficient 0.5 and a random walk as the switching series;
-- each draw fitted with `lp_lin` and `lp_nl` at the calibration's specification;
+- each draw fitted with `lp_lin` and `lp_nl` at the specification above;
 - an OpenMP loop over the draws on 16 threads, best of 5 rounds.
 
 `make bench-lp_throughput` builds and runs it, and writes `out/lp_throughput_report.txt`. Three runs gave 112 to 120 us per draw at `T = 200` and 301 to 316 at `T = 500`. Absolute times on this machine drift by up to 15 per cent over a session, which is why every comparison below alternates the two builds.
@@ -45,7 +45,7 @@ Rejected: the same variances from `stats_hac_cov` of the `m x count` scaled proj
 - the builds alternated, four pairs in each order at `T = 200` and 500;
 - single calls timed inside C, best of 7 batches of at least 50 ms;
 - data from `rng_new(7, 0)`: 5 independent AR(1) series with coefficient 0.5, a random walk as the switching series;
-- the calibration's specification.
+- the specification above.
 
 "Before" is QR at every horizon and a separate VAR in `lp_lin`. The ratios below are the new time over the previous one, in the two orders.
 
@@ -75,7 +75,7 @@ The earlier changes in shared code, measured with 6 variables, 4 lags, horizon 1
 ## The price in accuracy
 
 Accuracy, measured against the long double reference of `tests/correctness/lp_long_double_reference.h`:
-- **Data:** 20 calibration-shaped data sets from `rng_new(31, s)`: two series at `100 log(100 + cumulated growth)`, one near 0.9, two near 0.02, with the 4-period moving average of the first as the switching series.
+- **Data:** 20 data sets of 5 series from `rng_new(31, s)`: two series at `100 log(100 + cumulated growth)`, one near 0.9, two near 0.02, with the 4-period moving average of the first as the switching series.
 - **Settings:** 4 lags, horizon 15, `T = 200`, unit shocks.
 - **Measure:** for each response-shock pair, the largest gap over the horizons relative to the largest reference response. Largest over all pairs:
 

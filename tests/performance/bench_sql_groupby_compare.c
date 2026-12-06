@@ -82,7 +82,7 @@ static int sql_group_row_eq(const DataFrame *df, char *const *cols, int n_cols, 
 typedef struct { int *rows; int n; int cap; uint64_t hash; } SqlGroupBuildV1;
 /* `shift` fixes a real bug found by direct profiling (see
    tests/performance/bench_sql_groupby.c's test_hash_table_probe_length_
-   bounded and docs/PERFORMANCE_BACKLOG.md item 2): the table's initial
+   bounded): the table's initial
    slot for a hash must come from its HIGH bits, not `h & mask` (its low
    bits) - polars-utils/src/hashing.rs's own DirtyHash, the exact formula
    sql_group_dirty_hash_u64 ports, is documented as "only the top bits
@@ -328,9 +328,7 @@ static inline DataFrame df_sql_v1(const DataFrame *df, const char *query) {
    aggregations/mod.rs's agg_sum/agg_mean, tag py-1.38.1): each aggregate
    iterates a group's row indices DIRECTLY against the source column's
    raw buffer and reduces inline - no per-group sub-DataFrame is ever
-   materialized (unlike v1/production's sql_select_rows-per-group). See
-   tests/performance/bench_sql_groupby.c's own header for the full
-   mechanism and docs/PERFORMANCE_BACKLOG.md item 2. */
+   materialized (unlike v1/production's sql_select_rows-per-group). */
 static int sql_grouped_item_is_simple(const SqlExpr *e, char *const *group_cols, int n_group_cols) {
     if (e->kind == SQLEXPR_COL) return sql_str_in_list(e->col_name, group_cols, n_group_cols);
     if (e->kind == SQLEXPR_COUNT) return 1;

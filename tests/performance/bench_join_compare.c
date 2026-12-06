@@ -3,8 +3,7 @@
    CSV data, INNER/LEFT/FULL, at several sizes and key cardinalities.
    Mirrors bench_sql_compare.c/bench_frame.c's own pattern exactly
    (globals for the loaded frames, one load entry point, one timed
-   entry point per query, one close entry point). See
-   docs/JOIN_DOCUMENTATION.md's Benchmark results section.
+   entry point per query, one close entry point).
 
    Run via: python tests/performance/bench_join_compare.py */
 

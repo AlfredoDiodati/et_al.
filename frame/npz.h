@@ -11,12 +11,7 @@
 
    Core tier, above frame/npy.h
    (whose header parsing and writing it reuses) and frame/gzip.h (whose DEFLATE
-   decoder reads a compressed member and whose encoder writes one). docs/NPY_DOCUMENTATION.md used to
-   rule .npz out on the ground that it "reintroduces the deflate-
-   decompression problem that ruled out Parquet"; that stopped being true
-   when frame/gzip.h was written for frame/rdata.h, so the only piece .npz
-   needed beyond frame/npy.h was the zip container itself, which is a
-   fixed-layout record format with no compression in it.
+   decoder reads a compressed member and whose encoder writes one).
 
    The interop path, both directions:
 
@@ -386,8 +381,8 @@ static inline FrameNpzMember *frame_npz_read_members(const char *path, const cha
     /* The file is read in order above; inflating and checking are per
        member, and run on several threads when there are enough deflated
        bytes to inflate. Stored members are only checked, and checking them
-       on threads made stored archives of 1 to 2 MB slower
-       (docs/NPZ_DOCUMENTATION.md, Changes measured). The CRC32 tables are
+       on threads made stored archives of 1 to 2 MB slower.
+       The CRC32 tables are
        built here, before any thread reads them. */
     gzip_crc32_table();
     if (n_selected > 1 && deflated_bytes >= FRAME_NPZ_OMP_MIN_BYTES) {

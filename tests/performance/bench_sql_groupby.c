@@ -23,8 +23,8 @@
    own doc comment), then qsort()s (key, row) pairs with strcmp - O(n log
    n) comparisons, each one a full string comparison, plus per-row
    allocation the hash approach below never needs. That's the entire
-   reason it's 2.15x-55x slower than pandas' .groupby() (see
-   docs/PERFORMANCE_BACKLOG.md item 2): pandas/Polars are both O(n)
+   reason it's 2.15x-55x slower than pandas' .groupby():
+   pandas/Polars are both O(n)
    hash-based; production's own architecture, not just constant-factor
    overhead, is the wrong complexity class.
 
@@ -113,7 +113,7 @@ static uint64_t sql_group_row_hash(const DataFrame *df, char *const *cols, int n
    == already treats them equal too). NaN needs MISNAN specifically since
    plain != is not reliable under this project's -ffast-math build - the
    exact bug already found and fixed in sql_eval_mask (see frame/sql.h's
-   sql_safe_cmp and docs/PERFORMANCE_BACKLOG.md item 5). */
+   sql_safe_cmp). */
 static int sql_group_row_eq(const DataFrame *df, char *const *cols, int n_cols, int row_a, int row_b) {
     for (int c = 0; c < n_cols; c++) {
         if (df_col_type(df, cols[c]) == COL_STRING) {
@@ -138,8 +138,8 @@ static int sql_group_row_eq(const DataFrame *df, char *const *cols, int n_cols, 
 typedef struct { int *rows; int n; int cap; uint64_t hash; } SqlGroupBuildV1;
 
 /* `shift` is the fix for a real bug found by direct profiling (see
-   test_hash_table_probe_length_bounded, docs/PERFORMANCE_BACKLOG.md
-   item 2): the initial table slot for a hash must come from its HIGH
+   test_hash_table_probe_length_bounded): the initial table slot for
+   a hash must come from its HIGH
    bits, not `h & mask` (its low bits). polars-utils/src/hashing.rs's own
    DirtyHash - the exact formula sql_group_dirty_hash_u64 ports - is
    documented explicitly: "A quick and dirty hash. Only the top bits of
@@ -193,7 +193,7 @@ static void sql_group_table_v1_grow(SqlGroupTableV1 *t, const SqlGroupBuildV1 *g
    shipped production code, so the overhead of two counter increments per
    probe is not a concern the way it would be in frame/sql.h). Used by
    test_hash_table_probe_length_bounded to catch a real bug found via
-   direct profiling (see docs/PERFORMANCE_BACKLOG.md item 2): indexing
+   direct profiling: indexing
    this table with `h & mask` (the hash's LOW bits) rather than its HIGH
    bits caused catastrophic clustering for small-integer group keys,
    since polars-utils/src/hashing.rs's own DirtyHash is explicitly
@@ -330,7 +330,7 @@ static SqlGroup *sql_build_groups_hash(const DataFrame *df, char *const *group_c
    everything downstream (per-group sql_select_rows + sql_eval_grouped_item
    aggregation, output DataFrame construction) is untouched production
    code, reused verbatim - the aggregation step was never the bottleneck,
-   only group construction was (see docs/PERFORMANCE_BACKLOG.md item 2). */
+   only group construction was. */
 static DataFrame sql_apply_group_select_v1(const SqlQuery *q, const DataFrame *df) {
     int n_groups;
     SqlGroup *groups;
@@ -406,8 +406,8 @@ static DataFrame sql_apply_group_select_v1(const SqlQuery *q, const DataFrame *d
    sub-DataFrame through the general sql_eval recursive evaluator. That
    per-group allocation+gather cost scales with the number of GROUPS,
    not the number of rows, which is exactly why the win from v1's faster
-   group *construction* shrank (docs/PERFORMANCE_BACKLOG.md item 2's own
-   note, confirmed here) as cardinality grew relative to n in the
+   group *construction* shrank
+   as cardinality grew relative to n in the
    pandas/Polars comparison - more groups means more of this untouched
    per-group cost, regardless of how fast building the groups themselves
    got.
@@ -1638,8 +1638,8 @@ static inline DataFrame df_sql_v3(const DataFrame *df, const char *query) {
    is stored inline inside the group's own struct, no heap allocation at
    all - a real allocation only happens once a SECOND row is appended to
    that group. This targets exactly the case this session's own
-   investigation found dominates at high cardinality relative to n
-   (docs/PERFORMANCE_BACKLOG.md item 2): near-unique group keys produce
+   investigation found dominates at high cardinality relative to n:
+   near-unique group keys produce
    mostly singleton/tiny groups, and v1/v2/v3 all pay one malloc per
    group for `SqlGroupBuildV1.rows` regardless of group size - exactly
    the cost UnitVec is designed to skip.
@@ -1941,8 +1941,8 @@ static double now_ms(void) {
    group-building cost does not depend on how many *non-key* columns
    exist, unlike WHERE's per-row scan cost). */
 /* Two INDEPENDENT LCG streams, not one shared stream advanced once per
-   column per row - a real bug found via this file's own investigation
-   (see docs/PERFORMANCE_BACKLOG.md item 2): with one shared stream, c0's
+   column per row - a real bug found via this file's own investigation:
+   with one shared stream, c0's
    actual value at row i is whatever the LCG produced after i*ncols total
    advances, so which underlying random draws end up as c0 - and
    therefore the DataFrame's actual realized group count - silently
@@ -2310,8 +2310,8 @@ static void test_hash_table_probe_length_bounded(void) {
            "sql_build_groups_hash: average probe-chain length is too long - "
            "the table is indexed by the hash's low bits, but this hash is only "
            "well-distributed in its high bits (see polars-utils/src/hashing.rs's "
-           "own DirtyHash doc comment) - this is the bug docs/PERFORMANCE_BACKLOG.md "
-           "item 2 found by profiling, not by an output-correctness check");
+           "own DirtyHash doc comment) - this is the bug found by profiling, "
+           "not by an output-correctness check");
 
     sql_groups_free(groups, n_groups);
     df_free(&df);
@@ -2320,7 +2320,7 @@ static void test_hash_table_probe_length_bounded(void) {
 
 static void bench_isolated(void) {
     printf("\n=== isolated benchmark: production vs v1, v2, v6 (best serial), v8 (+ OpenMP) ===\n");
-    printf("(v3/v4/v7 omitted here - ruled out, no improvement over their base; see docs/PERFORMANCE_BACKLOG.md)\n");
+    printf("(v3/v4/v7 omitted here - ruled out, no improvement over their base)\n");
     printf("%-16s %8s %8s %8s %8s %8s %6s %6s %6s %6s\n",
            "n x cardinality", "prod ms", "v1 ms", "v2 ms", "v6 ms", "v8 ms",
            "v1x", "v2x", "v6x", "v8x");

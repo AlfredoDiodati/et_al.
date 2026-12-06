@@ -12,9 +12,8 @@
    That leaves one thing this file cannot prove on its own - that the
    output is DEFLATE rather than a private format the two halves happen
    to agree on. Python's zlib was used for that during development, on
-   every case below plus the fuzz batch, and the result is recorded in
-   docs/GZIP_DOCUMENTATION.md rather than shipped as a test, since the
-   suite has no Python dependency. tests/correctness/npz_python_interop.py
+   every case below plus the fuzz batch. The suite has no Python
+   dependency; tests/correctness/npz_python_interop.py
    re-runs it against a live zlib whenever it is run.
 
    The cases are chosen to reach each of the three block types the
@@ -121,8 +120,8 @@ static void test_each_block_type_is_reached(void) {
 }
 
 /* gzip_huffman_lengths is one of this header's two public entry points
-   that are not about gzip framing - see docs/GZIP_DOCUMENTATION.md's API
-   reference, and gzip_crc32 beside it, which tests/correctness/
+   that are not about gzip framing, with gzip_crc32 beside it, which
+   tests/correctness/
    gzip_inflate.c checks in exactly this way. So this is an ordinary
    public-API check rather than a reach into an internal.
 

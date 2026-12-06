@@ -1,6 +1,6 @@
 """lp_nl against lpirfs 0.2.5. bench_lp.py does the same for lp_lin.
 
-Setup: the calibration's specification, 5 variables, 4 lags in both the
+Setup: 5 variables, 4 lags in both the
 linear VAR behind the shock matrix and the state-dependent regressions,
 horizon 15, shock_type 1 (unit shocks), the HP filter at lambda 1600,
 gamma 2 and the lagged switching weight. Data from numpy's default_rng(0): a
@@ -9,8 +9,8 @@ a random walk around 100 as the switching series, at 200 and 500
 observations. Every library at its default thread count on this machine (16
 hardware threads), float64.
 
-lpirfs (the R package, which has to be installed) is called as the
-calibration calls it, through Rscript: default num_cores, which is 1 but still starts a worker
+lpirfs (the R package, which has to be installed) is called
+through Rscript with the default num_cores, which is 1 but still starts a worker
 process per call through parallel::makeCluster. Its time is the best of 3
 batches of at least 2 s, the clock read once per batch, inside R. Starting
 and stopping that one-worker cluster alone is timed the same way and reported
@@ -18,8 +18,8 @@ as "cluster start", to show how much of lpirfs' time is not estimation.
 et_al. is timed inside C: the best of 5 batches of at least 20 ms, without
 bands and with the bands lpirfs computes (Newey-West standard errors at lag
 h, confint 1.96), which is the like-for-like comparison, since lpirfs always
-computes them. The lpirfs call passes the confint of 1.67 the calibration's
-lp_nl call uses, which changes nothing in how long it takes.
+computes them. The lpirfs call passes a confint of 1.67, which changes
+nothing in how long it takes.
 
 Results go to out/bench_lp_nl_report.txt.
 """

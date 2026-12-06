@@ -1,7 +1,7 @@
 /* bench_sql_hybrid.c - prototype of the hybrid per-column caching design
-   discussed for frame/sql.h's WHERE/SELECT evaluator (see
-   docs/PERFORMANCE_BACKLOG.md item 5 and bench_storage_layout.c, which
-   this design is derived from). NOT wired into production - this is
+   discussed for frame/sql.h's WHERE/SELECT evaluator, derived from the
+   measurements of bench_storage_layout.c.
+   NOT wired into production - this is
    the "implement it in the test first" step: correctness- and
    benchmark-verify the idea here, and only port it into frame/sql.h for
    real if both checks pass. Run directly:

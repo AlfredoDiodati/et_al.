@@ -11,7 +11,7 @@ status the old contract holds and a rejected design asserts.
 What this file establishes:
 
   known cases     a multiple of another column, a zero column, a constant
-                  series next to an intercept (the draw a calibration batch
+                  series next to an intercept (a draw a batch of simulated samples
                   meets), a singular square system, a 1 x 1 zero
   scale           rescaling a column by 1e6, 1e-6, 1e9 or 1e-9, or the whole design,
                   changes neither the verdict nor, beyond the rescaling

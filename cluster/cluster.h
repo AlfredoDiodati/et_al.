@@ -1281,7 +1281,7 @@ static inline Mat _cluster_map_core(Cluster *c, int task_id, Mat inputs, Mat sha
        the length of a whole range, which is not a small effect - measured on
        a deliberately CPU-bound job over two processes, reordering these
        three steps, together with taking single tasks locally, is what makes
-       the split even; the measurements are in docs/CLUSTER_DOCUMENTATION.md. */
+       the split even. */
     while (done < n) {
         int busy = 0;
         struct pollfd fds[CLUSTER_MAX_PEERS];

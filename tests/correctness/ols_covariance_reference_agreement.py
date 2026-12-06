@@ -19,8 +19,8 @@ References:
 Designs, from numpy's default_rng(2026): an intercept and n - 1 AR(1)
 regressors with coefficient 0.6, y = x beta + an AR(1) error whose shocks
 grow with the first regressor; (m, n) of (60, 3), (200, 9), (500, 21) and
-(200, 41), lags 0, 4 and m / 4, and a calibration-shaped design, an
-intercept and 4 lags of 5 series on the calibration's scales (two near 460,
+(200, 41), lags 0, 4 and m / 4, and a design of an
+intercept and 4 lags of 5 series (two near 460,
 one near 0.9, two near 0.02), m = 196, at lags 1 to 15.
 
 Tolerance for entry (a, b): 16 cond(x'x) sqrt(m) e times sqrt(W_aa W_bb) (1 + 2 L),
