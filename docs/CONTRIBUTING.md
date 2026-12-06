@@ -90,28 +90,27 @@ Each header has one documentation file. A new file is created only for a new hea
 
 Cite a paper with its full reference, and code with its name, author, link and version. Give each number together with the experiment that produced it: what was varied and what was fixed, the data and its size, the units, the number of repetitions and the seed, and the command that reproduces it. Report all measured cases, including those where this library is slower or less accurate. Describe what was done and what was measured without adjectives that judge the result, do not use names invented during the work, and define terms that are not standard in the field.
 
-## Working with language models
+Code comments should never refer to other files, as they tend to be overlooked as the repository structure changes, which creates internal contradictions. Instead, the code comments should just be used to simplify the reading of the code, with meaningful information or side notes. 
 
-Changes may be written with the help of a language model. The person who submits the change is responsible for it, and the rest of this file applies to it unchanged. The points below address the mistakes models make most often in this repository, and can be given to the model as instructions.
+## Working with LLMs
 
-Scope:
+Contributions can be written with the help of a large language model. However, the contributor should be careful that the coding agent respects the policies and conventions of the repo. The points that follow address the mistakes models make most often in this repository, and can be given to the model as instructions, or directly as context to be read before any change is made.
 
-- Do what was asked and nothing else. Do not add functions, options, files or fallbacks that were not requested, and do not rename existing variables, functions or files. If something else should change, say so and wait for a decision.
-- If a request can be read in more than one way, ask before starting. For a doubt that comes up during the work, state the assumption taken and what would change if it is wrong, and ask only if a wrong assumption would make the work unusable.
-- A question to the contributor names the object it is about and what is wrong with it, gives two or three options with their consequences, recommends one, and says what answer is needed.
-- Do not commit, push or otherwise change the git state unless asked.
+Be skeptical of initiatives by the LLM that are not asked for. Though the code is not directly written by a human, the code changes should reflect the intentions of the human who made the prompt. The changes and choices taken should be clear and explainable by the developer himself. Changes that cannot be clearly explained to the right level of detail without the assist of the LLM are a sign of vague intention of the developer, which result in vague instructions for the LLM and often, to poor outcomes.
 
-Facts:
+This implies the following rules:
 
-- Check every statement about the code against the code. Documentation, comments and earlier messages can be out of date, and copying them spreads the error.
-- Run a command before writing it into documentation.
-- Say when something is not known. Do not present an explanation constructed to fit an observed result as an established fact.
-- Report failed tests, skipped steps and untested cases as they are.
-- When asked whether something should change, judge the change on its merits. Keeping the current version is not an argument by itself. Disagree when the contributor is wrong, and keep that position unless given a reason to change it.
+1) The LLM should be instructed to report and openly discuss about the changes or additions that were not asked for, and should be included only after a confirmation by the human, who should understand the reasoning behind those changes.
 
-Code:
+2) If a request made by the developer can be read in more than one way, the LLM should be instructed to ask for clarification first. For a doubt that comes up during the work, assumption taken should be stated and what would change if such assumptions are wrong.
 
-- Read the documentation of the headers involved before writing code against them, and use their functions instead of writing private copies. If a general routine is missing from the library, say so; it is added to the library, not to the code that needs it.
+3) If the LLM does not know something, it should explicitly say so, instead of inventing a narrative. Explanations constructed to fit an observed result as an established fact are dangerous and a form of deception that should not be tolerated, because it could lead the developer on taking critical decisions over that assumption. The developer should be made aware if the reason for an outcome is not known. 
+
+4) When asked whether something should change, the change should be judged based on its merits by both the human and the LLM. Keeping the current version is not an argument by itself. The LLM should disagree when the contributor is wrong, and keep that position unless given a reason to change it.
+
+Furthermore, the LLM should respect the following practical rules when it writes Code:
+
+- Read the documentation before writing code against them, and use their functions instead of writing private copies. If a general routine is missing from the library, say so; it is added to the library, not to the code that needs it.
 - Checks written during the work are added to the repository as tests with a Makefile target, not left as temporary scripts. Their output goes in `out/`.
 - Run Makefile targets and `check.sh` directly.
 - Do not claim that code cannot be made faster. If no improvement was found, report what was measured and what was tried.
