@@ -124,10 +124,45 @@ Every size read from a file is checked before use: products for overflow, alloca
 - files written by `frame/hdf4.h`, read by the library: 3 files of 9 SDSs (ranks 1 to 4, plain and deflated, one transposed view) and a vdata with numeric, string and row-name fields. Every value equal, every shape and number type as written.
 - with `STRESS=1`: 20 rounds of each random case, 0 differences. Under AddressSanitizer and UndefinedBehaviorSanitizer with leak detection: no report.
 
+## Performance
+
+`tests/performance/bench_hdf4.c` (`make bench-hdf4`, needs the library as above; not part of `bench.sh`) times the same operation through this file and through the HDF4 library 4.4.0, built with CMake's Release flags. The external package is a C library, so the comparison is one C file instead of the `bench_<name>.c` and `bench_<name>.py` pair the Python comparisons use.
+
+- **What is timed:** one complete operation, from opening the file to closing it. Reading one SDS: `hdf4_open`, `tensor_read_hdf4_sds`, `hdf4_close` against `SDstart`, `SDselect`, `SDreaddata`, `SDendaccess`, `SDend`. Reading a vdata: `df_read_hdf4_vdata` against `VSread` into one packed buffer. Writing: `hdf4_write_sds` or `hdf4_write_vdata` against `SDwritedata` or `VSwrite`, each with file creation and closing.
+- **Data:** the files read are written once by the library into `out/` and stay in the page cache, so the disk is not measured. Uncompressed arrays hold uniform values on (-1000, 1000) (int16: 30 times that, truncated), seed 20261212. Deflated arrays hold `round(100 sin(i / 50) cos(j / 70)) / 100` at row i and column j, at level 6. The vdata has 4 numeric fields of the build's `mreal` type and an 8-character field.
+- **Repetitions:** a timed unit repeats the operation until it lasts at least 20 ms and reads the clock once before and once after. On this machine the clock source is hpet, at about 1.2 us per read, under 0.01% of a unit. 11 pairs run with this file first and 11 with the library first, and the first pair of each batch is discarded. Reported per batch: the median time of each and the median of the per-pair ratios, ours / library. A case whose ratio lies on different sides of 1 in the two batches is marked noise; none was.
+- **Before timing**, each case checks that both readers return the same values.
+
+Results on 2026-12-10, AMD Ryzen 7 4800H, gcc 15.2.1, `-O3 -march=native -ffast-math`, ratio ours / library in the two batches, float32 build then float64 build:
+
+| operation | float32 build | float64 build |
+|---|---|---|
+| read float32 1000 x 1000 contiguous | 2.58, 2.52 | 5.18, 5.07 |
+| read float32 4000 x 4000 contiguous | 2.99, 2.98 | 3.65, 3.62 |
+| read int16 4000 x 4000 contiguous | 4.09, 4.11 | 4.18, 4.21 |
+| read float64 4000 x 4000 contiguous | refused | 2.33, 2.36 |
+| read float32 2000 x 2000 deflate | 1.61, 1.60 | 1.81, 1.78 |
+| read float32 2000 x 2000, deflated chunks of 250 x 250 | 1.60, 1.61 | 1.78, 1.78 |
+| read every SDS of 1000 SDSs of 100 float32 | 0.31, 0.31 | 0.31, 0.31 |
+| read vdata, 1000000 rows | 5.71, 5.71 | 4.52, 4.53 |
+| write 4000 x 4000 contiguous (`mreal` type) | 1.44, 1.50 | 1.15, 1.18 |
+| write 2000 x 2000 deflate (`mreal` type) | 1.33, 1.33 | 1.36, 1.36 |
+| write vdata, 1000000 rows | 1.37, 1.29 | 1.12, 1.08 |
+
+Median times per operation, in ms (ours, library), for the first batch of the float32 build:
+- 4000 x 4000 float32 read: 81.2 against 27.2.
+- deflated 2000 x 2000 read: 25.8 against 16.0.
+- the 1000 small SDSs: 4.2 against 13.6.
+- vdata read: 60.1 against 10.4.
+
+Every other time is in `out/bench_hdf4_f32_report.txt` and `out/bench_hdf4_f64_report.txt`.
+
+The library is faster on every bulk read, by 1.6 to 5.7 times, and on every write, by 1.1 to 1.5 times. An earlier run the same day, with the same code apart from the column widths of the report, gave ratios within 0.08 of these except int16 read in the float32 build (3.84, 3.75), vdata read in the float64 build (4.96, 5.04), float32 contiguous read in the float64 build at 1000 x 1000 (5.11, 5.30) and vdata write in the float32 build (1.34, 1.38). The largest change of a ratio between the two runs was 11 per cent (vdata read, float64 build, second batch: 5.04 against 4.53), so two versions whose ratios differ by less than that cannot be told apart by one run of this benchmark. This file is faster only on the file of many small SDSs. Part of the read gap is a different amount of output: this file returns `mreal` where the library returns the stored type (for int16, 4 or 8 bytes per value against 2), and a vdata becomes a `DataFrame` with one allocated string per row, where the library fills one packed buffer. Where the rest of the time goes has not been measured; the item is in `docs/PERFORMANCE_BACKLOG.md` (25).
+
 ## Known limitations and future work
 
 - **HDF5** is not supported; it is a different format and needs its own reader. A local copy of the HDF5 source was provided as reference for that work.
 - Not read: the raster images of the GR and DF24/DFR8 interfaces, annotations, files written only through the HDF 3 SDS interface (no `CDF0.0` vgroup, which asserts), vgroup hierarchy, attributes of vdatas and vgroups, and dimension names and their own attributes.
 - Not written: attributes, chunked storage, compression other than deflate, named dimensions and dimension scales.
 - An SDS of more than 2^31 - 1 elements asserts, since a `Tensor` indexes with `int` strides. A file cannot exceed 2 GiB, the limit of HDF4's 32-bit offsets.
-- Data are read with `fseek` and `fread` per element; no timing has been measured.
+- Reading is 1.6 to 5.7 times slower than the HDF4 library on bulk data (see Performance); not yet optimized.

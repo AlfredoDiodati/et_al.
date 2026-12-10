@@ -2355,3 +2355,29 @@ new candidate is added there as another arm.
 What was tried: laying the heap scratch out as the original lays its arrays, no change; a variable-length array on the stack, about 3 per cent faster for both designs measured through the original as the common reference, not kept (no variable-length arrays elsewhere, size unbounded on the stack).
 
 Fixed on 2026-11-29. The trip count of the `q = 5` loop was ruled out first: accumulating `x' W x` and `x' W u` as one `n x (n + q)` matrix, which removes that loop, took 1.07 to 1.13 of the time. Once the 15 horizons of `lp/lp_bias.h` shared one design instead of carrying 15 copies, so that the draws no longer waited on memory, the original took 0.78 to 0.81 of the port's time at 21 regressors and 0.88 to 0.90 at 41. The accumulation now keeps its four-row scratch in stack arrays at constant strides, for up to 64 regressors and 16 right-hand sides, and updates two rows of `x' W x` per pass. The constant strides are what matters: with the same stack arrays but a loop body the compiler did not specialize for them, the gain disappeared (0.98 to 1.00), and forcing the body inline restored it (0.86 to 0.94). The changes, their numbers and those rejected are in `docs/REGRESSION_DOCUMENTATION.md`, "Speed of the resampled-row functions"; `make bench-lp_bias_candidates LP_BIAS_BASELINE=<tree>` measures a further candidate.
+
+## 25. HDF4 reading and writing against the HDF4 library (`frame/hdf4.h`)
+
+`make bench-hdf4` times each operation from opening the file to closing it, through `frame/hdf4.h` and through the HDF4 library 4.4.0 of The HDF Group (built by `scripts/install-hdf4-reference.sh` with CMake's Release flags), on files in the page cache. The setup is in `docs/HDF4_DOCUMENTATION.md`, Performance. The ratio is of median times, ours / library, over 10 pairs in each order; each range covers both orders in two runs on 2026-12-10 (AMD Ryzen 7 4800H, gcc 15.2.1, `-O3 -march=native -ffast-math`). Each line gives the float32 build, then the float64 build:
+
+- read float32 contiguous 1000 x 1000: 2.51 to 2.58; 5.07 to 5.30
+- read float32 contiguous 4000 x 4000: 2.94 to 2.99; 3.62 to 3.69
+- read int16 contiguous 4000 x 4000: 3.75 to 4.11; 4.18 to 4.28
+- read float64 contiguous 4000 x 4000 (double build only): 2.33 to 2.38
+- read float32 2000 x 2000 deflate: 1.59 to 1.61; 1.78 to 1.83
+- read float32 2000 x 2000 in deflated chunks of 250 x 250: 1.60 to 1.61; 1.78 to 1.81
+- read every SDS of a file of 1000 SDSs of 100 float32: 0.31; 0.31 to 0.32
+- read a vdata of 1000000 rows, 4 numeric fields and an 8-character field: 5.70 to 5.77; 4.52 to 5.04
+- write float32 or float64 4000 x 4000 contiguous: 1.36 to 1.50; 1.14 to 1.18
+- write 2000 x 2000 deflate: 1.33; 1.35 to 1.36
+- write the vdata above: 1.29 to 1.38; 1.08 to 1.18
+
+No ratio changed side of 1 between the two orders. The reader here returns `mreal` where the library returns the stored type, so for int16 it writes 2 to 4 times the bytes; for a vdata it builds a `DataFrame` with one allocated string per row, where the library fills one buffer.
+
+Where the time goes has not been measured. The stages a profile would separate, as the code stands:
+- reading the element into a buffer;
+- copying it into a second buffer of the whole array in the file's byte order (`_hdf4_sds_raw`);
+- converting it value by value through `_hdf4_load_bits` and `_hdf4_decode_value`, or, for floats, through a third, host-order buffer and `frame_npy_copy_elements`;
+- for a vdata, gathering each field into a column buffer before converting it.
+
+For the deflated cases, the share of `gzip_inflate_zlib` against zlib's `inflate` is not known either.
