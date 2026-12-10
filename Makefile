@@ -820,6 +820,36 @@ bench-hdf4: tests/performance/bench_hdf4 tests/performance/bench_hdf4_f64
 	./tests/performance/bench_hdf4
 	./tests/performance/bench_hdf4_f64
 
+# Where an HDF4 read spends its time, stage by stage, at both precisions:
+# out/hdf4_read_stages_f32_report.txt and out/hdf4_read_stages_f64_report.txt.
+HDF4_READ_STAGES_DEPS := tests/performance/hdf4_read_stages.c $(HDF4_DEPS) random/random.h $(HDF4_REFERENCE)/lib/libmfhdf.a
+
+tests/performance/hdf4_read_stages: $(HDF4_READ_STAGES_DEPS)
+	$(CC) $(filter-out -DMAT_DOUBLE,$(CFLAGS)) -I$(HDF4_REFERENCE)/include tests/performance/hdf4_read_stages.c $(HDF4_REFERENCE_LIBS) $(LDLIBS) -o tests/performance/hdf4_read_stages
+
+tests/performance/hdf4_read_stages_f64: $(HDF4_READ_STAGES_DEPS)
+	$(CC) $(filter-out -DMAT_DOUBLE,$(CFLAGS)) -DMAT_DOUBLE -I$(HDF4_REFERENCE)/include tests/performance/hdf4_read_stages.c $(HDF4_REFERENCE_LIBS) $(LDLIBS) -o tests/performance/hdf4_read_stages_f64
+
+bench-hdf4_read_stages: tests/performance/hdf4_read_stages tests/performance/hdf4_read_stages_f64
+	./tests/performance/hdf4_read_stages
+	./tests/performance/hdf4_read_stages_f64
+
+# A candidate HDF4 reader and writer against a baseline source tree: what
+# both read and write must be identical byte for byte, then the two are
+# timed alternately. out/hdf4_candidates_f32_report.txt or _f64_report.txt:
+#   git worktree add out/hdf4_baseline <commit>
+#   make bench-hdf4_candidates HDF4_BASELINE=out/hdf4_baseline
+#   make MAT_DOUBLE=1 bench-hdf4_candidates HDF4_BASELINE=out/hdf4_baseline
+HDF4_CANDIDATE ?= .
+
+bench-hdf4_candidates: tests/performance/hdf4_candidates.c tests/performance/hdf4_arm.c tests/performance/hdf4_arm.h $(HDF4_REFERENCE)/lib/libmfhdf.a
+	@test -n "$(HDF4_BASELINE)" || { echo "set HDF4_BASELINE to the source tree to compare against"; exit 1; }
+	$(CC) $(CFLAGS) -I$(HDF4_BASELINE) -DHDF4_ARM_ENTRY=hdf4_arm_baseline -c tests/performance/hdf4_arm.c -o tests/performance/hdf4_arm_baseline.o
+	$(CC) $(CFLAGS) -I$(HDF4_CANDIDATE) -DHDF4_ARM_ENTRY=hdf4_arm_candidate -c tests/performance/hdf4_arm.c -o tests/performance/hdf4_arm_candidate.o
+	$(CC) $(CFLAGS) -I$(HDF4_REFERENCE)/include tests/performance/hdf4_candidates.c tests/performance/hdf4_arm_baseline.o tests/performance/hdf4_arm_candidate.o $(HDF4_REFERENCE_LIBS) $(LDLIBS) -o tests/performance/hdf4_candidates
+	rm -f tests/performance/hdf4_arm_baseline.o tests/performance/hdf4_arm_candidate.o
+	./tests/performance/hdf4_candidates
+
 # Checks mat_cumsum, tensor_cumsum and df_cumsum against numpy and polars in
 # both precisions. Needs an interpreter with both: make test-cumsum-python PYTHON=...
 CUMSUM_DEPS := tests/correctness/cumsum_reference_agreement.c linalg/mat.h linalg/tensor.h frame/frame.h
@@ -1739,7 +1769,7 @@ uninstall-core: uninstall-model
 	@-rmdir $(INCDIR) 2>/dev/null || true
 	@printf 'et_al. - core tier removed ($(INCDIR) and et_al.-core.pc)\n'
 
-.PHONY: test-hdf4-reference hdf4-fixtures bench-hdf4 seri-runs-npz bench-lp_bias_candidates bench-ols_bootstrap_cholesky_candidates test-mutations bench-npz_read_stages test-hp-state-space-python bench-band_chol_block_threshold bench-band_chol_solve_threshold test-band-chol-python test-brent-python bench-median_repeated_values bench-median_candidates bench-selection_dispatch_candidates bench-npy_read_candidates bench-lp_throughput bench-rolling_mean_threshold bench-cumsum_threshold bench-dargsort_threshold bench-tensor_omp_threshold bench-tensor_reduce_tile bench-tensor_batch_threads study-mcs_settings bench-mcs_candidates bench-fast_mcs_against_mcs bench-seri_mcs_performance bench-seri_mcs_candidates bench-seri_mcs_against_authors test-mcs-candidate test test-stress test-special test-npz-python test-cumsum-python test-rolling-mean-python test-hp-filter-python test-lp-python test-lp-nl-python test-ols-covariance-python test-fast-mcs-python test-seri-mcs-r test-gammainc-python test-csv-na-python test-lhs-r bench-lhs test-basis-r bench-basis test-integration test-integration-asan examples ad-asan study-qvarma_recovery study-qvarma_consistency_rate study-qvarma_parameter_space study-score_driven_location_invertibility_modes install-core install-model uninstall-core uninstall-model
+.PHONY: test-hdf4-reference hdf4-fixtures bench-hdf4 bench-hdf4_read_stages bench-hdf4_candidates seri-runs-npz bench-lp_bias_candidates bench-ols_bootstrap_cholesky_candidates test-mutations bench-npz_read_stages test-hp-state-space-python bench-band_chol_block_threshold bench-band_chol_solve_threshold test-band-chol-python test-brent-python bench-median_repeated_values bench-median_candidates bench-selection_dispatch_candidates bench-npy_read_candidates bench-lp_throughput bench-rolling_mean_threshold bench-cumsum_threshold bench-dargsort_threshold bench-tensor_omp_threshold bench-tensor_reduce_tile bench-tensor_batch_threads study-mcs_settings bench-mcs_candidates bench-fast_mcs_against_mcs bench-seri_mcs_performance bench-seri_mcs_candidates bench-seri_mcs_against_authors test-mcs-candidate test test-stress test-special test-npz-python test-cumsum-python test-rolling-mean-python test-hp-filter-python test-lp-python test-lp-nl-python test-ols-covariance-python test-fast-mcs-python test-seri-mcs-r test-gammainc-python test-csv-na-python test-lhs-r bench-lhs test-basis-r bench-basis test-integration test-integration-asan examples ad-asan study-qvarma_recovery study-qvarma_consistency_rate study-qvarma_parameter_space study-score_driven_location_invertibility_modes install-core install-model uninstall-core uninstall-model
 
 # Where one evaluation of the Woodbury Kalman filter spends its time, stage by
 # stage, on ss/dynamic_factor.h's systems; see the file's header. Writes

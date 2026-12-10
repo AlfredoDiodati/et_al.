@@ -327,30 +327,109 @@ static inline void _hdf4_encode_value(int type, int little_endian, double value,
     _hdf4_store_bits(p, bits, width, little_endian);
 }
 
+/* Loads of 2, 4 and 8 bytes in either byte order, written with shifts so
+   that the compiler turns each into one load and at most one byte swap. */
+static inline uint16_t _hdf4_load16(const unsigned char *p, int little_endian) {
+    return little_endian ? (uint16_t)(p[0] | (p[1] << 8)) : (uint16_t)((p[0] << 8) | p[1]);
+}
+
+static inline uint32_t _hdf4_load32(const unsigned char *p, int little_endian) {
+    return little_endian ? (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24)
+                         : ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+}
+
+static inline uint64_t _hdf4_load64(const unsigned char *p, int little_endian) {
+    uint64_t high = _hdf4_load32(p + (little_endian ? 4 : 0), little_endian);
+    uint64_t low = _hdf4_load32(p + (little_endian ? 0 : 4), little_endian);
+    return (high << 32) | low;
+}
+
 /* Converts count values of a number type, as stored in the file, to
-   mreal. The float types go through host-order copies so that
-   frame_npy_copy_elements, which widens a float32 subnormal exactly, does
-   the conversion. */
-static inline void _hdf4_to_mreal(mreal *dst, const unsigned char *src, size_t count, int type, int little_endian) {
-    int base = type & _HDF4_NT_MASK;
-    if (base == HDF4_NT_FLOAT32 || base == HDF4_NT_FLOAT64) {
-        size_t width = (size_t)_hdf4_type_width(type);
-        unsigned char *host = (unsigned char*)_hdf4_alloc(_hdf4_mul(count, width));
-        for (size_t i = 0; i < count; i++) {
-            uint64_t bits = _hdf4_load_bits(src + i * width, (int)width, little_endian);
-            if (width == 4) {
-                uint32_t float_bits = (uint32_t)bits;
-                memcpy(host + i * 4, &float_bits, 4);
-            } else {
-                memcpy(host + i * 8, &bits, 8);
+   mreal, one loop per type: value i is read at src + i * src_stride bytes
+   and written to dst[i * dst_stride]. A float32 read by a double build is
+   widened by frame_float32_bits_to_double, which converts a subnormal
+   exactly; every other value of a type this build reads is represented
+   exactly. */
+static inline void _hdf4_to_mreal_strided(mreal *dst, size_t dst_stride, const unsigned char *src, size_t src_stride,
+                                          size_t count, int type, int little_endian) {
+    switch (type & _HDF4_NT_MASK) {
+        case HDF4_NT_FLOAT32:
+            for (size_t i = 0; i < count; i++) {
+                uint32_t bits = _hdf4_load32(src + i * src_stride, little_endian);
+                if (sizeof(mreal) == sizeof(float)) memcpy(&dst[i * dst_stride], &bits, sizeof bits);
+                else dst[i * dst_stride] = (mreal)frame_float32_bits_to_double(bits);
             }
-        }
-        frame_npy_copy_elements(dst, host, count, width);
-        free(host);
-        return;
+            break;
+        case HDF4_NT_FLOAT64:
+            assert(sizeof(mreal) == sizeof(double));
+            for (size_t i = 0; i < count; i++) {
+                uint64_t bits = _hdf4_load64(src + i * src_stride, little_endian);
+                memcpy(&dst[i * dst_stride], &bits, sizeof(mreal));
+            }
+            break;
+        case HDF4_NT_INT8:
+            for (size_t i = 0; i < count; i++) dst[i * dst_stride] = (mreal)(int8_t)src[i * src_stride];
+            break;
+        case HDF4_NT_UINT8: case HDF4_NT_CHAR8: case HDF4_NT_UCHAR8:
+            for (size_t i = 0; i < count; i++) dst[i * dst_stride] = (mreal)src[i * src_stride];
+            break;
+        case HDF4_NT_INT16:
+            for (size_t i = 0; i < count; i++) dst[i * dst_stride] = (mreal)(int16_t)_hdf4_load16(src + i * src_stride, little_endian);
+            break;
+        case HDF4_NT_UINT16:
+            for (size_t i = 0; i < count; i++) dst[i * dst_stride] = (mreal)_hdf4_load16(src + i * src_stride, little_endian);
+            break;
+        case HDF4_NT_INT32:
+            for (size_t i = 0; i < count; i++) dst[i * dst_stride] = (mreal)(int32_t)_hdf4_load32(src + i * src_stride, little_endian);
+            break;
+        case HDF4_NT_UINT32:
+            for (size_t i = 0; i < count; i++) dst[i * dst_stride] = (mreal)_hdf4_load32(src + i * src_stride, little_endian);
+            break;
+        default:
+            assert(0 && "hdf4: number type not supported");
     }
-    int width = _hdf4_type_width(type);
-    for (size_t i = 0; i < count; i++) dst[i] = (mreal)_hdf4_decode_value(type, little_endian, src + i * (size_t)width);
+}
+
+/* The contiguous case. Its own loops: going through the strided version
+   with constant strides read int16 1.13 times and float32 1.03 times as
+   slowly. */
+static inline void _hdf4_to_mreal(mreal *dst, const unsigned char *src, size_t count, int type, int little_endian) {
+    switch (type & _HDF4_NT_MASK) {
+        case HDF4_NT_FLOAT32:
+            for (size_t i = 0; i < count; i++) {
+                uint32_t bits = _hdf4_load32(src + 4 * i, little_endian);
+                if (sizeof(mreal) == sizeof(float)) memcpy(&dst[i], &bits, sizeof bits);
+                else dst[i] = (mreal)frame_float32_bits_to_double(bits);
+            }
+            break;
+        case HDF4_NT_FLOAT64:
+            assert(sizeof(mreal) == sizeof(double));
+            for (size_t i = 0; i < count; i++) {
+                uint64_t bits = _hdf4_load64(src + 8 * i, little_endian);
+                memcpy(&dst[i], &bits, sizeof(mreal));
+            }
+            break;
+        case HDF4_NT_INT8:
+            for (size_t i = 0; i < count; i++) dst[i] = (mreal)(int8_t)src[i];
+            break;
+        case HDF4_NT_UINT8: case HDF4_NT_CHAR8: case HDF4_NT_UCHAR8:
+            for (size_t i = 0; i < count; i++) dst[i] = (mreal)src[i];
+            break;
+        case HDF4_NT_INT16:
+            for (size_t i = 0; i < count; i++) dst[i] = (mreal)(int16_t)_hdf4_load16(src + 2 * i, little_endian);
+            break;
+        case HDF4_NT_UINT16:
+            for (size_t i = 0; i < count; i++) dst[i] = (mreal)_hdf4_load16(src + 2 * i, little_endian);
+            break;
+        case HDF4_NT_INT32:
+            for (size_t i = 0; i < count; i++) dst[i] = (mreal)(int32_t)_hdf4_load32(src + 4 * i, little_endian);
+            break;
+        case HDF4_NT_UINT32:
+            for (size_t i = 0; i < count; i++) dst[i] = (mreal)_hdf4_load32(src + 4 * i, little_endian);
+            break;
+        default:
+            assert(0 && "hdf4: number type not supported");
+    }
 }
 
 /* The value the SD interface of the library gives an element that was
@@ -1136,6 +1215,27 @@ static inline void _hdf4_read_chunks(const Hdf4File *f, const Hdf4Sds *sds, unsi
     free(header);
 }
 
+/* Writes the fill value over bytes from to end of raw, continuing its
+   pattern: byte p gets byte p % width of the value, so a value cut short
+   by the end of the stored data is completed with the fill value's
+   remaining bytes. */
+static inline void _hdf4_fill_from(unsigned char *raw, size_t from, size_t end, const unsigned char *fill_bytes, int width) {
+    size_t p = from;
+    while (p < end && p % (size_t)width) {
+        raw[p] = fill_bytes[p % (size_t)width];
+        p++;
+    }
+    if (p >= end) return;
+    size_t filled = end - p < (size_t)width ? end - p : (size_t)width;
+    memcpy(raw + p, fill_bytes, filled);
+    /* Each copy doubles the run already filled. */
+    while (filled < end - p) {
+        size_t n = filled < end - p - filled ? filled : end - p - filled;
+        memcpy(raw + p + filled, raw + p, n);
+        filled += n;
+    }
+}
+
 /* The array of an SDS in the file's byte order. Values never written are
    the fill value, as the library reads them: the _FillValue attribute if
    the SDS has one, the library's default for the number type otherwise,
@@ -1143,27 +1243,49 @@ static inline void _hdf4_read_chunks(const Hdf4File *f, const Hdf4Sds *sds, unsi
 static inline unsigned char *_hdf4_sds_raw(const Hdf4File *f, const Hdf4Sds *sds) {
     int width = _hdf4_type_width(sds->number_type);
     size_t total = _hdf4_sds_count(sds);
-    unsigned char *raw = (unsigned char*)_hdf4_alloc(_hdf4_mul(total, (size_t)width));
+    size_t bytes = _hdf4_mul(total, (size_t)width);
 
     const Hdf4Attribute *fill_attribute = hdf4_find_attribute(sds->attributes, sds->n_attributes, "_FillValue");
     double fill = fill_attribute && fill_attribute->values && fill_attribute->count > 0
                       ? fill_attribute->values[0] : _hdf4_default_fill(sds->number_type);
     unsigned char fill_bytes[8];
     _hdf4_encode_value(sds->number_type, sds->_little_endian, fill, fill_bytes);
-    for (size_t i = 0; i < total; i++) memcpy(raw + i * (size_t)width, fill_bytes, (size_t)width);
-    if (sds->_data_ref == 0 || total == 0) return raw;
 
-    if (_hdf4_special_kind(f, _HDF4_TAG_SD, (unsigned)sds->_data_ref) == _HDF4_SPECIAL_CHUNKED) {
+    const Hdf4DataDescriptor *descriptor =
+        sds->_data_ref && total ? _hdf4_find_dd(f, _HDF4_TAG_SD, (unsigned)sds->_data_ref) : NULL;
+    if (descriptor && descriptor->offset >= 0 && descriptor->length > 0 && !_hdf4_is_special_tag(descriptor->tag)) {
+        /* A contiguous element is read straight into the array, and only
+           what it does not cover gets the fill value. */
+        assert(descriptor->offset + descriptor->length <= f->file_size && "hdf4: element lies outside the file (truncated or corrupt)");
+        unsigned char *raw = (unsigned char*)_hdf4_alloc(bytes);
+        size_t stored = (size_t)descriptor->length < bytes ? (size_t)descriptor->length : bytes;
+        int seek_ok = fseek(f->file, (long)descriptor->offset, SEEK_SET) == 0;
+        assert(seek_ok && "hdf4: seek failed");
+        size_t got = fread(raw, 1, stored, f->file);
+        assert(got == stored && "hdf4: short read");
+        (void)seek_ok; (void)got;
+        _hdf4_fill_from(raw, stored, bytes, fill_bytes, width);
+        return raw;
+    }
+    if (descriptor && _hdf4_is_special_tag(descriptor->tag) &&
+        _hdf4_special_kind(f, _HDF4_TAG_SD, (unsigned)sds->_data_ref) == _HDF4_SPECIAL_CHUNKED) {
+        unsigned char *raw = (unsigned char*)_hdf4_alloc(bytes);
+        _hdf4_fill_from(raw, 0, bytes, fill_bytes, width);
         _hdf4_read_chunks(f, sds, raw);
         return raw;
     }
     unsigned char *data;
     size_t len;
-    if (_hdf4_element(f, _HDF4_TAG_SD, (unsigned)sds->_data_ref, &data, &len)) {
-        size_t n = len < total * (size_t)width ? len : total * (size_t)width;
-        memcpy(raw, data, n);
-        free(data);
+    if (descriptor && _hdf4_element(f, _HDF4_TAG_SD, (unsigned)sds->_data_ref, &data, &len)) {
+        if (len < bytes) {
+            data = (unsigned char*)realloc(data, bytes + 1);
+            assert(data && "hdf4: cannot allocate the size the file declares");
+            _hdf4_fill_from(data, len, bytes, fill_bytes, width);
+        }
+        return data;
     }
+    unsigned char *raw = (unsigned char*)_hdf4_alloc(bytes);
+    _hdf4_fill_from(raw, 0, bytes, fill_bytes, width);
     return raw;
 }
 
@@ -1226,12 +1348,12 @@ static inline DataFrame df_read_hdf4_vdata(const Hdf4File *f, int index) {
     size_t record_size = _hdf4_record_size(vdata);
 
     DataFrame df = df_new(rows);
-    if (n_numeric > 0) df.numeric = mat_new(rows, n_numeric);
+    /* Every element of the numeric block is written below, so it is not
+       zeroed first. */
+    if (n_numeric > 0) df.numeric = _mat_alloc(rows, n_numeric);
     df.numeric.c = n_numeric;
     int numeric_col = 0;
     size_t offset = 0;
-    mreal *column = (mreal*)malloc(((size_t)rows + 1) * sizeof(mreal));
-    unsigned char *gathered = (unsigned char*)malloc((size_t)rows * 8 + 1);
     for (int j = 0; j < vdata->n_fields; j++) {
         int type = vdata->field_types[j];
         int width = _hdf4_type_width(type);
@@ -1241,8 +1363,8 @@ static inline DataFrame df_read_hdf4_vdata(const Hdf4File *f, int index) {
             char **values = (char**)malloc(((size_t)rows + 1) * sizeof(char*));
             for (int i = 0; i < rows; i++) {
                 const char *at = (const char*)(records + (size_t)i * record_size + offset);
-                size_t len = 0;
-                while (len < (size_t)order && at[len] != '\0') len++;
+                const char *end = (const char*)memchr(at, '\0', (size_t)order);
+                size_t len = end ? (size_t)(end - at) : (size_t)order;
                 values[i] = (char*)malloc(len + 1);
                 memcpy(values[i], at, len);
                 values[i][len] = '\0';
@@ -1254,11 +1376,10 @@ static inline DataFrame df_read_hdf4_vdata(const Hdf4File *f, int index) {
             }
         } else {
             for (int element = 0; element < order; element++) {
-                for (int i = 0; i < rows; i++)
-                    memcpy(gathered + (size_t)i * (size_t)width,
-                           records + (size_t)i * record_size + offset + (size_t)element * (size_t)width, (size_t)width);
-                _hdf4_to_mreal(column, gathered, (size_t)rows, type, little);
-                for (int i = 0; i < rows; i++) AT(df.numeric, i, numeric_col) = column[i];
+                if (rows > 0)
+                    _hdf4_to_mreal_strided(&AT(df.numeric, 0, numeric_col), (size_t)df.numeric.stride,
+                                           records + offset + (size_t)element * (size_t)width, record_size, (size_t)rows,
+                                           type, little);
                 if (order == 1) {
                     frame_append_numeric_meta(&df, vdata->field_names[j], numeric_col);
                 } else {
@@ -1273,8 +1394,6 @@ static inline DataFrame df_read_hdf4_vdata(const Hdf4File *f, int index) {
         }
         offset += (size_t)width * (size_t)order;
     }
-    free(column);
-    free(gathered);
     free(records);
     return df;
 }
