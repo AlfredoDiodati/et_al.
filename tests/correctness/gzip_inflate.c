@@ -465,7 +465,90 @@ static void test_fuzz_stress(void) {
     printf("  %d random/mutated gzip inputs handled with no crash or hang\n", 2 * GZIP_FUZZ_TRIALS_PER_BATCH);
 }
 
+/* Adler-32 of "Wikipedia" is 0x11E60398, the worked example in the
+   checksum's usual description, and zlib 1.3.2's adler32 gives the same.
+   A slow implementation from the definition, s1 = 1 + sum of bytes and
+   s2 = sum of the running s1, both modulo 65521, is compared on 200000
+   bytes, enough to cross several of the blocks after which gzip_adler32
+   reduces its sums. */
+static void test_adler32(void) {
+    puts("adler32 check value and definition");
+    assert(gzip_adler32((const unsigned char*)"Wikipedia", 9) == 0x11E60398u);
+    assert(gzip_adler32(NULL, 0) == 1u);
+    size_t n = 200000;
+    unsigned char *data = (unsigned char*)malloc(n);
+    uint64_t state = 12345;
+    for (size_t i = 0; i < n; i++) {
+        state = state * 6364136223846793005ull + 1442695040888963407ull;
+        data[i] = (unsigned char)(i % 7 == 0 ? 0xFF : state >> 56);
+    }
+    uint64_t s1 = 1, s2 = 0;
+    for (size_t i = 0; i < n; i++) {
+        s1 = (s1 + data[i]) % 65521;
+        s2 = (s2 + s1) % 65521;
+    }
+    assert(gzip_adler32(data, n) == (uint32_t)((s2 << 16) | s1));
+    free(data);
+}
+
+/* The same text compressed by zlib 1.3.2's compress2 at levels 1 and 9,
+   which differ only in the header's level field. */
+static const char zlib_text[] = "zlib container: abcabcabcabcabcabc 0123456789 0123456789";
+static const unsigned char zlib_level1[41] = {
+    0x78, 0x01, 0xAB, 0xCA, 0xC9, 0x4C, 0x52, 0x48, 0xCE, 0xCF, 0x2B, 0x49,
+    0xCC, 0xCC, 0x4B, 0x2D, 0xB2, 0x52, 0x48, 0x4C, 0x4A, 0x46, 0x43, 0x0A,
+    0x06, 0x86, 0x46, 0xC6, 0x26, 0xA6, 0x66, 0xE6, 0x16, 0x96, 0x48, 0x4C,
+    0x00, 0x2C, 0x23, 0x11, 0x2D
+};
+
+static void test_zlib_stream_from_zlib(void) {
+    puts("zlib stream written by zlib");
+    unsigned char stream[41];
+    memcpy(stream, zlib_level1, sizeof stream);
+    for (int header = 0; header < 2; header++) {
+        if (header == 1) stream[1] = 0xDA;
+        size_t out_len;
+        unsigned char *out = gzip_inflate_zlib(stream, sizeof stream, strlen(zlib_text), &out_len);
+        assert(out_len == strlen(zlib_text) && memcmp(out, zlib_text, out_len) == 0);
+        free(out);
+        out = gzip_inflate_zlib(stream, sizeof stream, 0, &out_len);
+        assert(out_len == strlen(zlib_text) && memcmp(out, zlib_text, out_len) == 0);
+        free(out);
+    }
+}
+
+static unsigned char g_bad_zlib[41];
+static void call_gzip_inflate_zlib(void) {
+    size_t out_len;
+    unsigned char *out = gzip_inflate_zlib(g_bad_zlib, sizeof g_bad_zlib, 0, &out_len);
+    (void)out;
+}
+
+static void test_malformed_zlib_aborts(void) {
+    puts("malformed zlib input aborts (fork + expect SIGABRT)");
+    /* header check bits broken */
+    memcpy(g_bad_zlib, zlib_level1, sizeof g_bad_zlib);
+    g_bad_zlib[1] = 0x02;
+    expect_abort(call_gzip_inflate_zlib);
+    /* a compression method other than 8 */
+    memcpy(g_bad_zlib, zlib_level1, sizeof g_bad_zlib);
+    g_bad_zlib[0] = 0x77;
+    expect_abort(call_gzip_inflate_zlib);
+    /* preset dictionary flag, with the check bits made valid again */
+    memcpy(g_bad_zlib, zlib_level1, sizeof g_bad_zlib);
+    g_bad_zlib[1] = 0x20;
+    g_bad_zlib[1] = (unsigned char)(g_bad_zlib[1] + 31 - (0x78 * 256 + g_bad_zlib[1]) % 31);
+    expect_abort(call_gzip_inflate_zlib);
+    /* Adler-32 trailer changed */
+    memcpy(g_bad_zlib, zlib_level1, sizeof g_bad_zlib);
+    g_bad_zlib[40] ^= 0x01;
+    expect_abort(call_gzip_inflate_zlib);
+}
+
 int main(void) {
+    test_adler32();
+    test_zlib_stream_from_zlib();
+    test_malformed_zlib_aborts();
     test_crc32_check_value();
     test_crc32_matches_bitwise_definition();
     test_stored_block_roundtrip();

@@ -30,6 +30,8 @@ tests/correctness/rdata_array_read
 tests/correctness/npz_python_interop
 tests/correctness/float32_file_widening
 scripts/seri_runs_to_npz
+scripts/hdf4_reference_fixtures
+tests/correctness/hdf4_reference_agreement
 tests/correctness/lstsq_rank_deficiency
 tests/correctness/chol_singularity
 tests/correctness/singularity_rule_comparison

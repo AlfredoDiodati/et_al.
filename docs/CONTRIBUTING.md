@@ -67,7 +67,7 @@ Code that allocates memory is run under AddressSanitizer and UndefinedBehaviorSa
 gcc -fsanitize=address,undefined -g -O1 -fopenmp $(pkg-config --cflags openblas) tests/correctness/<suite>.c -lm $(pkg-config --libs openblas) -o out/<suite>.asan
 ```
 
-The suites that call Python or R (`make test-*-python`, `make test-*-r`) and the Monte Carlo studies (`make study-*`) are not part of `make test`.
+The suites that call Python or R (`make test-*-python`, `make test-*-r`), the comparison with the HDF4 library (`make test-hdf4-reference`, which builds the library into `_temp/` with `scripts/install-hdf4-reference.sh`) and the Monte Carlo studies (`make study-*`) are not part of `make test`.
 
 ## Changing existing code
 

@@ -1303,3 +1303,85 @@ static inline unsigned char *gzip_deflate_level(const unsigned char *src, size_t
 static inline unsigned char *gzip_deflate(const unsigned char *src, size_t len, size_t *out_len) {
     return gzip_deflate_level(src, len, GZIP_LEVEL_DEFAULT, out_len);
 }
+
+/* --- zlib container (RFC 1950): a 2-byte header (compression method and
+   window size, then flags whose check bits make the 16-bit header a
+   multiple of 31), the raw DEFLATE stream, then the Adler-32 checksum of
+   the uncompressed data, big-endian. HDF4 stores deflate-compressed data
+   in this container. --- */
+
+#define GZIP_ADLER32_MODULUS 65521u
+
+/* The largest number of bytes after which s2 still fits in 32 bits
+   before it has to be reduced modulo 65521, as zlib uses it. */
+#define GZIP_ADLER32_BLOCK 5552
+
+static inline uint32_t gzip_adler32(const unsigned char *data, size_t len) {
+    uint32_t s1 = 1, s2 = 0;
+    while (len > 0) {
+        size_t block = len < GZIP_ADLER32_BLOCK ? len : GZIP_ADLER32_BLOCK;
+        for (size_t i = 0; i < block; i++) {
+            s1 += data[i];
+            s2 += s1;
+        }
+        s1 %= GZIP_ADLER32_MODULUS;
+        s2 %= GZIP_ADLER32_MODULUS;
+        data += block;
+        len -= block;
+    }
+    return (s2 << 16) | s1;
+}
+
+/* Decompresses a zlib stream into a freshly malloc'd buffer and checks
+   its Adler-32 trailer. expected_size has gzip_inflate_raw's meaning: the
+   exact output size when the caller knows it, 0 otherwise. A preset
+   dictionary is refused, since the stream cannot be decoded without it. */
+static inline unsigned char *gzip_inflate_zlib(const unsigned char *src, size_t len, size_t expected_size, size_t *out_len) {
+    assert(len >= 6 && "gzip: zlib stream too short to hold a header and a trailer");
+    unsigned cmf = src[0], flg = src[1];
+    assert((cmf & 0x0F) == 8 && "gzip: zlib stream uses a compression method other than DEFLATE");
+    assert((cmf >> 4) <= 7 && "gzip: zlib window size above 32 KiB");
+    assert((cmf * 256 + flg) % 31 == 0 && "gzip: zlib header check bits are wrong");
+    assert(!(flg & 0x20) && "gzip: zlib stream needs a preset dictionary");
+
+    unsigned char *result = gzip_inflate_raw(src + 2, len - 2, expected_size, out_len);
+    const unsigned char *trailer = src + len - 4;
+    uint32_t expected_adler = ((uint32_t)trailer[0] << 24) | ((uint32_t)trailer[1] << 16) |
+                              ((uint32_t)trailer[2] << 8) | (uint32_t)trailer[3];
+    assert(gzip_adler32(result, *out_len) == expected_adler && "gzip: zlib Adler-32 mismatch (corrupt stream)");
+    return result;
+}
+
+/* Compresses src into a zlib stream at the given level, 0 to 9. The
+   header's level field is set from level the way zlib sets it. Freshly
+   malloc'd, caller frees. */
+static inline unsigned char *gzip_deflate_zlib_level(const unsigned char *src, size_t len, int level, size_t *out_len) {
+    size_t body_len;
+    unsigned char *body = gzip_deflate_raw_level(src, len, level, &body_len);
+
+    unsigned cmf = 0x78; /* DEFLATE with a 32 KiB window */
+    unsigned level_field = level <= 1 ? 0 : level <= 5 ? 1 : level == 6 ? 2 : 3;
+    unsigned flg = level_field << 6;
+    flg += 31 - (cmf * 256 + flg) % 31;
+
+    size_t total = 2 + body_len + 4;
+    unsigned char *out = (unsigned char*)malloc(total);
+    out[0] = (unsigned char)cmf;
+    out[1] = (unsigned char)flg;
+    memcpy(out + 2, body, body_len);
+    free(body);
+
+    uint32_t adler = gzip_adler32(src, len);
+    unsigned char *trailer = out + 2 + body_len;
+    trailer[0] = (unsigned char)(adler >> 24);
+    trailer[1] = (unsigned char)((adler >> 16) & 0xFF);
+    trailer[2] = (unsigned char)((adler >> 8) & 0xFF);
+    trailer[3] = (unsigned char)(adler & 0xFF);
+
+    *out_len = total;
+    return out;
+}
+
+static inline unsigned char *gzip_deflate_zlib(const unsigned char *src, size_t len, size_t *out_len) {
+    return gzip_deflate_zlib_level(src, len, GZIP_LEVEL_DEFAULT, out_len);
+}

@@ -442,7 +442,42 @@ static void test_random_roundtrip_stress(void) {
     printf("  300 random buffers round-tripped ok\n");
 }
 
+/* The zlib container: the two header bytes zlib writes for each level
+   (0x78 then 0x01 for levels 0 and 1, 0x5E for 2 to 5, 0x9C for 6, 0xDA
+   for 7 to 9), the big-endian Adler-32 of the input at the end, and a
+   round trip through gzip_inflate_zlib, for an empty input and for text. */
+static void test_zlib_container(void) {
+    puts("zlib container header, trailer and round trip");
+    const unsigned char expected_flag[10] = { 0x01, 0x01, 0x5E, 0x5E, 0x5E, 0x5E, 0x9C, 0xDA, 0xDA, 0xDA };
+    const char *text = "a zlib stream around a deflate stream, around a deflate stream.";
+    size_t n = strlen(text);
+    for (int level = 0; level <= 9; level++) {
+        for (int empty = 0; empty < 2; empty++) {
+            size_t len = empty ? 0 : n;
+            size_t stream_len, back_len;
+            unsigned char *stream = gzip_deflate_zlib_level((const unsigned char*)text, len, level, &stream_len);
+            CHECK(stream[0] == 0x78 && stream[1] == expected_flag[level], "level %d: header %02X %02X", level, stream[0], stream[1]);
+            CHECK((stream[0] * 256 + stream[1]) % 31 == 0, "level %d: header check bits", level);
+            uint32_t adler = gzip_adler32((const unsigned char*)text, len);
+            const unsigned char *t = stream + stream_len - 4;
+            CHECK(t[0] == (adler >> 24) && t[1] == ((adler >> 16) & 0xFF) && t[2] == ((adler >> 8) & 0xFF) && t[3] == (adler & 0xFF),
+                  "level %d: trailer is not the big-endian Adler-32", level);
+            unsigned char *back = gzip_inflate_zlib(stream, stream_len, 0, &back_len);
+            CHECK(back_len == len && (len == 0 || memcmp(back, text, len) == 0), "level %d, %zu bytes: round trip failed", level, len);
+            free(stream);
+            free(back);
+        }
+    }
+    size_t default_len, level6_len;
+    unsigned char *by_default = gzip_deflate_zlib((const unsigned char*)text, n, &default_len);
+    unsigned char *at_level6 = gzip_deflate_zlib_level((const unsigned char*)text, n, 6, &level6_len);
+    CHECK(default_len == level6_len && memcmp(by_default, at_level6, default_len) == 0, "gzip_deflate_zlib is not level 6");
+    free(by_default);
+    free(at_level6);
+}
+
 int main(void) {
+    test_zlib_container();
     test_degenerate_inputs();
     test_each_block_type_is_reached();
     test_length_limited_huffman();

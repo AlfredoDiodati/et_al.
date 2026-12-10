@@ -71,10 +71,7 @@ static inline size_t frame_npy_check_descr(const char *header) {
     return width;
 }
 
-/* Copies count elements of the given width, as frame_npy_numeric_width
-   returned it, from a file's data block into dst. A '<f4' element read by
-   a double build is converted one at a time, through memcpy because the
-   block need not be 4-byte aligned inside an archive.
+/* The float32 whose bits are given, as a double, exactly.
 
    A subnormal float32 is not converted by the conversion instruction: a
    program linked with -ffast-math runs with denormals-are-zero set, and
@@ -82,6 +79,22 @@ static inline size_t frame_npy_check_descr(const char *header) {
    which is computed instead from the integer fraction; both factors and
    the product are normal float64 numbers, so the flag does not touch it
    and the product is exact. */
+static inline double frame_float32_bits_to_double(uint32_t bits) {
+    uint32_t fraction = bits & 0x7FFFFFu;
+    if ((bits & 0x7F800000u) == 0 && fraction != 0) {
+        double magnitude = (double)fraction * 0x1p-149;
+        return (bits >> 31) ? -magnitude : magnitude;
+    }
+    float value;
+    memcpy(&value, &bits, sizeof value);
+    return (double)value;
+}
+
+/* Copies count elements of the given width, as frame_npy_numeric_width
+   returned it, from a file's data block into dst. A '<f4' element read by
+   a double build is converted one at a time by frame_float32_bits_to_double,
+   through memcpy because the block need not be 4-byte aligned inside an
+   archive. */
 static inline void frame_npy_copy_elements(mreal *dst, const unsigned char *src, size_t count, size_t width) {
     if (width == sizeof(mreal)) {
         memcpy(dst, src, count * sizeof(mreal));
@@ -90,15 +103,7 @@ static inline void frame_npy_copy_elements(mreal *dst, const unsigned char *src,
     for (size_t i = 0; i < count; i++) {
         uint32_t bits;
         memcpy(&bits, src + i * sizeof bits, sizeof bits);
-        uint32_t fraction = bits & 0x7FFFFFu;
-        if ((bits & 0x7F800000u) == 0 && fraction != 0) {
-            mreal magnitude = (mreal)fraction * (mreal)0x1p-149;
-            dst[i] = (bits >> 31) ? -magnitude : magnitude;
-        } else {
-            float value;
-            memcpy(&value, &bits, sizeof value);
-            dst[i] = (mreal)value;
-        }
+        dst[i] = (mreal)frame_float32_bits_to_double(bits);
     }
 }
 

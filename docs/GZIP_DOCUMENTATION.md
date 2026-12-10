@@ -83,6 +83,17 @@ The depth column is the tell: halving overshoots, landing at 10 or 11 bits when 
 
 That asymmetry is not a coincidence: the code-length alphabet has 19 symbols and a 7-bit limit, so a depth-8 tree needs a total of about 55 occurrences in Fibonacci proportion, while a depth-16 literal tree needs 4,180. The code-length symbol counts come from run-length encoding a table of at most 316 entries, which is exactly that order of magnitude. It is the small alphabet with the tight cap that binds in practice, not the large one with the loose cap.
 
+### The zlib container
+
+```c
+uint32_t gzip_adler32(const unsigned char *data, size_t len);
+unsigned char *gzip_inflate_zlib(const unsigned char *src, size_t len, size_t expected_size, size_t *out_len);
+unsigned char *gzip_deflate_zlib(const unsigned char *src, size_t len, size_t *out_len);
+unsigned char *gzip_deflate_zlib_level(const unsigned char *src, size_t len, int level, size_t *out_len);
+```
+
+A zlib stream (RFC 1950) is a raw DEFLATE stream between a 2-byte header and the big-endian Adler-32 checksum of the uncompressed data. HDF4 stores deflate-compressed data in this container (its coder calls zlib's `deflateInit`), so `frame/hdf4.h` reads and writes it through these functions. `gzip_inflate_zlib` checks the header (method 8, window at most 32 KiB, check bits) and the checksum, refuses a stream that needs a preset dictionary, and takes `expected_size` with `gzip_inflate_raw`'s meaning. `gzip_deflate_zlib_level` sets the header's level field from the level as zlib does: 0 for levels 0 and 1, 1 for 2 to 5, 2 for 6, 3 for 7 to 9. `gzip_adler32` reduces its two sums every 5552 bytes, the longest run after which the second sum still fits in 32 bits.
+
 ### Compression levels
 
 `GZIP_LEVEL_DEFAULT` is 6. Three knobs, taken from zlib's configuration table:
@@ -142,6 +153,9 @@ Ratio tracks zlib within 1% across the range and is slightly ahead at 3 and 9. S
 - Every length from 0 to 600, so block and match boundaries are all crossed.
 - Matches at the window edge (a block repeated exactly 32,768 bytes later) and runs longer than the 258-byte maximum match, which is where an off-by-one in the match finder would live.
 - **Determinism**: the same input compressed twice must give identical bytes, for the raw stream and for the gzip container — the latter is what catches an mtime taken from the clock.
+- **The zlib container**, at every level 0 to 9, for an empty input and a 63-byte text: the two header bytes zlib writes for that level, valid check bits, the big-endian Adler-32 at the end, a round trip through `gzip_inflate_zlib`, and `gzip_deflate_zlib` equal to level 6. That real zlib decodes these streams is checked by `make test-hdf4-reference`, where the HDF4 library, which inflates with zlib, reads deflated arrays written through them (`docs/HDF4_DOCUMENTATION.md`).
+
+`tests/correctness/gzip_inflate.c` also checks `gzip_adler32` against 0x11E60398 for "Wikipedia" and against the definition on 200000 bytes, decodes a stream written by zlib 1.3.2's `compress2` at level 1 and with the level-9 header, with and without the expected size, and requires a broken header check, a method other than 8, a preset-dictionary flag and a changed checksum each to stop on an assert.
 
 `STRESS=1` adds 300 fixed-seed (`srand(47)`) round trips over four input shapes at lengths straddling the block-token boundary: pure noise, runs of varying period, a four-symbol alphabet, and text-like repetition.
 
